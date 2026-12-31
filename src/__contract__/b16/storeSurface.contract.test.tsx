@@ -578,11 +578,7 @@ describe("B16 — assinaturas (conferidas pelo tsc)", () => {
       | "console"
       | "windows"
       | "afk"
-      | "discord"
-      | "live"
-      | "remote"
       | "avatars"
-      | "groups"
       | "scripts"
       | "notes"
       | "theme"
@@ -590,7 +586,6 @@ describe("B16 — assinaturas (conferidas pelo tsc)", () => {
       | "webserver"
       | "settings"
       | "changelog"
-      | "plans"
     >();
   });
 });

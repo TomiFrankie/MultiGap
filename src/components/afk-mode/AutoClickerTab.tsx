@@ -1,11 +1,9 @@
 import { useId, useState } from "react";
-import { Crosshair, Lock, MousePointerClick, X } from "lucide-react";
+import { Crosshair, MousePointerClick, X } from "lucide-react";
 import { useStore } from "../../store";
 import { useTr } from "../../i18n/text";
 import { useAccountLabel } from "../../hooks/useAccountLabel";
 import { NumericInput } from "../ui/NumericInput";
-import { ProBadge } from "../../upgrade/ProBadge";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { AfkShell, CenterHeading, PanelRow, PanelSection, PanelToggle, PANEL_NUMBER } from "./AfkShell";
 import { BAR_ACTION, BAR_DANGER_ACTION, ModeStatusBar, StatusChip, TURN_ON_ACTION } from "./ModeStatusBar";
 import {
@@ -62,11 +60,7 @@ export function AutoClickerTab({ targetUserIds }: { targetUserIds?: number[] }) 
   };
   const userIds = account !== null ? [account] : [];
 
-  async function mark(add: boolean) {
-    if (add) {
-      openUpgradeDialog("auto_clicker_pro");
-      return;
-    }
+  async function mark() {
     setMarking(true);
     setError(null);
     try {
@@ -96,9 +90,7 @@ export function AutoClickerTab({ targetUserIds }: { targetUserIds?: number[] }) 
     try {
       await startAutoClicker({ userIds, points, rightButton, doubleClick, intervalMs: totalMs, rotate: false });
     } catch (reason) {
-      const text = String(reason);
-      if (text.includes("auto_clicker_pro")) openUpgradeDialog("auto_clicker_pro");
-      else setError(t(text));
+      setError(t(String(reason)));
     } finally {
       setBusy(false);
     }
@@ -196,18 +188,6 @@ export function AutoClickerTab({ targetUserIds }: { targetUserIds?: number[] }) 
           </p>
         ) : null}
       </PanelSection>
-      <PanelSection title={t("Rotate accounts")} testId="auto-clicker-rotate">
-        <button
-            type="button"
-            data-testid="auto-clicker-rotate-locked"
-            onClick={() => openUpgradeDialog("auto_clicker_pro")}
-            className="flex w-full items-center gap-2 text-start text-[12.5px] theme-muted"
-          >
-            <Lock size={13} strokeWidth={1.9} aria-hidden />
-            {t("Rotate accounts")}
-            <ProBadge feature="auto_clicker_pro" />
-          </button>
-      </PanelSection>
     </>
   );
 
@@ -218,30 +198,16 @@ export function AutoClickerTab({ targetUserIds }: { targetUserIds?: number[] }) 
           title={t("Where to click")}
           count={points.length > 0 ? `${points.length}` : null}
           actions={
-            <>
-              <button
-                type="button"
-                onClick={() => void mark(false)}
-                disabled={running || marking}
-                className={BAR_ACTION}
-                data-testid="auto-clicker-mark"
-              >
-                <Crosshair size={14} strokeWidth={1.8} aria-hidden />
-                {marking ? t("Click a spot on the account's window...") : t("Mark")}
-              </button>
-              <button
-                type="button"
-                onClick={() => void mark(true)}
-                disabled={running || marking || points.length === 0}
-                className={BAR_ACTION}
-                data-testid="auto-clicker-add-position"
-                data-pro-feature="auto_clicker_pro"
-              >
-                <Lock size={13} strokeWidth={1.9} aria-hidden />
-                {t("Add position")}
-                <ProBadge feature="auto_clicker_pro" />
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => void mark()}
+              disabled={running || marking}
+              className={BAR_ACTION}
+              data-testid="auto-clicker-mark"
+            >
+              <Crosshair size={14} strokeWidth={1.8} aria-hidden />
+              {marking ? t("Click a spot on the account's window...") : t("Mark")}
+            </button>
           }
         />
         {points.length === 0 ? (

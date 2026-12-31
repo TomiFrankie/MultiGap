@@ -1,6 +1,6 @@
 /**
- * B11 contract, free build: PRO surfaces of the Choose Game stay visible but
- * locked, and nothing PRO is ever called. The Webview tab is free since
+ * B11 contract, free build: the Choose Game has no PRO surface, and
+ * nothing PRO is ever called. The Webview tab is free since
  * 03/12/2026 (docs/gpl-rewrite/specs/B11-server-list.md, §12).
  */
 import "@testing-library/jest-dom/vitest";
@@ -13,10 +13,8 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../../test-utils/t
 vi.mock("@tauri-apps/api/event", async () => (await import("../../../test-utils/tauriMocks")).tauriEventMock());
 vi.mock("../../../hooks/usePrompt", async () => (await import("../../../test-utils/promptMocks")).promptModuleMock());
 vi.mock("../../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { ChooseGameScreen, resetLaunchesPreparingForTests } from "../../ChooseGameScreen";
-import { openUpgradeDialog } from "../../../upgrade/upgradeDialogState";
 import { makeAccount, setStore } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../../test-utils/tauriMocks";
 import { resetPromptMocks } from "../../../test-utils/promptMocks";
@@ -52,7 +50,7 @@ describe("Choose Game in the free build", () => {
     await waitFor(() => expect(commands()).toContain("roblox_web_preload"), { timeout: 3000 });
   });
 
-  it("offers the VIP link check locked, opening Plans, and never checks links", async () => {
+  it("offers no VIP link check and never checks links", async () => {
     localStorage.setItem(
       "ram_favorite_games",
       JSON.stringify([
@@ -63,11 +61,7 @@ describe("Choose Game in the free build", () => {
     const row = within(await screen.findByTestId("games-row-favorites"));
     await userEvent.click(row.getByRole("button", { name: "Jailbreak" }));
     const popover = within(await screen.findByTestId(`favorite-popover-${PLACE}`));
-    const locked = popover.getByTestId("vip-check-locked");
-    expect(locked).toHaveTextContent("Check links");
-    expect(within(locked).getByTestId("pro-badge")).toBeInTheDocument();
-    await userEvent.click(locked);
-    expect(openUpgradeDialog).toHaveBeenCalledWith("vip_link_check");
+    expect(popover.queryByTestId("vip-check-locked")).toBeNull();
     // The VIP itself keeps working.
     expect(popover.getByRole("button", { name: "Join Squad" })).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 700));

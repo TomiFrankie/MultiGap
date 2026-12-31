@@ -9,7 +9,6 @@ import {
   KeyRound,
   LayoutGrid,
   List,
-  Layers,
   Package,
   PanelRight,
   Plus,
@@ -296,18 +295,6 @@ export function Toolbar() {
         <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-[var(--hairline-strong)]" />
 
         <TourButton tour="accounts" labelClassName="@max-[72rem]:sr-only" />
-
-        <Tooltip content={t("Presets")} side="bottom">
-          <Button
-            size="sm"
-            iconOnly
-            data-tour="toolbar-presets"
-            aria-label={t("Presets")}
-            onClick={() => store.openPresetsDialog()}
-          >
-            <Layers size={15} aria-hidden="true" />
-          </Button>
-        </Tooltip>
 
         <div ref={addWrapRef} className="relative">
           <Button

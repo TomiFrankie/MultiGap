@@ -43,21 +43,16 @@ afterEach(cleanup);
 
 describe("selectActiveNow", () => {
   it("groups the reasons by the page that shows them", () => {
-    const result = selectActiveNow(new Set<ActivityKey>(["scripts", "pythonScripts", "webserver"]), true);
+    const result = selectActiveNow(new Set<ActivityKey>(["scripts", "webserver"]));
     expect([...result.keys()]).toEqual(["webserver", "scripts"]);
-    expect(result.get("scripts")).toEqual(["scripts", "pythonScripts"]);
+    expect(result.get("scripts")).toEqual(["scripts"]);
   });
 
-  it("drops PRO items unless the licence is active", () => {
-    const on = new Set<ActivityKey>(["discord", "live", "remote", "mods", "webserver"]);
-    expect([...selectActiveNow(on, false).keys()].sort()).toEqual(["mods", "webserver"]);
-    expect([...selectActiveNow(on, true).keys()].sort()).toEqual(["discord", "live", "mods", "remote", "webserver"]);
-  });
-
-  it("covers every wave-1 item and maps each to a distinct page, except scripts", () => {
+  it("covers every wave-1 item and maps each to a distinct page", () => {
     const pages = Object.values(ACTIVITIES).map((a) => a.page);
-    for (const page of ["afk", "webserver", "scripts", "avatars", "remote", "discord", "live", "mods"])
+    for (const page of ["afk", "webserver", "scripts", "avatars", "mods"])
       expect(pages).toContain(page);
+    for (const page of ["remote", "discord", "live"]) expect(pages).not.toContain(page);
     // 3.3.0 (16/12/2026): o Nexus saiu.
     expect(pages).not.toContain("nexus");
   });

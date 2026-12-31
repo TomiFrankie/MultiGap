@@ -1,5 +1,3 @@
-import { proRequiredFeature } from "../../../upgrade/catalog";
-import { openUpgradeDialog } from "../../../upgrade/upgradeDialogState";
 
 /**
  * Funções puras e ajudantes do Account Utilities. Nada aqui fala com o
@@ -63,11 +61,4 @@ export function validateAvatarJson(text: string, t: Translate): string {
 /** O toast padrão de uma ação que falhou. */
 export function errorToastText(error: unknown, t: (text: string, options?: Record<string, unknown>) => string): string {
   return t("Error: {{error}}", { error: String(error) });
-}
-
-export function handleProRefusal(error: unknown): boolean {
-  const feature = proRequiredFeature(error);
-  if (!feature) return false;
-  openUpgradeDialog(feature);
-  return true;
 }

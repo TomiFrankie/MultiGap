@@ -9,7 +9,7 @@ import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LaunchPresetView } from "../../types";
 
-const h = vi.hoisted(() => ({ invoke: vi.fn(), listened: [] as string[], upgrade: vi.fn() }));
+const h = vi.hoisted(() => ({ invoke: vi.fn(), listened: [] as string[] }));
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: unknown) => h.invoke(cmd, args),
@@ -23,7 +23,6 @@ vi.mock("@tauri-apps/api/event", () => ({
   },
 }));
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: (...args: unknown[]) => h.upgrade(...args) }));
 
 import { StoreProvider, useStore } from "../../store";
 
@@ -48,7 +47,6 @@ const PRO_EVENTS = ["launch-preset", "follow-user-state"];
 
 beforeEach(() => {
   h.invoke.mockReset();
-  h.upgrade.mockReset();
   h.listened.length = 0;
   h.invoke.mockImplementation(async (cmd: string) => {
     switch (cmd) {
@@ -91,18 +89,16 @@ describe("B16 — build grátis", () => {
     await act(async () => {
       await result.current.checkAccounts([1, 2]);
     });
-    expect(h.upgrade).not.toHaveBeenCalled();
     expect(h.invoke.mock.calls.map((c) => c[0])).toContain("check_accounts");
   });
 
-  it("launchPreset abre a página Plans em launch_presets e devolve 'refused'", async () => {
+  it("launchPreset devolve 'refused' sem chamar o backend", async () => {
     const { result } = await renderStore();
     let attempt = "";
     await act(async () => {
       attempt = await result.current.launchPreset(PRESET);
     });
     expect(attempt).toBe("refused");
-    expect(h.upgrade).toHaveBeenCalledWith("launch_presets");
     expect(h.invoke.mock.calls.map((c) => c[0])).not.toContain("launch_preset");
   });
 

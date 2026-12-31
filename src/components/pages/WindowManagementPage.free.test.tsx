@@ -9,11 +9,9 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 // Build grátis: a página é grátis, inclusive "Best size for each monitor"
 // (grátis desde 03/12/2026).
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { WindowManagementPage } from "./WindowManagementPage";
 import { clearMonitorsCache } from "../window-management/WindowGridSection";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { setStore, storeRef } from "../../test-utils/renderWithStore";
 import { resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 
@@ -22,7 +20,6 @@ const getStore = () => storeRef.current;
 beforeEach(() => {
   resetTauriMocks();
   clearMonitorsCache();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeHandler((cmd) =>
     cmd === "run_window_checkup"
       ? {
@@ -51,7 +48,6 @@ describe("Window management in the free build", () => {
     expect(screen.queryByRole("button", { name: "Unlock with PRO" })).toBeNull();
     await userEvent.click(toggle);
     expect(getStore().updateSetting).toHaveBeenCalledWith("General", "GridAutoFit", "true");
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     // Perfis separados de main/alt vieram do projeto original: grátis.
     expect(screen.getByRole("radiogroup", { name: "Window size for" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Run checkup" })).toBeInTheDocument();
@@ -74,6 +70,5 @@ describe("Window management in the free build", () => {
     expect(fix).not.toHaveTextContent("PRO");
     await userEvent.click(fix);
     expect(getStore().updateSetting).toHaveBeenCalledWith("General", "GridAutoFit", "true");
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 });

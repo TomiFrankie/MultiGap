@@ -27,13 +27,7 @@
       "host": "multialt.net",
       "subdomains": true,
       "kind": "own",
-      "reason": "Our own domain: licence server (api.), phone remote signaling (remote.), announcement links."
-    },
-    {
-      "host": "multialt.com.br",
-      "subdomains": true,
-      "kind": "own",
-      "reason": "Our own Brazilian domain: links allowed inside announcements."
+      "reason": "Our own domain: licence server (api.), phone remote signaling (remote.)."
     },
     {
       "host": "github.com",
@@ -65,7 +59,7 @@
     {
       "host": "discord.gg",
       "kind": "discord",
-      "reason": "Invite link to the project's Discord server; link only."
+      "reason": "Discord links on Roblox game pages; link only."
     },
     {
       "host": "fcm.googleapis.com",
@@ -143,12 +137,7 @@
       "host": "youtube.com",
       "subdomains": true,
       "kind": "link",
-      "reason": "Social links allowed in announcements and game pages; never fetched."
-    },
-    {
-      "host": "youtu.be",
-      "kind": "link",
-      "reason": "Social links allowed in announcements; never fetched."
+      "reason": "Social links allowed in game pages; never fetched."
     },
     {
       "host": "tauri.localhost",

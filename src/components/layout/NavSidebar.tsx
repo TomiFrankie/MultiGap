@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   LayoutGrid,
-  BellRing,
   Bug,
   CircleHelp,
-  Radio,
   Gamepad2,
   Keyboard,
   Palette,
@@ -14,22 +12,18 @@ import {
   Server,
   Settings,
   Shirt,
-  Smartphone,
   StickyNote,
   TerminalSquare,
   Users,
-  UsersRound,
   WandSparkles,
   type LucideIcon,
 } from "lucide-react";
 import { useStore, type AppPage } from "../../store";
 import { useTr } from "../../i18n/text";
-import { ENABLE_GROUPS, ENABLE_HELP_BUTTON, ENABLE_WEBSERVER } from "../../featureFlags";
+import { ENABLE_HELP_BUTTON, ENABLE_WEBSERVER } from "../../featureFlags";
 import { Tooltip } from "../ui/Tooltip";
 import { useAppShortcuts } from "../../shortcuts/useAppShortcuts";
 import { SHORTCUTS_SECTION, resolveShortcuts, type ShortcutId } from "../../shortcuts/shortcuts";
-import { currentLicenseStatus, reloadLicenseStatus, useLicenseWatch } from "../../upgrade/licenseWatch";
-import type { ProFeatureCode } from "../../upgrade/catalog";
 import { StarPromptCard } from "./StarPromptCard";
 import { FaqDialog } from "./FaqDialog";
 import { ACTIVITIES } from "./activeNow";
@@ -86,8 +80,6 @@ interface NavItemDef {
   label: string;
   icon: LucideIcon;
   tour?: string;
-  /** Função PRO: o item leva o selo PRO nas duas builds (na grátis abre a tela de bloqueio). */
-  proFeature?: ProFeatureCode;
 }
 
 /** Uma seção da barra: um título curto (some na barra recolhida) e as páginas dela. */
@@ -101,13 +93,12 @@ export interface NavSectionDef {
 /**
  * Seções da barra (dono, 07/12/2026: agrupar o menu; ele sugeriu Launch / Setup / Automation, e a lista real
  * pediu cinco). Cada página mora numa só, pelo que a pessoa está fazendo quando a procura:
- *  - Your accounts: quem são as contas e o que cada uma veste ou em que entra (Accounts, Avatars, Groups).
+ *  - Your accounts: quem são as contas e o que cada uma veste ou em que entra (Accounts, Avatars).
  *  - Play: abrir e manter o jogo rodando (Session, Easy setup, Windows, AFK Mode).
- *  - Automation: deixar o app trabalhar sozinho ou de longe (Scripts, Web Server, Remote access, Discord alerts).
- *  - Tools: ver e anotar (Live, Notes, Console).
+ *  - Automation: deixar o app trabalhar sozinho ou de longe (AFK Mode, Scripts, Web Server).
+ *  - Tools: ver e anotar (Notes, Console).
  *  - App: o próprio app (Theme, Mods, Settings).
- * O selo PRO não aparece mais ao lado do nome aqui (cortava o nome, "Remote acce…"): fica dentro de cada página PRO,
- * com o bloqueio, e o leitor de tela ainda ouve "PRO feature". Função (e não constante) para as flags serem lidas a
+ * Função (e não constante) para as flags serem lidas a
  * cada render — os testes as trocam.
  */
 export const navSections = (): NavSectionDef[] => [
@@ -118,8 +109,6 @@ export const navSections = (): NavSectionDef[] => [
       { page: "accounts", label: "Accounts", icon: Users, tour: "nav-accounts" },
       // Avatares grátis (docs/features/avatars.md). Grátis desde 03/12/2026 (dono).
       { page: "avatars", label: "Avatars", icon: Shirt },
-      // Entrar em grupos com várias contas (docs/features/groups.md). PRO.
-      ...(ENABLE_GROUPS ? [{ page: "groups" as const, label: "Groups", icon: UsersRound, proFeature: "groups" as const }] : []),
     ],
   },
   {
@@ -145,18 +134,12 @@ export const navSections = (): NavSectionDef[] => [
       { page: "scripts", label: "Scripts", icon: TerminalSquare },
       // A API HTTP local: setup guiado e depois as opções (dono, 01/12/2026). Na edição única desde a 3.3.0.
       ...(ENABLE_WEBSERVER ? [{ page: "webserver" as const, label: "Web Server", icon: Server }] : []),
-      // Acesso remoto pelo celular ou outro navegador (docs/features/phone-remote.md). PRO.
-      { page: "remote", label: "Remote access", icon: Smartphone, proFeature: "phone_remote" },
-      // Avisos, status ao vivo e resumo no webhook do usuário (docs/features/webhook.md).
-      { page: "discord", label: "Notifications", icon: BellRing, proFeature: "discord_webhook" },
     ],
   },
   {
     id: "tools",
     title: "Tools",
     items: [
-      // A janela "MultiGap Live" para transmitir as contas (docs/features/live.md).
-      { page: "live", label: "Live", icon: Radio, proFeature: "live" },
       // Bloco de notas com abas, PIN de tela e .txt (docs/features/notes.md). Grátis.
       { page: "notes", label: "Notes", icon: StickyNote },
       // O que o app fez (launch, Auto Rejoin, Watcher).
@@ -195,13 +178,6 @@ export function NavSidebar() {
   const [userCollapsed, setUserCollapsed] = useState(readCollapsed);
   const [faqOpen, setFaqOpen] = useState(false);
   const collapsed = userCollapsed || narrow;
-  const license = useLicenseWatch();
-  const proActive = license?.state === "active";
-
-  // O estado da licença sem rede (o backend responde do que tem guardado).
-  useEffect(() => {
-    if (!currentLicenseStatus()) void reloadLicenseStatus();
-  }, []);
 
   const toggleCollapsed = useCallback(() => {
     setUserCollapsed((prev) => {
@@ -232,7 +208,7 @@ export function NavSidebar() {
     if (l.level === "error") consoleHasError = true;
   }
   // O ponto verde de qualquer página com algo ativo agora (fonte única em activeNow.ts).
-  const activeNow = useActiveNow(proActive);
+  const activeNow = useActiveNow();
 
   function trailing(page: AppPage): { visual: ReactNode; spoken: string | null } {
     if (page === "accounts" && store.accounts.length > 0) {
@@ -335,10 +311,6 @@ export function NavSidebar() {
           className={`shrink-0 ${active ? "text-[var(--panel-fg)]" : NAV_ICON_IDLE}`}
         />
         <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
-        {item.proFeature ? (
-          // Sem selo ao lado do nome (cortava o nome na barra); o selo e o bloqueio ficam dentro da página PRO.
-          <span className="sr-only">{`, ${t("PRO feature")}`}</span>
-        ) : null}
         {extra.spoken ? <span className="sr-only">{`, ${extra.spoken}`}</span> : null}
         {extra.visual}
       </button>
@@ -466,17 +438,5 @@ export function NavSidebar() {
         <FaqDialog open={faqOpen} onClose={() => setFaqOpen(false)} onReplayWalkthrough={() => store.openFirstRunWalkthroughFromSettings()} />
       ) : null}
     </nav>
-  );
-}
-
-/**
- * O logo do Discord (traço único, na cor do texto), do tamanho dos ícones da
- * barra. A página Plans usa o mesmo no convite para o servidor.
- */
-export function DiscordGlyph({ size = 18, className = `shrink-0 ${NAV_ICON_IDLE}` }: { size?: number; className?: string } = {}) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z" />
-    </svg>
   );
 }

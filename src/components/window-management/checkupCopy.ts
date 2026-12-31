@@ -135,7 +135,7 @@ export function findingCopy(t: T, f: CheckupFinding): { title: string; body: str
     case "all_good":
       return {
         title: t("Nothing wrong found"),
-        body: t("If your windows still look wrong, copy the report and send it in a ticket on our Discord."),
+        body: "",
       };
     default:
       return { title: f.code, body: "" };

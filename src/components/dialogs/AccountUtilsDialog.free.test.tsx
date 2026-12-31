@@ -24,9 +24,7 @@ describe("Account Utilities in the free build", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Avatar" }));
     expect(await screen.findByRole("button", { name: /^Copy to/ })).toBeInTheDocument();
     expect(screen.queryByTestId("pro-locked-copy-avatar")).toBeNull();
-    // Os únicos selos da aba são os do guarda-roupa e do código de roupa (PRO desde 05/12/2026).
-    const badges = screen.queryAllByTestId("pro-badge").map((b) => b.getAttribute("data-pro-feature"));
-    expect(badges.sort()).toEqual(["avatar_wardrobe", "outfit_codes"]);
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
   });
 
   /** O relatório da conta é grátis desde 03/12/2026: o Premium dele aparece aqui também. */

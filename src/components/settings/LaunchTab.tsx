@@ -9,7 +9,6 @@ import { WarningBadge } from "../ui/WarningBadge";
 import { BootstrapperBuildSetting } from "./launch/BootstrapperBuildSetting";
 import { MultiRobloxPromptToggle } from "./launch/MultiRobloxPromptToggle";
 import { isWindowsUserAgent } from "./settingsParts";
-import { ProLockedSetting } from "../../upgrade/ProLockedSetting";
 import { SettingRow, SettingsCallout, SettingsPane } from "./settingsLayout";
 
 /** Espelha `MIN_JOIN_GAP_SECS` em `commands/launch.rs` (piso técnico, item 14). */
@@ -179,18 +178,6 @@ export function LaunchTab({ s }: { s: UseSettingsReturn }) {
               : "Doesn't wait out the whole delay above once the account is in the game: at most 20 seconds (or the delay, if longer)."
           }
           disabled={serialLaunch}
-        />
-      )}
-      {/* Esperar o PC assentar (PRO, commands/launch_settle.rs; onda 3 do lote
-          RAM+): espera mole com teto, nunca recusa o launch. Desligado por
-          padrão. A grátis mostra a opção travada, com o selo. */}
-      {isWindows && false}
-      {isWindows && true && (
-        <ProLockedSetting
-          feature="launch_settle"
-          testId="pro-locked-setting-launch-settle"
-          label="Wait for the PC to settle before the next account"
-          description="After each account opens, the queue waits until the PC's CPU and memory drop under the limits below. Past the time limit it launches anyway and says so in the launch log. Stop queue ends the wait."
         />
       )}
       {/* Conta errada na fila (client_health.rs, `WrongAccountQueue` em

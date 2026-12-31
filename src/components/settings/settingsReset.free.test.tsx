@@ -46,13 +46,12 @@ describe("Settings › Reset to default in the free build", () => {
   });
   afterEach(cleanup);
 
-  it("is there, enabled, and resets the free options while saying PRO ones are kept", async () => {
+  it("is there, enabled, and resets the options", async () => {
     render(<SettingsPage active onLeave={() => {}} />);
     const button = await screen.findByRole("button", { name: "Reset to default" });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
     const dialog = await screen.findByRole("alertdialog");
-    expect(within(dialog).getByText("PRO options")).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Reset to default" }));
     await waitFor(() =>
       expect(invokeMock.mock.calls.some(([cmd]) => cmd === "reset_settings_to_default")).toBe(true)

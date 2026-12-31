@@ -269,16 +269,13 @@ describe("Window management page", () => {
     expect(getStore().updateSetting).toHaveBeenCalledWith("General", "AutoArrangeGrid", "true");
   });
 
-  it("copies the report for a Discord ticket", async () => {
+  it("copies the report", async () => {
     liveStore();
     render(<WindowManagementPage active onLeave={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Run checkup" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Copy report for Discord" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Copy text" }));
     expect(writeText).toHaveBeenCalledWith(REPORT);
-    expect(getStore().addToast).toHaveBeenCalledWith(
-      "Report copied. Paste it in your ticket on the MultiAlt Discord.",
-      "success"
-    );
+    expect(getStore().addToast).toHaveBeenCalledWith("Copied", "success");
   });
 
   it("shows why the checkup could not run", async () => {

@@ -1,17 +1,11 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../store", async () => (await import("../../../test-utils/renderWithStore")).storeModuleMock());
 vi.mock("@tauri-apps/api/core", async () => (await import("../../../test-utils/tauriMocks")).tauriCoreMock());
 
-const edition = vi.hoisted(() => ({ pro: false }));
-vi.mock("../../../upgrade/edition", () => ({
-  get IS_PRO_BUILD() {
-    return edition.pro;
-  },
-}));
 const helpFlag = vi.hoisted(() => ({ on: false }));
 vi.mock("../../../featureFlags", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../featureFlags")>()),
@@ -23,21 +17,8 @@ vi.mock("../../../featureFlags", async (importOriginal) => ({
 import { AppLinks } from "./AppLinks";
 import { setStore } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks } from "../../../test-utils/tauriMocks";
-import { publishLicenseStatus } from "../../../upgrade/licenseWatch";
-import type { LicenseStatus } from "../../../upgrade/license";
 import { WHATS_NEW_SEEN_KEY, hasUnreadWhatsNew } from "../../../utils/whatsNewSeen";
 import type { StoreValue } from "../../../store";
-
-const LICENSE: LicenseStatus = {
-  proBuild: true,
-  state: "active",
-  reason: null,
-  plan: "month",
-  licenseExpiresAt: null,
-  passExpiresAt: null,
-  checkedAt: null,
-  refreshDue: false,
-};
 
 function renderLinks(overrides: Partial<StoreValue> = {}, version: string | null = "3.2.0") {
   const store = setStore(overrides);
@@ -48,25 +29,19 @@ function renderLinks(overrides: Partial<StoreValue> = {}, version: string | null
 beforeEach(() => {
   resetTauriMocks();
   localStorage.clear();
-  edition.pro = false;
   helpFlag.on = false;
-  publishLicenseStatus(null);
 });
 afterEach(cleanup);
 
 /**
- * Dono, 07/12/2026: o rodapé da barra lateral estava cheio. "Star on GitHub", "Discord", "Help", "Upgrade to PRO" e
- * "What's new" viraram ícones na barra de título, cada um com tooltip e o mesmo destino de antes.
+ * Dono, 07/12/2026: o rodapé da barra lateral estava cheio. "Star on GitHub" e "What's new"
+ * viraram ícones na barra de título, cada um com tooltip e o mesmo destino de antes.
  */
 describe("AppLinks (title bar shortcuts)", () => {
   it("opens the same places the sidebar buttons opened", async () => {
     const { store } = renderLinks();
-    await userEvent.click(screen.getByTestId("titlebar-upgrade-pro"));
-    expect(store.setActivePage).toHaveBeenCalledWith("plans");
     await userEvent.click(screen.getByTestId("titlebar-whats-new"));
     expect(store.setActivePage).toHaveBeenCalledWith("changelog");
-    await userEvent.click(screen.getByRole("button", { name: "Discord" }));
-    expect(invokeMock).toHaveBeenCalledWith("open_discord_invite");
     await userEvent.click(screen.getByTestId("titlebar-github"));
     expect(invokeMock).toHaveBeenCalledWith("open_repo_url");
   });
@@ -79,33 +54,22 @@ describe("AppLinks (title bar shortcuts)", () => {
 
   it("names every icon for screen readers", () => {
     renderLinks();
-    for (const name of [/^Upgrade to PRO$/, /^What's new/, /^Discord$/, /^Star on GitHub$/]) {
+    for (const name of [/^What's new/, /^Star on GitHub$/]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
   });
 
-  // O grátis mostra o PRO, nunca esconde: a coroa está sempre lá, com o destaque da marca sem o PRO ativo.
-  it("keeps the crown visible without PRO active, highlighted as the invitation", () => {
+  it("has no Plans crown and no Discord button", () => {
     renderLinks();
-    expect(screen.getByTestId("titlebar-upgrade-pro")).toHaveClass("titlebar-link-brand");
-  });
-
-  it("with PRO active the crown turns into the licence state, quiet, still opening Plans", async () => {
-    edition.pro = true;
-    const { store } = renderLinks();
-    act(() => publishLicenseStatus(LICENSE));
     expect(screen.queryByTestId("titlebar-upgrade-pro")).toBeNull();
-    const plans = screen.getByTestId("titlebar-plans");
-    expect(plans).toHaveAccessibleName("PRO active · Plans");
-    expect(plans).not.toHaveClass("titlebar-link-brand");
-    await userEvent.click(plans);
-    expect(store.setActivePage).toHaveBeenCalledWith("plans");
+    expect(screen.queryByTestId("titlebar-plans")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Discord" })).toBeNull();
   });
 
   it("marks the open page", () => {
-    renderLinks({ activePage: "plans" });
-    expect(screen.getByTestId("titlebar-upgrade-pro")).toHaveAttribute("aria-current", "page");
-    expect(screen.getByTestId("titlebar-whats-new")).not.toHaveAttribute("aria-current");
+    renderLinks({ activePage: "changelog" });
+    expect(screen.getByTestId("titlebar-whats-new")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("titlebar-github")).not.toHaveAttribute("aria-current");
   });
 
   /** O Help voltou para o rodapé da barra lateral (dono, 07/12/2026): não fica duplicado aqui. */

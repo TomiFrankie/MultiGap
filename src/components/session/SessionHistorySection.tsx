@@ -6,12 +6,10 @@ import { useTranslation } from "react-i18next";
 import { ChevronDown, Gamepad2, History, Users, X } from "lucide-react";
 import { useGameIdentity } from "../../hooks/useGameIdentity";
 import { useGameSessions } from "../../hooks/useGameSessions";
-import { ProBadge } from "../../upgrade/ProBadge";
 import type { GameSession } from "../../types";
 import { formatDuration, formatWhen } from "../../utils/sessionHistory";
 import { accountCountLabel, liveDurationMs, visibleSessions } from "../../utils/gameSessions";
 import { ClearHistoryButton } from "./ClearHistoryButton";
-import { SessionHistoryLocked } from "./SessionHistoryLocked";
 
 /** Quanto o "Undo" do X fica oferecido (o mesmo tempo da remoção de contas). */
 const UNDO_TOAST_MS = 10_000;
@@ -19,9 +17,7 @@ const UNDO_TOAST_MS = 10_000;
 /**
  * Histórico de sessões de jogo da página Session (pedido do dono, 14/11/2026):
  * cada linha é uma ida ao jogo — quando, qual jogo, quantas contas e quanto
- * tempo. Na PRO a linha abre e mostra cada conta; na grátis só a última
- * sessão aparece, em resumo, e embaixo dela a lista inteira borrada com o
- * caminho do upgrade (SessionHistoryLocked, dados de mentira). O X apaga um registro
+ * tempo. Aparece a última sessão, em resumo. O X apaga um registro
  * (com "Undo" no toast) e "Clear history" zera o histórico inteiro depois de
  * confirmar — nas duas builds. Mora na aba History da página Session (antes
  * ficava embaixo do "In game", recolhível). Ver docs/features/history.md.
@@ -98,7 +94,6 @@ export function SessionHistorySection() {
         <h2 className="sess-title min-w-0">
           <History size={13} strokeWidth={1.75} aria-hidden="true" />
           {t("Game sessions")}
-          {full ? <ProBadge feature="session_history" /> : null}
         </h2>
         {full && total > 0 && (
           <span className="sess-count">
@@ -140,9 +135,6 @@ export function SessionHistorySection() {
             ))}
           </ul>
         )}
-        {/* Grátis: a última sessão em resumo; o histórico inteiro e os
-            detalhes de cada conta são PRO — à vista, borrados, com o upgrade. */}
-        {!full && page && <SessionHistoryLocked older={Math.max(0, total - sessions.length)} />}
       </div>
     </section>
   );

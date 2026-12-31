@@ -2,7 +2,7 @@
 // Uma página com algo ligado ganha o ponto verde (o do Modo AFK, agora geral).
 //
 // Três tipos de entrada, todas baratas:
-//  - o que a store já sabe (AFK/Auto Rejoin, avisos do Discord nas settings);
+//  - o que a store já sabe (AFK/Auto Rejoin);
 //  - marcas que a própria tela liga e desliga (`setActivity`): script rodando,
 //    Mods aplicando. É também por onde entra a próxima função (gravação, auto
 //    clicker...): uma linha em `ACTIVITIES` e quem manda chama `setActivity`;
@@ -19,8 +19,6 @@ export interface ActivityDef {
   page: AppPage;
   /** O que o leitor de tela diz (inglês, passa pelo `t`). */
   label: string;
-  /** Função PRO: só conta com a licença ativa (na grátis a página está travada). */
-  pro?: boolean;
 }
 
 /** Cada coisa que pode estar ativa e em qual página da barra ela aparece. */
@@ -28,11 +26,7 @@ export const ACTIVITIES = {
   afk: { page: "afk", label: "AFK is on" },
   webserver: { page: "webserver", label: "Web Server is on" },
   scripts: { page: "scripts", label: "A script is running" },
-  pythonScripts: { page: "scripts", label: "A script is running", pro: true },
   avatars: { page: "avatars", label: "Avatars are being applied" },
-  remote: { page: "remote", label: "Remote access is on", pro: true },
-  discord: { page: "discord", label: "Discord alerts are on", pro: true },
-  live: { page: "live", label: "The Live window is open", pro: true },
   mods: { page: "mods", label: "Mods are being applied" },
 } as const satisfies Record<string, ActivityDef>;
 
@@ -70,12 +64,11 @@ export function resetActivities(): void {
 
 // ── A conta (pura) ──────────────────────────────────────────────────────────
 /** As páginas com algo ativo e os motivos de cada uma, na ordem de `ACTIVITIES`. */
-export function selectActiveNow(on: ReadonlySet<ActivityKey>, proActive: boolean): Map<AppPage, ActivityKey[]> {
+export function selectActiveNow(on: ReadonlySet<ActivityKey>): Map<AppPage, ActivityKey[]> {
   const result = new Map<AppPage, ActivityKey[]>();
   for (const key of Object.keys(ACTIVITIES) as ActivityKey[]) {
     if (!on.has(key)) continue;
     const def: ActivityDef = ACTIVITIES[key];
-    if (def.pro && !proActive) continue;
     result.set(def.page, [...(result.get(def.page) ?? []), key]);
   }
   return result;
@@ -92,9 +85,8 @@ function safely(read: () => Promise<unknown>): () => void {
 }
 
 /**
- * Alimenta as marcas do backend. Lote de avatares, janela Live e execuções
- * Python (só na PRO) vêm dos eventos que o backend já emite, com uma leitura ao
- * montar. O Web Server não emite nada ao ligar: o estado é lido ao
+ * Alimenta as marcas do backend. O lote de avatares vem dos eventos que o
+ * backend já emite, com uma leitura ao montar. O Web Server não emite nada ao ligar: o estado é lido ao
  * montar, a cada troca de página (quem ligou numa página vê o ponto ao sair) e
  * a cada 15 s. Um lugar só, montado na barra lateral.
  */

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, EyeOff, MonitorX } from "lucide-react";
+import { Check, ChevronDown, EyeOff } from "lucide-react";
 import { useStore } from "../../store";
 import { useTr } from "../../i18n/text";
 import { useEscapeStack } from "../../hooks/useEscapeStack";
-import { ProLockedMenuItem } from "../../upgrade/ProLockedMenuItem";
 import { Button } from "../ui/Button";
 import { Tooltip } from "../ui/Tooltip";
 
@@ -11,14 +10,10 @@ import { Tooltip } from "../ui/Tooltip";
 const SHRINK_LABEL = "@max-[52rem]:sr-only";
 
 /**
- * Modo streamer (lote RAM+, onda 1): um clique esconde os nomes e, na PRO com
- * licença, tira o MultiGap das gravações (`hide_from_capture`). Desligar
+ * Modo streamer (lote RAM+, onda 1): um clique esconde os nomes. Desligar
  * devolve o que estava antes (`store.setStreamerMode`). Ocupa o lugar do antigo
  * "Names shown/hidden" da barra — nada de botão novo — e a seta ao lado abre o
  * que ele esconde, com "Hide names only" para quem só quer os nomes.
- *
- * A parte de gravações é PRO: aparece travada com o selo na grátis e com o
- * selo também na PRO (regra do dono, 14/11/2026).
  */
 export function StreamerModeButton() {
   const store = useStore();
@@ -81,14 +76,6 @@ export function StreamerModeButton() {
             <span className="flex-1">{t("Account names")}</span>
             <Check size={13} strokeWidth={2.6} aria-hidden="true" className="theme-muted" />
           </div>
-          {(
-            <ProLockedMenuItem
-              feature="hide_from_capture"
-              icon={<MonitorX size={15} strokeWidth={1.8} aria-hidden="true" />}
-              label={t("MultiGap in recordings and streams")}
-              onOpen={() => setOpen(false)}
-            />
-          )}
           <div role="separator" className="ui-menu-sep" />
           <button
             type="button"

@@ -1,13 +1,10 @@
 import { useTr } from "../../i18n/text";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useStore } from "../../store";
-import { Activity, Bookmark, ChartColumn, History, SlidersHorizontal, WandSparkles } from "lucide-react";
-import { useCurrentSessions } from "../../hooks/useCurrentSessions";
-import { presetDraftFromRunning } from "../../utils/presets";
+import { Activity, History, SlidersHorizontal, WandSparkles } from "lucide-react";
 import { SessionPanel } from "../session/SessionPanel";
 import { PageShell } from "./PageShell";
 import { Button } from "../ui/Button";
-import { ProBadge } from "../../upgrade/ProBadge";
 import { isWindowsPlatform as runsOnWindows } from "../../utils/platform";
 import { AwayDigestCard } from "../session/AwayDigest";
 import { SessionSettingsTab } from "../session/SessionSettingsTab";
@@ -16,10 +13,8 @@ import { SessionViewSwitch } from "../session/preview/SessionViewSwitch";
 import { ShowMinimizedToggle } from "../session/preview/ShowMinimizedToggle";
 import { SESSION_VIEW_SETTING, readSessionView } from "../session/preview/previewLayout";
 import { SessionHistorySection } from "../session/SessionHistorySection";
-import { DropReasonsView } from "../session/DropReasonsView";
 import { ReportProblemButton } from "../dialogs/ReportProblemDialog";
 import { SessionOverviewLine } from "../session/SessionOverviewLine";
-import { AccountsOverTime } from "../session/AccountsOverTime";
 import { useSessionTally } from "../../hooks/useSessionTally";
 import {
   SESSION_TABS,
@@ -30,43 +25,10 @@ import {
 } from "../session/sessionTab";
 
 /**
- * "Save running as preset" (ideia 81, 02/12/2026): remonta a sessão de agora num clique depois. Abre o diálogo de
- * presets já preenchido com as contas que estão no jogo com mais contas e com esse jogo; a pessoa confere e salva.
- */
-function SaveRunningAsPreset() {
-  const t = useTr();
-  const store = useStore();
-  const sessions = useCurrentSessions(true);
-  return (
-    <Button
-      size="sm"
-      variant="ghost"
-      data-testid="session-save-running-preset"
-      title={t("Save the accounts in game now, with their game, as a preset")}
-      onClick={() => {
-        const { draft, elsewhere } = presetDraftFromRunning(sessions.values());
-        if (!draft) {
-          store.addToast(t("No account is in a game right now."), "info");
-          return;
-        }
-        store.openPresetsDialog(draft);
-        if (elsewhere > 0) {
-          store.addToast(t("{{count}} accounts in other games were left out. Save them as another preset.", { count: elsewhere }), "info");
-        }
-      }}
-    >
-      <Bookmark size={14} strokeWidth={1.8} aria-hidden="true" />
-      {t("Save running as preset")}
-    </Button>
-  );
-}
-
-/**
  * As abas da página (pedido do dono, 14/11/2026): "Now" é o que roda agora
  * (listas, alertas e a trilha de ajustes, como sempre foi); "History" são as
- * sessões de jogo; "Drop report" é o relatório de quedas (PRO, com o selo na
- * aba; a grátis o vê borrado). History e Drop report só no Windows (é o
- * monitor de quedas que grava o histórico).
+ * sessões de jogo. History só no Windows (é o monitor de
+ * quedas que grava o histórico).
  */
 export type { SessionTab };
 /**
@@ -88,9 +50,8 @@ export type { SessionTab };
  * largura — ocupam o que sobra, e as linhas do "Em jogo" viram colunas pela
  * largura da lista (SessionPanel, `@container/ingame`).
  *
- * Abas (14/11/2026): tudo isso é a aba "Now"; o histórico de sessões e o
- * relatório de quedas, que ficavam embaixo do "In game", viraram as abas
- * "History" e "Drop report".
+ * Abas (14/11/2026): tudo isso é a aba "Now"; o histórico de sessões,
+ * que ficava embaixo do "In game", virou a aba "History".
  */
 export function SessionPage({ active, onLeave }: { active: boolean; onLeave: () => void }) {
   const t = useTr();
@@ -154,7 +115,6 @@ export function SessionPage({ active, onLeave }: { active: boolean; onLeave: () 
           {/* Report a problem (15/11/2026): a conta caiu e não voltou? Um clique
               monta o relatório para o dono. As duas builds, sem trava. */}
           <ReportProblemButton />
-          <SaveRunningAsPreset />
           {/* Atalho para o Easy setup: "quantas contas este PC aguenta?" nasce aqui. */}
           <Button size="sm" variant="ghost" onClick={() => store.setActivePage("easySetup")} data-testid="session-easy-setup-link">
             <WandSparkles size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -201,8 +161,7 @@ export function SessionPage({ active, onLeave }: { active: boolean; onLeave: () 
           </TabPanel>
         )}
 
-        {/* Histórico das sessões de jogo: PRO vê todas com o detalhe de cada
-            conta; a grátis, a última. */}
+        {/* Histórico das sessões de jogo: a última. */}
         {tab === "history" && (
           <TabPanel tab="history" active>
             {/* O que aconteceu enquanto ninguém olhava (quedas, reconexões,
@@ -210,14 +169,7 @@ export function SessionPage({ active, onLeave }: { active: boolean; onLeave: () 
             <div className="mb-4">
               <AwayDigestCard />
             </div>
-            <AccountsOverTime />
             <SessionHistorySection />
-          </TabPanel>
-        )}
-
-        {tab === "drops" && (
-          <TabPanel tab="drops" active>
-            <DropReasonsView />
           </TabPanel>
         )}
 
@@ -259,13 +211,11 @@ function SessionTabs({
   const labels: Record<SessionTab, string> = {
     now: t("Now"),
     history: t("History"),
-    drops: t("Drop report"),
     settings: t("Session settings"),
   };
   const icons: Record<SessionTab, ReactNode> = {
     now: <Activity size={14} strokeWidth={1.75} />,
     history: <History size={14} strokeWidth={1.75} />,
-    drops: <ChartColumn size={14} strokeWidth={1.75} />,
     settings: <SlidersHorizontal size={14} strokeWidth={1.75} />,
   };
 
@@ -312,8 +262,6 @@ function SessionTabs({
               {icons[id]}
             </span>
             {labels[id]}
-            {/* O relatório de quedas é PRO (`drop_report`): o selo nas duas builds. */}
-            {id === "drops" && <ProBadge feature="drop_report" />}
             {id === "history" && historyAlert && (
               <span data-testid="session-tab-history-alert" className="session-tab-alert" title={t("While you were away")}>
                 <span className="sr-only">{t("While you were away")}</span>

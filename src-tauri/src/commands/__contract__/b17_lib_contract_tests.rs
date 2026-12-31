@@ -111,7 +111,7 @@ fn b17_registered() -> Vec<(String, bool)> {
 
 const B17_FREE_COMMANDS: &[&str] = &[
     "frontend_painted", "license_status", "license_activate", "license_refresh",
-    "license_upgrade_to_pro", "license_open_store", "get_webview_safe_mode",
+    "license_upgrade_to_pro", "get_webview_safe_mode",
     "leave_webview_safe_mode", "get_accounts", "get_new_accounts_save_state", "save_accounts", "add_account", "remove_account",
     "remove_accounts", "undo_remove_accounts", "rename_group", "update_account", "unlock_accounts",
     "try_remembered_unlock", "remembered_unlock_state", "forget_remembered_unlock",
@@ -184,7 +184,7 @@ const B17_FREE_COMMANDS: &[&str] = &[
     "extract_browser_login_password", "close_login_browser", "open_account_browser",
     "import_userpass", "relogin_account", "is_browser_ready", "ensure_browser", "start_web_server",
     "stop_web_server", "get_web_server_status",
-    "open_repo_url", "open_discord_invite", "get_third_party_notices", "open_feedback_form", "get_announcements", "get_key_notices", "open_announcement_link", "get_report_environment",
+    "open_repo_url", "get_third_party_notices", "open_feedback_form", "get_report_environment",
     "get_problem_report", "save_problem_report", "open_problem_report_folder", "export_roblox_logs",
     "sync_windows_navbar_theme", "python_runtime_status", "python_install_runtime",
     "python_reinstall_runtime", "python_workspace_info", "python_list_scripts",

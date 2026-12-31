@@ -9,10 +9,8 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/promptMocks")).promptModuleMock());
 // Build grátis: o histórico inteiro e o detalhe de cada conta são PRO.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { SessionHistorySection } from "./SessionHistorySection";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { makeAccount, renderWithStore } from "../../test-utils/renderWithStore";
 import { promptAnswers, resetPromptMocks } from "../../test-utils/promptMocks";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
@@ -40,7 +38,6 @@ const LAST: GameSession = {
 beforeEach(() => {
   resetTauriMocks();
   resetPromptMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeHandler((cmd) => {
     if (cmd === "get_game_sessions") return { sessions: [LAST], total: 9, full: false, asOf: NOW };
     if (cmd === "delete_game_session") return 3;
@@ -51,7 +48,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Session history in the free build", () => {
-  it("shows only the last session in summary, without expanding, and the PRO lock", async () => {
+  it("shows only the last session in summary, without expanding, and no PRO lock", async () => {
     renderWithStore(<SessionHistorySection />, { accounts: [makeAccount({ UserID: 10 })] });
     const row = await screen.findByTestId("session-history-row-606849621-1");
     expect(within(row).getByText("50m")).toBeInTheDocument();
@@ -60,50 +57,9 @@ describe("Session history in the free build", () => {
     expect(screen.getByText("Your last game session")).toBeInTheDocument();
     expect(screen.queryByTestId("game-session-details")).toBeNull();
 
-    const locked = screen.getByTestId("session-history-locked");
-    await userEvent.click(within(locked).getByRole("button", { name: "Unlock with PRO" }));
-    expect(openUpgradeDialog).toHaveBeenCalledWith("session_history");
-  });
-
-  it("shows the rest of the history blurred, out of reach, with how many sessions wait behind PRO", async () => {
-    renderWithStore(<SessionHistorySection />, { accounts: [makeAccount({ UserID: 10, Username: "SecretMain" })] });
-    await screen.findByTestId("session-history-row-606849621-1");
-    const locked = screen.getByTestId("session-history-locked");
-    // O backend manda o total (9) e só a última: 8 ficam atrás do PRO.
-    expect(locked).toHaveTextContent("8 older sessions saved");
-    expect(within(locked).getByTestId("pro-badge")).toHaveAttribute("data-pro-feature", "session_history");
-
-    // A lista borrada é só desenho: fora do Tab, do clique e do leitor de tela.
-    const preview = screen.getByTestId("session-history-preview");
-    expect(preview).toHaveAttribute("aria-hidden", "true");
-    expect(preview).toHaveAttribute("inert");
-    expect(preview.querySelectorAll("li").length).toBeGreaterThan(1);
-    expect(preview.querySelectorAll("button, a, input, [tabindex]").length).toBe(0);
-    expect(preview.querySelectorAll(".sh-locked-blur").length).toBeGreaterThan(0);
-    // Dados de mentira, mascarados: nenhum número de jogo, conta ou duração de verdade.
-    for (const real of ["606849621", "SecretMain", "50m", "4 accounts"]) expect(preview).not.toHaveTextContent(real);
-    expect(preview.textContent ?? "").not.toMatch(/[1-9]/);
-    // O detalhe PRO de cada conta não existe nesta build.
-    expect(screen.queryByTestId("game-session-details")).toBeNull();
-  });
-
-  it("says 1 older session in the singular, and keeps the preview when only the last one exists", async () => {
-    setInvokeHandler((cmd) =>
-      cmd === "get_game_sessions" ? { sessions: [LAST], total: 2, full: false, asOf: NOW } : undefined
-    );
-    renderWithStore(<SessionHistorySection />, { accounts: [makeAccount({ UserID: 10 })] });
-    await screen.findByTestId("session-history-row-606849621-1");
-    expect(screen.getByTestId("session-history-locked")).toHaveTextContent("1 older session saved");
-    cleanup();
-
-    setInvokeHandler((cmd) =>
-      cmd === "get_game_sessions" ? { sessions: [LAST], total: 1, full: false, asOf: NOW } : undefined
-    );
-    renderWithStore(<SessionHistorySection />, { accounts: [makeAccount({ UserID: 10 })] });
-    await screen.findByTestId("session-history-row-606849621-1");
-    const locked = screen.getByTestId("session-history-locked");
-    expect(locked).toHaveTextContent("Session history");
-    expect(screen.getByTestId("session-history-preview")).toBeInTheDocument();
+    expect(screen.queryByTestId("session-history-locked")).toBeNull();
+    expect(screen.queryByTestId("session-history-preview")).toBeNull();
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
   });
 
   it("still deletes the record it shows and asks before clearing every saved one", async () => {

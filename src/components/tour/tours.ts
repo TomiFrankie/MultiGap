@@ -192,7 +192,7 @@ export const TOURS: Record<TourId, TourDefinition> = {
       {
         id: "settings",
         title: "Keep accounts in game",
-        description: "Settings for every account: reconnect the ones that drop, the memory limit, CPU control, recordings and performance.",
+        description: "Settings for every account: reconnect the ones that drop, the memory limit, CPU control and performance.",
         targets: [tour("session-summary")],
         // Mora na aba "Session settings" desde 06/12/2026.
         reveal: inside("session-page", "session-tab-settings"),

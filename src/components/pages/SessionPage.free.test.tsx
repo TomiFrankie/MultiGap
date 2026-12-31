@@ -11,10 +11,8 @@ vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/pro
 // Session e chips da lista "Em jogo") são grátis desde 05/12/2026 (foram PRO de
 // 13/11 a 05/12) e aparecem sem selo.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { SessionPage } from "./SessionPage";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { makeAccount, makePlatformCapabilities, renderWithStore } from "../../test-utils/renderWithStore";
 import { resetPromptMocks } from "../../test-utils/promptMocks";
 import { resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
@@ -41,7 +39,6 @@ beforeEach(() => {
   sessionStorage.clear();
   resetTauriMocks();
   resetPromptMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeMap({});
 });
 afterEach(cleanup);
@@ -55,7 +52,6 @@ describe("Session page in the free build — memory limit (free since 05/12/2026
     expect(summary.queryByTestId("pro-locked-row-memory_limit")).toBeNull();
     expect(summary.getByRole("combobox", { name: "Memory limit for every client" })).toBeInTheDocument();
     expect(summary.getByRole("switch", { name: "Close a client that stays over its limit" })).toBeChecked();
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("shows the memory chip on the In game rows and in the selection bar", async () => {
@@ -152,29 +148,23 @@ describe("Session page — views and the settings tab (06/12/2026, front A)", ()
     expect(screen.queryByRole("switch", { name: "Show minimized accounts" })).toBeNull();
   });
 
-  it("the settings tab sits right after Drop report", () => {
+  it("the settings tab comes last, right after History", () => {
     renderView();
     const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent?.trim());
     expect(tabs[tabs.length - 1]).toBe("Session settings");
-    expect(tabs[tabs.length - 2]).toMatch(/^Drop report/);
+    expect(tabs[tabs.length - 2]).toMatch(/^History/);
   });
 
-  it("the settings tab holds reconnect, memory, CPU, recordings and performance", async () => {
+  it("the settings tab holds reconnect, memory, CPU and performance", async () => {
     renderView();
     await userEvent.click(screen.getByRole("tab", { name: "Session settings" }));
     const tab = within(screen.getByRole("complementary", { name: "Session settings" }));
     expect(tab.getByRole("switch", { name: "Reconnect accounts that drop" })).toBeInTheDocument();
     expect(tab.getByRole("combobox", { name: "Memory limit for every client" })).toBeInTheDocument();
     expect(tab.getByTestId("session-cpu-control")).toBeInTheDocument();
-    expect(tab.getByTestId("session-recordings-locked")).toBeInTheDocument();
+    expect(tab.queryByTestId("session-recordings-locked")).toBeNull();
+    expect(tab.queryByTestId("pro-badge")).toBeNull();
     expect(tab.getByTestId("session-performance")).toBeInTheDocument();
   });
 
-  it("recordings is locked with the PRO badge in the free build", async () => {
-    renderView();
-    await userEvent.click(screen.getByRole("tab", { name: "Session settings" }));
-    const card = screen.getByTestId("session-recordings-locked");
-    expect(card.querySelector('[data-pro-label="recordings"]')).not.toBeNull();
-    expect(card.querySelector('[data-pro-feature="recordings"]')).not.toBeNull();
-  });
 });

@@ -103,7 +103,7 @@ export function WindowCheckup() {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(result.report);
-      store.addToast(t("Report copied. Paste it in your ticket on the MultiAlt Discord."), "success");
+      store.addToast(t("Copied"), "success");
     } catch {
       store.addToast(t("Could not copy the report."), "error");
     }
@@ -122,7 +122,7 @@ export function WindowCheckup() {
             {t("Windows the wrong size, or on top of each other?")}
           </h2>
           <p className="wm-checkup-text">
-            {t("Run a checkup. MultiGap looks at your monitors, scaling and open Roblox windows, says what is wrong and how to fix it, and writes a report you can paste in a Discord ticket.")}
+            {t("Run a checkup. MultiGap looks at your monitors, scaling and open Roblox windows, says what is wrong and how to fix it, and writes a report you can copy.")}
           </p>
         </div>
         <Button variant="tinted" onClick={() => void run()} disabled={marking} className="shrink-0">
@@ -208,7 +208,7 @@ export function WindowCheckup() {
             </p>
             <Button size="sm" onClick={() => void copyReport()}>
               <ClipboardCopy size={14} strokeWidth={1.8} aria-hidden="true" />
-              {t("Copy report for Discord")}
+              {t("Copy text")}
             </Button>
           </div>
         </div>

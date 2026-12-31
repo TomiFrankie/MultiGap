@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTr } from "../../i18n/text";
 import { type UseSettingsReturn } from "../../hooks/useSettings";
 import { useStore } from "../../store";
-import { ProLockedSetting } from "../../upgrade/ProLockedSetting";
 import { SettingsChip, SettingsPane } from "./settingsLayout";
 import { type OptimizationProfileId, type ProfileOption } from "./optimization/profileKeys";
 import { OptimizationProfileSection, OptimizationProfilesControls } from "./optimization/OptimizationProfiles";
@@ -55,16 +54,13 @@ export function PerformanceTab({ s }: { s: UseSettingsReturn }) {
   return (
     <SettingsPane>
       {/* Vale na hora: fica acima dos perfis (que valem no próximo launch),
-          para não separar o seletor de perfil das opções dele. As janelas
-          fora de uso são PRO (na grátis, travadas no lugar); o teto de memória
-          é grátis desde 05/12/2026. */}
+          para não separar o seletor de perfil das opções dele. */}
       {isWindows ? (
         <SettingsGroup
           id="performance-while-you-play"
           title={t("While you play")}
           aside={<SettingsChip tone="ok">{t("Applies right away")}</SettingsChip>}
         >
-          {<WhileYouPlayLocked />}
           <MemoryLimitSettings s={s} />
         </SettingsGroup>
       ) : null}
@@ -82,44 +78,6 @@ export function PerformanceTab({ s }: { s: UseSettingsReturn }) {
         onSelectProfile={setSelectedProfile}
       />
       <OptimizationProfileSection s={s} profile={activeProfile.id} isWindows={isWindows} />
-      {/* Configurações avançadas do Roblox (PRO, onda 5 do lote RAM+): valem
-          para todos os perfis e são gravadas antes de cada launch. A grátis
-          mostra a opção travada, com o selo. */}
-      {isWindows &&
-        ((
-          <SettingsGroup id="performance-advanced-client" title={t("Advanced Roblox settings")}>
-            <ProLockedSetting
-              feature="advanced_client_settings"
-              testId="pro-locked-setting-advanced-client-settings"
-              label="Advanced Roblox settings"
-              description="Pin settings from Roblox's own settings file, like the chat, the camera mode or the mouse sensitivity, and MultiGap writes them before each launch."
-            />
-          </SettingsGroup>
-        ))}
     </SettingsPane>
-  );
-}
-
-/**
- * Build grátis: as janelas fora de uso de "While you play" são PRO. Continuam
- * no lugar, visíveis e travadas (regra B do dono, 14/11/2026) — o selo e o
- * upgrade, nada da função. O mudo também: a build grátis não tem `live-audio` (só a PRO), e a linha trava mesmo assim.
- */
-function WhileYouPlayLocked() {
-  return (
-    <>
-      <ProLockedSetting
-        feature="background_windows"
-        testId="pro-locked-setting-free-background-memory"
-        label="Free memory from the windows you're not using"
-        description="When you leave a Roblox window, it gives back to Windows the memory it isn't using. Every window keeps running normally. Only windows opened by MultiGap; a new one gets 35 s to load first."
-      />
-      <ProLockedSetting
-        feature="background_windows"
-        testId="pro-locked-setting-mute-background"
-        label="Mute the Roblox windows you're not using"
-        description="Only the window you're playing makes sound. Only windows opened by MultiGap; turning this off unmutes them."
-      />
-    </>
   );
 }

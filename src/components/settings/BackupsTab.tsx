@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Archive, Download, FolderOpen, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Archive, Download, FolderOpen, Trash2 } from "lucide-react";
 import { useTr } from "../../i18n/text";
 import { useStore } from "../../store";
 import { timeAgo, type BackupEntry, type BackupsInfo } from "../../types";
@@ -14,8 +14,6 @@ import {
   SettingsChoices,
   SettingsPane,
 } from "./settingsLayout";
-import { ProBadge } from "../../upgrade/ProBadge";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { useConfirm as useAskConfirmation } from "../../hooks/usePrompt";
 import { BackupAccountsTxtRow } from "./BackupAccountsTxtRow";
 import { SettingsGroup } from "./SettingsGroup";
@@ -320,14 +318,6 @@ export function BackupsTab({ active }: { active: boolean }) {
     };
   }, [active, refresh]);
 
-  function handleCreate() {
-    openUpgradeDialog("backups");
-  }
-
-  function handleRestore(_entry: BackupEntry) {
-    openUpgradeDialog("backups");
-  }
-
   async function handleDelete(entry: BackupEntry) {
     const ok = await confirm(
       t('Delete backup "{{label}}"? This cannot be undone.', { label: entryTitle(entry) }),
@@ -361,8 +351,7 @@ export function BackupsTab({ active }: { active: boolean }) {
   return (
     <SettingsPane>
       <p className="set-heading-hint mt-1">
-        {t("A backup keeps a copy of your accounts, settings, scripts and themes.")}{" "}
-        {t("Restoring replaces the files in your data folder.")}
+        {t("A backup keeps a copy of your accounts, settings, scripts and themes.")}
       </p>
 
       <SettingsGroup id="backups-data-folder" title={t("Data folder")}>
@@ -379,11 +368,6 @@ export function BackupsTab({ active }: { active: boolean }) {
             <Button size="sm" onClick={() => void handleOpenFolder()} title={t("Open backups folder")}>
               <FolderOpen size={14} strokeWidth={2} aria-hidden="true" />
               {t("Open folder")}
-            </Button>
-            <Button size="sm" variant="tinted" onClick={handleCreate}>
-              <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
-              {t("Create backup")}
-              <ProBadge feature="backups" />
             </Button>
           </>
         }
@@ -429,10 +413,6 @@ export function BackupsTab({ active }: { active: boolean }) {
 
       </SettingsGroup>
       <SettingsGroup id="backups-saved-backups" title={t("Saved backups")}>
-      <p className="set-heading-hint flex flex-wrap items-center gap-2" data-testid="backups-pro-hint">
-        <ProBadge />
-        {t("Creating and restoring backups is a PRO feature. The backups you already have stay here, and you can still delete them.")}
-      </p>
       {/*
         Grátis nas duas builds (pedido do dono, 21/11/2026): as contas de todos
         os backups num .txt, para nenhuma ficar presa num backup que só a PRO
@@ -446,7 +426,7 @@ export function BackupsTab({ active }: { active: boolean }) {
 
       {!loading && entries.length === 0 && (
         <div className="mt-2 rounded-[var(--round-card)] border border-dashed border-[var(--hairline-strong)] px-4 py-8 text-center text-[12.5px] text-[var(--ink-muted)]">
-          {t("No backups yet. Create one before moving the app or editing your accounts.")}
+          {t("No backups yet.")}
         </div>
       )}
 
@@ -482,20 +462,6 @@ export function BackupsTab({ active }: { active: boolean }) {
                   <div className="mt-0.5 truncate font-mono text-[11.5px] text-[var(--ink-dim)]">{entry.fileName}</div>
                 </div>
                 <div className="set-row-control">
-                  <Button
-                    size="sm"
-                    onClick={() => void handleRestore(entry)}
-                    disabled={!entry.valid || busy}
-                    title={
-                      entry.valid
-                        ? t("Restore this backup")
-                        : t("This backup is damaged and cannot be restored")
-                    }
-                  >
-                    <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
-                    {t("Restore")}
-                    <ProBadge feature="backups" />
-                  </Button>
                   <Button
                     size="sm"
                     variant="ghost"

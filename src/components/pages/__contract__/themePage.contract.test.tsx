@@ -95,12 +95,8 @@ describe("Theme page — layout", () => {
     }
   });
 
-  it("shows the sections in order: presets, accent, gradient, the six categories, and the preview", async () => {
+  it("shows the sections in order: presets, accent, the six categories, and the preview", async () => {
     renderPage();
-    // The gradient and image sections (PRO editors or the locked rows) are lazy and
-    // independent: wait for both, or the list is read before the slower one lands.
-    await screen.findByRole("heading", { level: 2, name: "Background gradient" });
-    await screen.findByRole("heading", { level: 2, name: "Background image" });
     const headings = screen
       .getAllByRole("heading", { level: 2 })
       .map((h) => h.textContent)
@@ -108,8 +104,6 @@ describe("Theme page — layout", () => {
     expect(headings).toEqual([
       "Presets",
       "Accent",
-      "Background gradient",
-      "Background image",
       "Animations and effects",
       "Accounts",
       "Buttons",

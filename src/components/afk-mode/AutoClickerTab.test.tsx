@@ -5,14 +5,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 vi.mock("../../store", async () => (await import("../../test-utils/renderWithStore")).storeModuleMock());
 vi.mock("@tauri-apps/api/core", async () => (await import("../../test-utils/tauriMocks")).tauriCoreMock());
 vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tauriMocks")).tauriEventMock());
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 const edition = vi.hoisted(() => ({ IS_PRO_BUILD: false }));
 vi.mock("../../upgrade/edition", () => edition);
 
 import { AutoClickerTab } from "./AutoClickerTab";
 import { makeAccount, setStore } from "../../test-utils/renderWithStore";
 import { emitTauriEvent, invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 
 const ACCOUNTS = [makeAccount({ UserID: 11, Username: "alpha" }), makeAccount({ UserID: 22, Username: "bravo" })];
 
@@ -25,7 +23,6 @@ function renderTab() {
 
 beforeEach(() => {
   resetTauriMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   edition.IS_PRO_BUILD = false;
   setInvokeHandler((cmd) => {
     if (cmd === "get_auto_clicker_status") return { running: false, userIds: [], currentUserId: null, clicks: 0, startedAtMs: null, stopReason: null };
@@ -61,17 +58,11 @@ describe("Auto clicker tab", () => {
     );
   });
 
-  it("in the free build more positions and rotation are locked with the PRO badge", async () => {
+  it("offers one position: no extra positions, no rotation and no PRO badge", () => {
     renderTab();
-    const add = screen.getByTestId("auto-clicker-add-position");
-    expect(add.querySelector("[data-testid='pro-badge']")).not.toBeNull();
-    fireEvent.click(screen.getByTestId("auto-clicker-mark"));
-    await waitFor(() => expect(add).not.toBeDisabled());
-    fireEvent.click(add);
-    expect(openUpgradeDialog).toHaveBeenLastCalledWith("auto_clicker_pro");
-    fireEvent.click(screen.getByTestId("auto-clicker-rotate-locked"));
-    expect(openUpgradeDialog).toHaveBeenLastCalledWith("auto_clicker_pro");
-    expect(invokeMock.mock.calls.some((c) => c[0] === "start_auto_clicker")).toBe(false);
+    expect(screen.queryByTestId("auto-clicker-add-position")).toBeNull();
+    expect(screen.queryByTestId("auto-clicker-rotate-locked")).toBeNull();
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
   });
 
   it("warns below 50 ms", () => {

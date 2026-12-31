@@ -18,7 +18,6 @@ import { useStore } from "../store";
 import {
   AlertTriangle,
   ArrowLeft,
-  Bookmark,
   Bot,
   CheckCircle2,
   Eye,
@@ -51,7 +50,6 @@ import {
   loadFollowRecents,
   visibleRecentFollowLinks,
 } from "./follow/followRecents";
-import { newPresetDraft } from "../utils/presets";
 import type { AutoServerPick, LaunchTarget } from "../store";
 import type { JoinTarget, PickedServer, ServerPreference } from "../types";
 import { isLaunchAlreadyActiveError, launchErrorText } from "../utils/robloxErrors";
@@ -1104,18 +1102,6 @@ export function ChooseGameScreen() {
             </p>
           </div>
           <div className="cg-head-actions">
-            {/* Guarda estas contas (e o jogo do campo, se houver) como preset. */}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                store.openPresetsDialog(newPresetDraft(userIds, parseInt(store.placeId) || 0))
-              }
-              title={t("Save these accounts and a game as a preset, to launch them later in one click")}
-            >
-              <Bookmark size={14} strokeWidth={1.8} aria-hidden="true" />
-              {t("Save as preset")}
-            </Button>
             <TourButton tour="choose-game" />
           </div>
         </div>

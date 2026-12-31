@@ -64,9 +64,8 @@ export function EasySetupOneClick({
   const mainFastFlagsMode = mainAccount?.Fields?.[ACCOUNT_OVERRIDE_FIELDS.fastFlagsMode] ?? null;
   useEffect(() => {
   }, []);
-  const baseRows = [...multiAltFreeChanges(plan, t), ...proChanges(plan, t, lang, mainName)].map((row) =>
-    row.id === "freeBackground" ? { ...row, proFeature: "background_windows" as const, proLocked: true } : row
-  );
+  // Memória das janelas em segundo plano não é aplicada nesta edição: fica fora da lista.
+  const baseRows = [...multiAltFreeChanges(plan, t), ...proChanges(plan, t, lang, mainName)].filter((row) => row.id !== "freeBackground");
   const rows = extendRows ? extendRows(baseRows) : baseRows;
   // O ClientAppSettings próprio desliga o teto de FPS gerado (OptimizationProSections).
   const ownClientSettings = (store.settings?.General?.CustomClientSettings ?? "").trim() !== "";

@@ -18,16 +18,6 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
-static KEY_NOTICES: Mutex<Option<serde_json::Value>> = Mutex::new(None);
-
-pub fn key_notices_raw() -> serde_json::Value {
-    KEY_NOTICES.lock().unwrap_or_else(|p| p.into_inner()).clone().unwrap_or(serde_json::Value::Null)
-}
-
-fn set_key_notices(notices: Option<&serde_json::Value>) {
-    *KEY_NOTICES.lock().unwrap_or_else(|p| p.into_inner()) = notices.filter(|v| v.is_array()).cloned();
-}
-
 pub const REFRESH_AFTER_SECS: i64 = 60 * 60;
 
 pub const REFRESH_LOOP_SECS: u64 = 10 * 60;
@@ -269,7 +259,6 @@ impl LicenseService {
                 &log_msg!("License: saving the renewed pass failed ({{error}}). The app keeps using it and tries to save it again before the next renewal.", error = error),
             );
         }
-        set_key_notices(grant.notices.as_ref());
         let mut status = status_of(&file, &self.machine, now_unix());
         status.had_key = true;
         Ok(status)

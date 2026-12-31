@@ -6,18 +6,15 @@ import { useStore } from "../../store.tsx";
 import { useTr as useText } from "../../i18n/text.ts";
 import { usePrompt as usePromptDialog, useConfirm } from "../../hooks/usePrompt.tsx";
 import { useEscapeStack } from "../../hooks/useEscapeStack";
-import { ENABLE_PYTHON_SCRIPTS } from "../../featureFlags";
 import { PageShell } from "./PageShell";
 import { MenuItemView, type MenuItem } from "../menus/MenuItemView";
-import { PYTHON_PAGE_INTRO, ScriptsModeSwitch, useScriptsMode } from "../python/ScriptsModeSwitch";
+import { PYTHON_PAGE_INTRO, useScriptsMode } from "../python/ScriptsModeSwitch";
 import { ScriptLibrary, type ScriptTemplateKind } from "../scripts/ScriptLibrary";
 import { ScriptEmptyState, ScriptFooter, ScriptHeader, ScriptTabBar, type ScriptTabId } from "../scripts/ScriptDetailParts";
 import { ScriptSettingsPane } from "../scripts/ScriptSettingsPane";
 import { ScriptUiRenderer } from "../scripts/ScriptUiRenderer";
 import { ScriptLogsPane } from "../scripts/ScriptLogsPane";
 import { ScriptApiPane } from "../scripts/ScriptApiPane";
-import { JsEditorProHint } from "../scripts/JsEditorProHint";
-import { JsWorkspaceProHint } from "../scripts/JsWorkspaceProHint";
 type JsWorkspaceApiType = any; declare const JsWorkspaceApiType: any;
 import { createScriptWorker } from "../../scripting/workerSource";
 import { SCRIPT_INVOKE_COMMANDS, ScriptRun, type RunEnvironment } from "../../scripting/scriptHost";
@@ -236,7 +233,7 @@ export function ScriptsPage({ active, onLeave }: { active: boolean; onLeave: () 
   const t = useText();
   const prompt = usePromptDialog();
   const confirm = useConfirm();
-  const [mode, setMode] = useScriptsMode();
+  const [mode] = useScriptsMode();
 
   // Latest values for callbacks that outlive a render (workers, timers).
   const storeRef = useRef(store);
@@ -910,7 +907,6 @@ export function ScriptsPage({ active, onLeave }: { active: boolean; onLeave: () 
   // ---- render ----
   if (!active) return null;
 
-  const showModeSwitch = ENABLE_PYTHON_SCRIPTS || true;
   const description: ReactNode =
     mode === "python" ? (
       PYTHON_PAGE_INTRO
@@ -970,7 +966,6 @@ export function ScriptsPage({ active, onLeave }: { active: boolean; onLeave: () 
     <PageShell
       title={t("Scripts")}
       description={description}
-      toolbar={showModeSwitch ? <ScriptsModeSwitch mode={mode} onChange={setMode} /> : undefined}
       onLeave={onLeave}
       bodyClassName="flex"
       dataTour="scripts-page"
@@ -1131,7 +1126,6 @@ function ClassicScripts(props: ClassicScriptsProps) {
                 }}
                 className="scr-code"
               />
-              <JsEditorProHint />
             </>
           )}
         </div>
@@ -1198,7 +1192,6 @@ function ClassicScripts(props: ClassicScriptsProps) {
 
   return (
     <div className="scr-classic">
-      <JsWorkspaceProHint />
       <div className="scr-body">
         <ScriptLibrary
           scripts={visible}

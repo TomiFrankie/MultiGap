@@ -2,8 +2,6 @@ import { useState } from "react";
 import { AlertTriangle, Loader2, Pencil, Play, Plus, X } from "lucide-react";
 import { useTr } from "../../i18n/text";
 import { useConfirm } from "../../hooks/usePrompt";
-import { ProBadge } from "../../upgrade/ProBadge";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { Button } from "../ui/Button";
 import type { FavoriteGame, VipServer } from "./types";
 import { loadFavorites, makeVipId } from "./types";
@@ -230,18 +228,6 @@ export function FavoriteVipPanel({ game, persist, addToast, onJoinGame, onJoinVi
         <section className="gl-vips" aria-label={t("VIP servers")}>
           <div className="gl-vips-head">
             <h4 className="gl-vips-title">{t("VIP servers")}</h4>
-            {(
-              <button
-                type="button"
-                data-testid="vip-check-locked"
-                className="gl-vip-check-now"
-                onClick={() => openUpgradeDialog("vip_link_check")}
-                title={t("Check automatically whether these links still work")}
-              >
-                {t("Check links")}
-                <ProBadge />
-              </button>
-            )}
           </div>
           <ul className="gl-vips-list">
             {vips.map((vip) =>

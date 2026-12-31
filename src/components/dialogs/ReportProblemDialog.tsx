@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTr } from "../../i18n/text";
 import { invoke } from "@tauri-apps/api/core";
-import { Check, ClipboardCopy, FileArchive, FolderOpen, LifeBuoy, MessageCircle } from "lucide-react";
+import { Check, ClipboardCopy, FileArchive, FolderOpen, LifeBuoy } from "lucide-react";
 import { useStore } from "../../store";
 import { loadGameIdentity } from "../../hooks/useGameIdentity";
 import { Button } from "../ui/Button";
@@ -62,7 +62,7 @@ function RobloxLogsExport() {
       data-testid="roblox-logs-export"
     >
       <p className="text-[13px] font-medium text-[var(--panel-fg)]">{t("Roblox logs")}</p>
-      <p className="text-[12px] leading-relaxed theme-muted">{t("Saves the Roblox logs of the last 24 hours in one file to attach in the MultiAlt Discord. They show what Roblox wrote when an account dropped or did not come back.")}</p>
+      <p className="text-[12px] leading-relaxed theme-muted">{t("Saves the Roblox logs of the last 24 hours in one file. They show what Roblox wrote when an account dropped or did not come back.")}</p>
       <label className="flex items-center gap-2 text-[12.5px] text-[var(--panel-fg)]">
         <input
           type="checkbox"
@@ -97,7 +97,7 @@ function RobloxLogsExport() {
       </div>
       {state.kind === "saved" && (
         <p className="text-[12px] text-[var(--panel-fg)]" role="status" data-testid="roblox-logs-saved">
-          {t("Saved {{n}} logs to {{file}}. Attach that file in the MultiAlt Discord.", { n: state.files, file: fileNameOf(state.path) ?? state.path })}
+          {t("Saved {{n}} logs to {{file}}.", { n: state.files, file: fileNameOf(state.path) ?? state.path })}
         </p>
       )}
       {state.kind === "saved" && !state.redacted && (
@@ -230,15 +230,6 @@ export function ReportProblemDialog({ open, onClose }: { open: boolean; onClose:
               {phase.copied ? t("Copied") : t("Copy text")}
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="tinted"
-            data-testid="report-problem-open-discord"
-            onClick={() => void invoke("open_discord_invite").catch(() => {})}
-          >
-            <MessageCircle size={14} strokeWidth={1.8} aria-hidden="true" />
-            {t("Open Discord")}
-          </Button>
           <Button size="sm" onClick={handleClose}>
             {t("Close")}
           </Button>
@@ -260,9 +251,6 @@ export function ReportProblemDialog({ open, onClose }: { open: boolean; onClose:
           <>
             {fileName ? (
               <div className="space-y-1" role="status" data-testid="report-problem-status">
-                <p className="text-[13px] font-medium text-[var(--panel-fg)]">
-                  {t("Send this file in the MultiAlt Discord.")}
-                </p>
                 <p className="text-[12px] theme-muted break-all" data-testid="report-problem-file">
                   {t("File: {{file}}", { file: fileName })}
                 </p>
@@ -271,9 +259,6 @@ export function ReportProblemDialog({ open, onClose }: { open: boolean; onClose:
               <div className="space-y-1" role="alert">
                 <p className="text-[12.5px] text-amber-400" data-testid="report-problem-save-error">
                   {t("Could not save the file: {{error}}", { error: phase.saveError ?? "" })}
-                </p>
-                <p className="text-[12px] theme-muted">
-                  {t("Copy the text below and paste it in the MultiAlt Discord instead.")}
                 </p>
               </div>
             )}

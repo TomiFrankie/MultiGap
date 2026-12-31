@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Clapperboard, MousePointer2, MousePointerClick, Repeat, X, type LucideIcon } from "lucide-react";
+import { MousePointer2, MousePointerClick, Repeat, X, type LucideIcon } from "lucide-react";
 import { useStore, type AfkModeTab } from "../../store";
 import { useTr } from "../../i18n/text";
 import { RejoinTab } from "./RejoinTab";
@@ -7,8 +7,6 @@ import { ClicksTab } from "./ClicksTab";
 import { AutoClickerTab } from "./AutoClickerTab";
 import { useAutoClickerStatus } from "./autoClicker";
 import { AwayDigestLine } from "../session/AwayDigest";
-import { ProBadge } from "../../upgrade/ProBadge";
-import { ProLockedPage } from "../../upgrade/ProLockedPage";
 
 export interface AfkModeViewProps {
   /** `modal`: dentro do `AfkModeDialog`. `page`: página inteira da navegação. */
@@ -49,7 +47,7 @@ export function AfkModeView({
   const store = useStore();
   const [tab, setTab] = useState<AfkModeTab>(initialTab);
   const autoClicker = useAutoClickerStatus();
-  const tabRefs = useRef<Record<AfkModeTab, HTMLButtonElement | null>>({ rejoin: null, clicks: null, recordings: null, autoClicker: null });
+  const tabRefs = useRef<Record<AfkModeTab, HTMLButtonElement | null>>({ rejoin: null, clicks: null, autoClicker: null });
   const page = variant === "page";
 
   const tabs: {
@@ -65,15 +63,7 @@ export function AfkModeView({
       running: store.afkStatus?.active === true,
     },
     {
-      // Gravações (docs/features/recordings.md): o que tocam fica nesta aba;
-      // o "rodando" é o do Modo AFK no modo gravação.
-      id: "recordings",
-      label: t("Recordings"),
-      Icon: Clapperboard,
-      running: false,
-    },
-    {
-      // Auto clicker (onda 10): grátis com um ponto; posições e revezar são PRO.
+      // Auto clicker (onda 10): um ponto por vez.
       id: "autoClicker",
       label: t("Auto clicker"),
       Icon: MousePointer2,
@@ -138,7 +128,6 @@ export function AfkModeView({
             </span>
             <Icon size={15} strokeWidth={1.8} aria-hidden />
             <span>{label}</span>
-            {id === "recordings" ? <ProBadge feature="recordings" /> : null}
           </button>
         );
       })}
@@ -186,9 +175,6 @@ export function AfkModeView({
         </header>
       )}
 
-      {/* Parada de emergência por chacoalhar o mouse: a aba de cliques diz na
-          barra dela; a das gravações, aqui. */}
-
       {/* As abas ficam montadas: trocar de aba não perde o que foi marcado na
           outra (contas, tecla, rascunho do ciclo). */}
       <div
@@ -217,17 +203,6 @@ export function AfkModeView({
         className="min-h-0 flex-1"
       >
         <AutoClickerTab targetUserIds={targetUserIds} />
-      </div>
-      <div
-        role="tabpanel"
-        id="afk-mode-panel-recordings"
-        aria-labelledby="afk-mode-tab-recordings"
-        hidden={tab !== "recordings"}
-        className="min-h-0 flex-1"
-      >
-        {(
-          <ProLockedPage feature="recordings" />
-        )}
       </div>
     </div>
   );

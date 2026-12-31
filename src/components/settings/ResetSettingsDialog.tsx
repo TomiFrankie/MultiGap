@@ -74,7 +74,6 @@ export function ResetSettingsDialog({
         {RESET_KEPT.map((line) => (
           <li key={line}>{t(line)}</li>
         ))}
-        {<li>{t("PRO options")}</li>}
       </ul>
       <p className="prm-note">
         {t("A copy of your settings is saved first, so you can undo it right after. Open Roblox windows are not touched.")}

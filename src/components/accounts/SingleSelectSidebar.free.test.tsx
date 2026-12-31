@@ -9,13 +9,11 @@ vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/pro
 // A build grátis: o relatório "Check account" funciona (grátis desde 03/12/2026)
 // e as exceções de launch também (grátis desde 05/12/2026).
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { DetailSidebar } from "./DetailSidebar";
 import { defaultSettings, makeAccount, setStore } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 import { resetPromptMocks } from "../../test-utils/promptMocks";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { SETTINGS_NOTICE_KEYS } from "../../utils/launchSettingsNotice";
 
 const A = makeAccount({ UserID: 1, Username: "ann" });
@@ -23,7 +21,6 @@ const A = makeAccount({ UserID: 1, Username: "ann" });
 beforeEach(() => {
   resetTauriMocks();
   resetPromptMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeHandler((cmd) => (cmd === "versions_list_installed" ? [] : undefined));
 });
 afterEach(cleanup);
@@ -43,7 +40,6 @@ describe("Account panel in the free build", () => {
     expect(screen.queryByTestId("pro-locked-row-account_status")).toBeNull();
     expect(within(card).getByRole("button", { name: "Check account" })).toBeInTheDocument();
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("get_account_report", { userId: 1 }));
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   /**
@@ -66,7 +62,6 @@ describe("Account panel in the free build", () => {
     expect(screen.getByLabelText("FPS")).toHaveValue("240");
     const section = screen.getByText("Launch Exceptions").closest("section") ?? document.body;
     expect(within(section as HTMLElement).queryByTestId("pro-badge")).toBeNull();
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("keeps the launch exceptions editor at any panel width", async () => {

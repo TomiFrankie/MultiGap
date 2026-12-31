@@ -93,7 +93,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       return {
         title: t("Roblox crashed {{count}} time(s) in the last 24 hours", { count }),
         detail: t(
-          "Save the Roblox logs in Session › Report a problem and send the file on MultiAlt's Discord, so we can see why it closed."
+          "Save the Roblox logs in Session › Report a problem to see why it closed."
         ),
       };
     case "robloxInstall.missing":

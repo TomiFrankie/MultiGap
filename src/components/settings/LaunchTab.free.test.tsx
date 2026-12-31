@@ -11,11 +11,9 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../test-utils/taur
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
 
 import { LaunchTab } from "./LaunchTab";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { useSettings } from "../../hooks/useSettings";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 let userAgent: { mockRestore: () => void } | null = null;
 
@@ -31,7 +29,6 @@ function Harness() {
 
 beforeEach(() => {
   resetTauriMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeHandler((cmd) => (cmd === "get_all_settings" ? { General: { RobloxBuildSource: "Bloxstrap" } } : undefined));
   userAgent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
 });
@@ -45,9 +42,7 @@ describe("Settings › Launch in the free build", () => {
     render(<Harness />);
     const ask = await screen.findByRole("switch", { name: "Ask to turn on Multi Roblox when opening several accounts" });
     expect(ask).toHaveAttribute("aria-checked", "true");
-    // O único selo da aba é o da opção PRO travada (esperar o PC assentar).
-    const locked = screen.getByTestId("pro-locked-setting-launch-settle");
-    for (const badge of screen.queryAllByTestId("pro-badge")) expect(locked.contains(badge)).toBe(true);
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
     // Free neighbours stay.
     expect(screen.getByText("Multi Roblox")).toBeInTheDocument();
     expect(screen.getByText("Check Bans Before Launch")).toBeInTheDocument();
@@ -68,7 +63,6 @@ describe("Settings › Launch in the free build", () => {
         value: "Voidstrap",
       })
     );
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("saves the Multi Roblox prompt choice", async () => {
@@ -77,18 +71,15 @@ describe("Settings › Launch in the free build", () => {
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("update_setting", { section: "General", key: "AskEnableMultiRbx", value: "false" })
     );
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 });
 
 describe("Settings › Launch › Wait for the PC to settle (free build)", () => {
-  it("shows the option locked with the PRO badge, never hidden, and opens the upgrade", async () => {
+  it("does not offer the option", async () => {
     render(<Harness />);
-    const locked = await screen.findByTestId("pro-locked-setting-launch-settle");
-    expect(locked).toHaveTextContent("Wait for the PC to settle before the next account");
-    expect(locked.querySelector('[data-testid="pro-badge"]')).not.toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Unlock with PRO" }));
-    expect(openUpgradeDialog).toHaveBeenCalledWith("launch_settle");
+    await screen.findByLabelText("Automatic retries before giving up");
+    expect(screen.queryByText("Wait for the PC to settle before the next account")).toBeNull();
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
   });
 
   it("keeps the retry limit free", async () => {

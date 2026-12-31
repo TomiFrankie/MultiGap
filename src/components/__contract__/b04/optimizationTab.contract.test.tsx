@@ -15,7 +15,6 @@ import { useEffect } from "react";
 vi.mock("../../../store", async () => (await import("../../../test-utils/renderWithStore")).storeModuleMock());
 vi.mock("@tauri-apps/api/core", async () => (await import("../../../test-utils/tauriMocks")).tauriCoreMock());
 vi.mock("../../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { OptimizationTab, WINDOWS_FASTFLAG_ALLOWLIST as REEXPORTED } from "../../settings/OptimizationTab";
 import { PerformanceTab } from "../../settings/PerformanceTab";

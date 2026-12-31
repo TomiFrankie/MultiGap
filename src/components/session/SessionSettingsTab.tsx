@@ -3,14 +3,13 @@
 // controle de CPU, gravações e desempenho — e o preview das minimizadas. Tudo
 // continua também em Settings; os cartões aqui reusam os mesmos componentes.
 import { useEffect } from "react";
-import { ChevronRight, Clapperboard, Gauge, Keyboard, MemoryStick, Palette, ShieldCheck, SlidersHorizontal, Volume2 } from "lucide-react";
+import { ChevronRight, Gauge, Keyboard, MemoryStick, Palette, ShieldCheck, SlidersHorizontal, Volume2 } from "lucide-react";
 import { useTr } from "../../i18n/text";
 import { useStore } from "../../store";
 import { useSettings, type UseSettingsReturn } from "../../hooks/useSettings";
 import { GROUP_DEFAULTS_KEY, reconnectDefaultFor } from "../../utils/groupDefaults";
 import { reconnectChoice } from "../../utils/autoReconnect";
 import { MEMORY_LIMIT_SETTING, memoryLimitChoice } from "../../utils/memoryLimit";
-import { ProLabel } from "../../upgrade/ProLabel";
 import { ClientGraphicsFields, ClientVolumeFields, FastFlagsFields } from "../settings/optimization/OptimizationProfiles";
 import { Toggle } from "../ui/Toggle";
 import { Button } from "../ui/Button";
@@ -40,7 +39,6 @@ export function SessionSettingsTab({ isWindows }: { isWindows: boolean }) {
         <div className="session-settings-stack" data-stack="keep">
           <KeepInGameCard isWindows={isWindows} />
           {/* Gravações: PRO. A grátis vê a linha travada com o selo, nunca escondida. */}
-          {isWindows && (<RecordingsLockedCard />)}
         </div>
         <div className="session-settings-stack" data-stack="resources">
           {/* Teto de memória: grátis nas duas builds desde 05/12/2026. */}
@@ -191,24 +189,6 @@ function MemoryLimitCard() {
   );
 }
 
-/** Gravações na grátis: a função aparece, travada com o selo (`recordings`). */
-function RecordingsLockedCard() {
-  const t = useTr();
-  return (
-    <section className="session-card" data-testid="session-recordings-locked">
-      <SessionCardHead
-        icon={Clapperboard}
-        title={<ProLabel code="recordings">{t("Recordings")}</ProLabel>}
-        action={
-          <InfoTip
-            text={t("Plays a recorded sequence of clicks and keys to keep accounts busy, after AFK Mode or a reconnect.")}
-          />
-        }
-      />
-    </section>
-  );
-}
-
 /** O FPS do perfil normal num clique; o resto fica em Settings › Optimization. */
 function PerformanceCard({ s }: { s: UseSettingsReturn }) {
   const t = useTr();
@@ -220,16 +200,6 @@ function PerformanceCard({ s }: { s: UseSettingsReturn }) {
         {/* Empilhado: os botões embaixo do texto, nunca na mesma linha (lado a
             lado, a descrição virava uma palavra por linha — dono, 06/12/2026). */}
         <QuickFps s={s} profile="Normal" stacked infoTip />
-      </div>
-      <div className="session-card-body -mx-2">
-        {/* PRO (`background_windows`): na grátis, a linha aparece travada com o selo. */}
-        {(
-          <LockedRow
-            testId="session-free-memory-locked"
-            label="Free memory from the windows you're not using"
-            info="When you leave a Roblox window, it gives back to Windows the memory it isn't using. Every window keeps running normally. Only windows opened by MultiGap; a new one gets 35 s to load first."
-          />
-        )}
       </div>
       <div className="session-card-foot">
         <button
@@ -246,8 +216,7 @@ function PerformanceCard({ s }: { s: UseSettingsReturn }) {
 }
 
 /**
- * Volume ao abrir (grátis) e o mudo das janelas de fundo (PRO, só com a feature
- * `live-audio` no binário). Mesmas chaves de Settings › Performance.
+ * Volume ao abrir. Mesmas chaves de Settings › Performance.
  */
 function AudioCard({ s }: { s: UseSettingsReturn }) {
   const t = useTr();
@@ -257,19 +226,6 @@ function AudioCard({ s }: { s: UseSettingsReturn }) {
       <div className="session-card-body">
         <ClientVolumeFields s={s} profile="Normal" compact />
       </div>
-      {/* A build grátis não tem `live-audio` (só o PRO): a linha trava e aparece mesmo assim;
-          a PRO só mostra o mudo quando o binário o tem. */}
-      {(
-        <div className="session-card-body -mx-2">
-          {(
-            <LockedRow
-              testId="session-mute-locked"
-              label="Mute the Roblox windows you're not using"
-              info="Only the window you're playing makes sound. Only windows opened by MultiGap; turning this off unmutes them."
-            />
-          )}
-        </div>
-      )}
     </section>
   );
 }
@@ -304,21 +260,6 @@ function FastFlagsCard({ s }: { s: UseSettingsReturn }) {
         <FastFlagsFields s={s} profile="Normal" hasCustomFile={hasCustomFile} compact />
       </div>
     </section>
-  );
-}
-
-/** Opção só do PRO na grátis: a linha aparece travada, com o selo (nunca escondida). */
-function LockedRow({ testId, label, info }: { testId: string; label: string; info: string }) {
-  const t = useTr();
-  return (
-    <div className="session-toggle-row px-2 py-1.5" data-testid={testId}>
-      <div className="min-w-0 flex-1 text-[13px]">
-        <ProLabel code="background_windows">{t(label)}</ProLabel>
-      </div>
-      <span className="session-toggle-info">
-        <InfoTip text={t(info)} />
-      </span>
-    </div>
   );
 }
 

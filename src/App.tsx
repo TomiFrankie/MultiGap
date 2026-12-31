@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type ComponentType } from "react";
+import { useEffect, useRef } from "react";
 import { AlertTriangle, X } from "lucide-react";
 
 import { StoreProvider, useStore } from "./store";
@@ -15,9 +15,6 @@ import { useMouseNavigation } from "./hooks/useMouseNavigation";
 import { useTrayPresetLaunch } from "./hooks/useTrayPresetLaunch";
 import { useUpdateHandoffToast } from "./hooks/useUpdateHandoffToast";
 import { ENABLE_WEBSERVER } from "./featureFlags";
-import { PRO_COMPILED } from "./upgrade/compiledEdition";
-import { ProPage } from "./upgrade/ProPage";
-import { usePlansNavigation } from "./upgrade/usePlansNavigation";
 import { inactivityLockActive, normalizeLockMinutes } from "./utils/inactivityLock";
 import { isMultiRobloxCloseProcessError } from "./utils/robloxErrors";
 import { TONE_STYLES } from "./utils/toastTone";
@@ -41,9 +38,6 @@ import { RescueFileReminder } from "./components/layout/RescueFileReminder";
 import { SafeModeBanner } from "./components/layout/SafeModeBanner";
 import { AccountSaveBanner } from "./components/layout/AccountSaveBanner";
 import { UpdateBanner } from "./components/layout/UpdateBanner";
-import { LoyaltyStreakBanner } from "./components/layout/LoyaltyStreakBanner";
-import { AnnouncementBanner } from "./components/layout/AnnouncementBanner";
-import { LicenseEndedNotice } from "./components/layout/LicenseEndedNotice";
 import { AccountList } from "./components/accounts/AccountList";
 import { DetailSidebar } from "./components/accounts/DetailSidebar";
 import { ChooseGameScreen } from "./components/ChooseGameScreen";
@@ -64,7 +58,6 @@ import { ThemePage } from "./components/pages/ThemePage";
 import { WebServerPage } from "./components/pages/WebServerPage";
 import { SettingsPage } from "./components/pages/SettingsPage";
 import { ChangelogPage } from "./components/pages/ChangelogPage";
-import { PlansPage } from "./components/pages/PlansPage";
 
 import { ServerListDialog } from "./components/server-list/ServerListDialog";
 import { ImportDialog } from "./components/dialogs/ImportDialog";
@@ -77,7 +70,6 @@ import { VersionsDialog } from "./components/dialogs/VersionsDialog";
 import { DiagnosticsDialog } from "./components/dialogs/DiagnosticsDialog";
 import { QuickLoginDialog } from "./components/dialogs/QuickLoginDialog";
 import { UpdateDialog } from "./components/dialogs/UpdateDialog";
-import { PresetsDialog } from "./components/presets/PresetsDialog";
 import { AfkModeDialog } from "./components/afk-mode/AfkModeDialog";
 import { EmergencyStopAlert } from "./components/afk-mode/EmergencyStopAlert";
 import { IsolationProgressOverlay } from "./components/IsolationProgressOverlay";
@@ -90,42 +82,6 @@ import { RobloxInstallerConfirm } from "./components/RobloxInstallerConfirm";
 import { OutdatedVersionConfirm } from "./components/OutdatedVersionConfirm";
 import { WrongAccountQueueConfirm } from "./components/WrongAccountQueueConfirm";
 import { AccountCheckResultsDialog } from "./components/dialogs/AccountCheckResultsDialog";
-
-function proOnly<P extends object>(_load: () => Promise<ComponentType<P>>): ComponentType<P> | null {
-  return null;
-}
-
-const DiscordPagePro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.DiscordPage));
-const LivePagePro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.LivePage));
-const RemoteAccessPagePro = proOnly(() =>
-  Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.RemoteAccessPage)
-);
-// Aviso de cada login e tentativa que falhou no acesso remoto (em qualquer página).
-const RemoteLoginNoticePro = proOnly(() =>
-  Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.RemoteLoginNotice)
-);
-const GroupsPagePro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.GroupsPage));
-const BulkCredentialsDialogPro = proOnly(() =>
-  Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.BulkCredentialsDialog)
-);
-const RenewalNoticePro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.RenewalNotice));
-// "Permitir este aparelho?" do controle pelo celular (docs/features/phone-remote.md).
-const PhoneRemoteApprovalPro = proOnly(() =>
-  Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PhoneRemoteApproval)
-);
-// Aviso do desligamento do PC pedido pelo celular, com Cancelar (item A, fatia 3).
-const PcPowerWarningPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PcPowerWarning));
-// A faixa "o celular está jogando" com o botão Parar (item C).
-const PhonePlayBannerPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PhonePlayBanner));
-// As cores do tema vão para a página do celular (MultiGap de bolso).
-const PhoneThemeSyncPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PhoneThemeSync));
-const LicenseFreeModeBannerPro = PRO_COMPILED
-  ? lazy(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => ({ default: m.LicenseFreeModeBanner })))
-  : null;
-const LicenseExpiryHostPro = proOnly(() =>
-  Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.LicenseExpiryHost)
-);
-const GradientHostPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.GradientHost));
 
 /** A raiz: o boundary por fora de tudo, para um erro em qualquer provider não virar tela branca. */
 export default function App() {
@@ -233,10 +189,6 @@ function TextModal() {
   );
 }
 
-function Lazy({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={null}>{children}</Suspense>;
-}
-
 function AppShell() {
   const store = useStore();
   const t = useTr();
@@ -248,7 +200,6 @@ function AppShell() {
 
   const usable = store.initialized && !store.needsPassword && !store.encryptionSetupOpen;
   useUpdateHandoffToast(store.initialized && !store.needsPassword, store.addToast, t);
-  usePlansNavigation(usable, () => store.setActivePage("plans"));
   useMouseNavigation({ enabled: usable && !store.appLocked, page: store.activePage, setPage: store.setActivePage });
   useInactivityLock(
     usable && inactivityLockActive(general?.LockOnInactivity, store.accountsEncrypted),
@@ -332,44 +283,6 @@ function AppShell() {
         <VaultKeyBanner />
         <AccountSaveBanner />
         <RescueFileReminder />
-        <LoyaltyStreakBanner />
-        <LicenseEndedNotice />
-        <AnnouncementBanner visible={onAccounts} />
-        {LicenseFreeModeBannerPro ? (
-          <Lazy>
-            <LicenseFreeModeBannerPro />
-          </Lazy>
-        ) : null}
-        {RenewalNoticePro ? (
-          <Lazy>
-            <RenewalNoticePro />
-          </Lazy>
-        ) : null}
-        {PcPowerWarningPro ? (
-          <Lazy>
-            <PcPowerWarningPro />
-          </Lazy>
-        ) : null}
-        {PhonePlayBannerPro ? (
-          <Lazy>
-            <PhonePlayBannerPro />
-          </Lazy>
-        ) : null}
-        {PhoneRemoteApprovalPro ? (
-          <Lazy>
-            <PhoneRemoteApprovalPro />
-          </Lazy>
-        ) : null}
-        {PhoneThemeSyncPro ? (
-          <Lazy>
-            <PhoneThemeSyncPro />
-          </Lazy>
-        ) : null}
-        {RemoteLoginNoticePro ? (
-          <Lazy>
-            <RemoteLoginNoticePro />
-          </Lazy>
-        ) : null}
 
         <div className="flex min-h-0 flex-1">
           <NavSidebar />
@@ -394,11 +307,7 @@ function AppShell() {
             <ConsolePage {...pageProps("console")} />
             <WindowManagementPage {...pageProps("windows")} />
             <AfkPage {...pageProps("afk")} />
-            <ProPage Page={DiscordPagePro} feature="discord_webhook" {...pageProps("discord")} />
-            <ProPage Page={LivePagePro} feature="live" {...pageProps("live")} />
-            <ProPage Page={RemoteAccessPagePro} feature="phone_remote" {...pageProps("remote")} />
             <AvatarsPage {...pageProps("avatars")} />
-            <ProPage Page={GroupsPagePro} feature="groups" {...pageProps("groups")} />
             <ScriptsPage {...pageProps("scripts")} />
             <NotesPage {...pageProps("notes")} />
             <ThemePage {...pageProps("theme")} />
@@ -410,7 +319,6 @@ function AppShell() {
               onRequestEncryptionSetup={store.openEncryptionSetupFromSettings}
             />
             <ChangelogPage {...pageProps("changelog")} />
-            <PlansPage {...pageProps("plans")} />
           </main>
         </div>
 
@@ -427,14 +335,6 @@ function AppShell() {
         />
         <AccountFieldsDialog open={store.accountFieldsOpen} onClose={() => store.setAccountFieldsOpen(false)} />
         <AccountUtilsDialog open={store.accountUtilsOpen} onClose={() => store.setAccountUtilsOpen(false)} />
-        {BulkCredentialsDialogPro ? (
-          <Lazy>
-            <BulkCredentialsDialogPro
-              open={store.bulkCredentialsOpen}
-              onClose={() => store.setBulkCredentialsOpen(false)}
-            />
-          </Lazy>
-        ) : null}
         {/* "Check accounts" em lote: grátis nas duas builds desde 03/12/2026. */}
         <AccountCheckResultsDialog
           open={store.accountCheckReport !== null}
@@ -452,7 +352,6 @@ function AppShell() {
           onClose={() => store.setBrowserCheckOpen(false)}
         />
         <QuickLoginDialog open={store.quickLoginOpen} onClose={() => store.setQuickLoginOpen(false)} />
-        <PresetsDialog />
         <IsolationProgressOverlay />
         <MultiRobloxConfirm />
         <RobloxUpdateConfirm />
@@ -463,16 +362,6 @@ function AppShell() {
         <WrongAccountQueueConfirm />
         <MultiRobloxOffConfirm />
         <UpdateDialog />
-        {LicenseExpiryHostPro ? (
-          <Lazy>
-            <LicenseExpiryHostPro />
-          </Lazy>
-        ) : null}
-        {GradientHostPro ? (
-          <Lazy>
-            <GradientHostPro />
-          </Lazy>
-        ) : null}
 
         {store.firstRunWalkthroughOpen ? <FirstRunWalkthrough /> : null}
         <ScreenTourHost />

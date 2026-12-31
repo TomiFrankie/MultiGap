@@ -659,7 +659,7 @@ const TONE_EXCEPTIONS = new Set<string>([
   // inglês não faz dele um aviso de sucesso.
   "Not saved yet: pick exactly one account to test these steps, or save to play them on several.",
   // Texto de corpo do Report a problem (logs do Roblox): fica na janela, não vai a toast.
-  "Saved {{n}} logs to {{file}}. Attach that file in the MultiAlt Discord.",
+  "Saved {{n}} logs to {{file}}.",
   // Resposta do FAQ (diálogo Help): "saved" no inglês não faz dela um aviso de sucesso; nunca vai a toast.
   "Roblox ended that session. Sign in again from the account panel; the password you saved is kept.",
   // Texto de corpo da página Live: "Saved" não faz dele um aviso de sucesso.

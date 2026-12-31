@@ -1,14 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect } from "react";
 import { useTr } from "../../i18n/text";
-import { ProBadge } from "../../upgrade/ProBadge";
-import { ProLockedSetting } from "../../upgrade/ProLockedSetting";
 import { useStore } from "../../store";
 import { NumberField } from "../ui/NumberField";
-import { Select } from "../ui/Select";
 import { Toggle } from "../ui/Toggle";
-import { normalizeUnlockBackdropStyle } from "../layout/UnlockBackdrop";
-import { SettingRow, SettingsPane } from "./settingsLayout";
+import { SettingsPane } from "./settingsLayout";
 import { ActionCard, isWindowsUserAgent } from "./settingsParts";
 import { UsageRecordingSetting } from "./UsageRecordingSetting";
 import { type UseSettingsReturn } from "../../hooks/useSettings";
@@ -88,14 +84,6 @@ export function PrivacyTab({
     store.applyLocalSetting("General", key, value);
   }
 
-  const backdropStyle = normalizeUnlockBackdropStyle(s.get("General", "RestrictedBackgroundStyle"));
-  const backdropChoices = [
-    { value: "warp", label: "Fluid Warp" },
-    { value: "warpLegacy", label: "Fluid warp (classic)" },
-    { value: "waves", label: "Waves and lines" },
-    { value: "bubbles", label: "Fluid Bubbles" },
-  ];
-
   return (
     <SettingsPane>
       <SettingsGroup id="privacy-hidden-names" title={t("Hidden names")}>
@@ -121,16 +109,6 @@ export function PrivacyTab({
           onChange={(on) => s.setBool("General", "ShowAccountNameOnWindow", on)}
         />
       ) : null}
-
-      </SettingsGroup>
-      <SettingsGroup id="privacy-recordings-and-streams" title={t("Recordings and streams")}>
-      {(
-        <ProLockedSetting
-          feature="hide_from_capture"
-          label="Hide MultiGap from recordings and streams"
-          description="OBS, Discord and screenshots show nothing where MultiGap and the overlay are; you still see them on your screen. The Live window and Roblox are not affected."
-        />
-      )}
 
       </SettingsGroup>
       <SettingsGroup id="privacy-usage-measurements" title={t("Usage measurements")}>
@@ -187,29 +165,6 @@ export function PrivacyTab({
           disabled={!remembered.active}
         />
       ) : null}
-      <SettingRow
-        label={
-          <>
-            {t("Lock screen look")}
-            {(
-              <>
-                {" "}
-                <ProBadge />
-              </>
-            )}
-          </>
-        }
-        description={t("The moving background behind the password screen")}
-        control={
-          <Select
-            ariaLabel="Lock screen look"
-            value={backdropStyle}
-            options={backdropChoices}
-            disabled={true}
-            onChange={(value) => s.set("General", "RestrictedBackgroundStyle", normalizeUnlockBackdropStyle(value))}
-          />
-        }
-      />
       </SettingsGroup>
     </SettingsPane>
   );

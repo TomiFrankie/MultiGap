@@ -4,7 +4,6 @@
 
 /// O repositório **público** (mesmo na versão paga): issues, estrela, docs.
 const REPO_URL: &str = "https://github.com/TomiFrankie/MultiGap";
-const DISCORD_INVITE_URL: &str = "https://discord.gg/NPvyWgKbfH";
 
 /// Os stores que o Tauri gerencia vivem até o processo acabar: o servidor web
 /// os recebe como `'static`.
@@ -118,11 +117,6 @@ fn open_repo_url() -> Result<(), String> {
     open_url_in_browser(REPO_URL)
 }
 
-#[tauri::command]
-fn open_discord_invite() -> Result<(), String> {
-    open_url_in_browser(DISCORD_INVITE_URL)
-}
-
 /// Os avisos de licença de terceiros (`THIRD-PARTY-NOTICES.md` na raiz, gerado por `bun run notices`), **dentro do
 /// exe**: as licenças das dependências pedem o aviso em toda cópia distribuída, e o exe vai em toda cópia (MSI,
 /// update, portátil). A tela mostra em Settings › App › Open-source licenses (jurídico, 02/12/2026).
@@ -131,11 +125,6 @@ const THIRD_PARTY_NOTICES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"
 #[tauri::command]
 fn get_third_party_notices() -> &'static str {
     THIRD_PARTY_NOTICES
-}
-
-#[tauri::command]
-fn license_open_store() -> Result<(), String> {
-    open_url_in_browser(crate::license::client::LICENSE_STORE_URL)
 }
 
 /// O formulário de issue de cada tipo. A tela escolhe o tipo, nunca o endereço.
@@ -253,9 +242,7 @@ mod services_command_tests {
 
     #[test]
     fn only_fixed_addresses_reach_the_browser() {
-        for url in [REPO_URL, DISCORD_INVITE_URL, crate::license::client::LICENSE_STORE_URL] {
-            assert!(url_is_safe_to_open(url), "{url}");
-        }
+        assert!(url_is_safe_to_open(REPO_URL), "{REPO_URL}");
         assert!(url_is_safe_to_open(&feedback_form_url("bug").unwrap()));
         for bad in ["https://a.example/?x=1&calc", "https://a b", "file:///c:/x", "https://a\"b", "https://a^b", "https://a|b"] {
             assert!(!url_is_safe_to_open(bad), "{bad}");

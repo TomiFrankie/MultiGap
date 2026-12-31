@@ -11,11 +11,9 @@ vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/pro
 // de 14/11 a 05/12), com a prévia de cada mudança antes de gravar. O "Find my
 // maximum", a eficiência extrema e as FastFlags de desempenho, desde 07/12/2026.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { EasySetupPage, resetEasySetupPageStateForTests } from "./EasySetupPage";
 import { SessionPage } from "./SessionPage";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { makeAccount, renderWithStore } from "../../test-utils/renderWithStore";
 import { resetPromptMocks } from "../../test-utils/promptMocks";
 import { resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
@@ -57,7 +55,6 @@ beforeEach(() => {
   resetEasySetupPageStateForTests();
   resetPromptMocks();
   localStorage.clear();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeMap({ get_pc_specs: SAMPLE_PC });
 });
 afterEach(() => {
@@ -84,8 +81,7 @@ describe("Easy setup in the free build", () => {
     expect(within(result).queryByTestId("easy-setup-pro-locked")).toBeNull();
     expect(within(result).queryByTestId("easy-setup-blurred-value")).toBeNull();
     const oneClick = within(result).getByTestId("easy-setup-one-click");
-    // Só a linha das janelas fora de uso (`background_windows`, PRO) leva o selo.
-    expect(within(oneClick).getAllByTestId("pro-badge").map((b) => b.getAttribute("data-pro-feature"))).toEqual(["background_windows"]);
+    expect(within(oneClick).queryByTestId("pro-badge")).toBeNull();
     expect(within(oneClick).getByText("Memory limit per window")).toBeInTheDocument();
 
     // Cancel: nada muda.
@@ -98,26 +94,22 @@ describe("Easy setup in the free build", () => {
     await waitFor(() => expect(screen.queryByTestId("confirm-changes-dialog")).toBeNull());
     expect(updateSetting).not.toHaveBeenCalled();
     expect(store.updateAccount).not.toHaveBeenCalled();
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
 
     // Apply: grava o que a prévia mostrou, sem licença nenhuma.
     await userEvent.click(within(oneClick).getByTestId("easy-setup-apply"));
     await userEvent.click(within(await screen.findByTestId("confirm-changes-dialog")).getByTestId("confirm-changes-apply"));
     await waitFor(() => expect(updateSetting).toHaveBeenCalledWith("General", "ClientWindowWidth", expect.any(String)));
     expect(updateSetting.mock.calls.some((c) => c[1] === "MemoryLimit")).toBe(true);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     expect(await screen.findByTestId("easy-setup-undo-inline")).toHaveTextContent(/Applied/);
   });
 
   // Auditoria de 05/12/2026: "liberar memória das janelas fora de uso" (`FollowFocus`) é do
-  // `background_windows`, que continua PRO. A grátis mostra a linha travada com o selo e nunca a grava.
-  it("shows the background-windows row locked with the PRO badge and never writes FollowFocus", async () => {
+  // `background_windows`, que continua PRO. A grátis não mostra a linha e nunca a grava.
+  it("leaves the background-windows row out and never writes FollowFocus", async () => {
     const { updateSetting } = renderFree();
     const result = await analyze();
     const oneClick = within(result).getByTestId("easy-setup-one-click");
-    const row = oneClick.querySelector('[data-change="freeBackground"]') as HTMLElement;
-    expect(row).not.toBeNull();
-    expect(within(row).getByTestId("pro-badge")).toHaveAttribute("data-pro-feature", "background_windows");
+    expect(oneClick.querySelector('[data-change="freeBackground"]')).toBeNull();
     await userEvent.click(within(oneClick).getByTestId("easy-setup-apply"));
     const dialog = await screen.findByTestId("confirm-changes-dialog");
     expect(within(dialog).queryByText(/FollowFocus|Free memory from the windows/)).toBeNull();
@@ -157,7 +149,6 @@ describe("Easy setup in the free build: Find my maximum, Extreme efficiency and 
     const findMax = screen.getByTestId("easy-setup-find-max");
     expect(within(findMax).queryByTestId("pro-badge")).toBeNull();
     await userEvent.click(findMax);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     expect(findMax).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByTestId("easy-setup-analyze"));
     const result = await screen.findByTestId("easy-setup-result");
@@ -170,7 +161,6 @@ describe("Easy setup in the free build: Find my maximum, Extreme efficiency and 
     const extreme = screen.getByRole("radio", { name: /Extreme efficiency/ });
     expect(within(extreme).queryByTestId("pro-badge")).toBeNull();
     await userEvent.click(extreme);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     expect(extreme).toHaveAttribute("aria-checked", "true");
     // As setas passam por ela também (Balanced → Quality on my main → Extreme).
     await userEvent.click(screen.getByRole("radio", { name: /Balanced/ }));
@@ -185,7 +175,6 @@ describe("Easy setup in the free build: Find my maximum, Extreme efficiency and 
     await userEvent.click(within(await screen.findByTestId("confirm-changes-dialog")).getByTestId("confirm-changes-apply"));
     await waitFor(() => expect(updateSetting).toHaveBeenCalledWith("General", "MaxFPSValue", "1"));
     expect(updateSetting).toHaveBeenCalledWith("Optimization", "CpuPriority", "low");
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     // As janelas em segundo plano continuam PRO: nada de FollowFocus.
     expect(updateSetting.mock.calls.some((c) => c[1] === "FollowFocus")).toBe(false);
   });
@@ -196,7 +185,6 @@ describe("Easy setup in the free build: Find my maximum, Extreme efficiency and 
     expect(screen.queryByTestId("easy-setup-fastflags-locked")).toBeNull();
     const box = screen.getByRole("checkbox", { name: /Also apply performance FastFlags/ });
     await userEvent.click(box);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     await userEvent.click(screen.getByTestId("easy-setup-analyze"));
     const oneClick = await screen.findByTestId("easy-setup-one-click");
     expect(within(oneClick).getAllByText(/^FastFlag:/).length).toBeGreaterThan(0);
@@ -251,6 +239,5 @@ describe("Easy setup page (free) — ignoring the reserve limit", () => {
     expect(within(box.closest("label")!).queryByTestId("pro-badge")).toBeNull();
     await userEvent.click(box);
     expect(box).toBeChecked();
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 });

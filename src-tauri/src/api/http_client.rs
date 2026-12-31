@@ -1510,7 +1510,6 @@ mod roblox_send_guard_tests {
         ("api/secure_dns.rs", 1, "DNS over HTTPS providers"),
         ("chromium/cdp.rs", 1, "the local Chrome DevTools listing on 127.0.0.1"),
         ("chromium/download.rs", 2, "Chrome for Testing download (Google)"),
-        ("commands/announcements.rs", 1, "MultiAlt's own announcements server"),
         (
             "commands/diagnostics.rs",
             2,

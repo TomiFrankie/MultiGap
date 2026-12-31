@@ -9,10 +9,8 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/promptMocks")).promptModuleMock());
 // The free build (13/11/2026): the JavaScript script editor stays a plain text box.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { ScriptsPage } from "./ScriptsPage";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { setStore } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 import { resetPromptMocks } from "../../test-utils/promptMocks";
@@ -43,7 +41,6 @@ const script: ManagedScript = {
 beforeEach(() => {
   resetTauriMocks();
   resetPromptMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeHandler((cmd) => {
     switch (cmd) {
       case "get_scripts":
@@ -72,16 +69,6 @@ describe("ScriptsPage in the free build: the JavaScript editor", () => {
     expect(screen.queryByRole("button", { name: "Library" })).not.toBeInTheDocument();
   });
 
-  it("shows a small PRO mark that opens the upgrade dialog for the editor", async () => {
-    setStore({});
-    render(<ScriptsPage active onLeave={vi.fn()} />);
-    const hint = await screen.findByTestId("js-editor-pro-hint");
-    expect(hint).toHaveTextContent("PRO");
-    expect(hint).toHaveTextContent("JavaScript workspace");
-    await userEvent.click(hint);
-    expect(openUpgradeDialog).toHaveBeenCalledWith("js_editor");
-  });
-
   it("still edits the script in the text box", async () => {
     setStore({});
     render(<ScriptsPage active onLeave={vi.fn()} />);
@@ -90,19 +77,11 @@ describe("ScriptsPage in the free build: the JavaScript editor", () => {
     expect(box).toHaveValue("ram.info(2);");
   });
 
-  it("keeps the classic list and shows the PRO workspace parts locked, never calling the workspace", async () => {
+  it("keeps the classic list with no PRO parts, never calling the workspace", async () => {
     setStore({});
     render(<ScriptsPage active onLeave={vi.fn()} />);
     expect(await screen.findByPlaceholderText("Search scripts")).toBeInTheDocument();
-    const strip = screen.getByTestId("js-workspace-pro-hint");
-    for (const part of ["Explorer", "Global functions", "Dashboard", "Terminal"]) {
-      const button = screen.getByRole("button", { name: new RegExp(part) });
-      expect(strip).toContainElement(button);
-      expect(button).toHaveTextContent("PRO");
-    }
-    await userEvent.click(screen.getByRole("button", { name: /Global functions/ }));
-    expect(openUpgradeDialog).toHaveBeenCalledWith("js_editor");
-    expect(screen.queryByTestId("js-workspace")).not.toBeInTheDocument();
+    for (const id of ["js-workspace-pro-hint", "js-editor-pro-hint", "pro-badge", "js-workspace"]) expect(screen.queryByTestId(id), id).toBeNull();
     expect(invokeMock.mock.calls.some(([cmd]) => String(cmd).startsWith("js_"))).toBe(false);
   });
 });

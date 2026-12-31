@@ -66,7 +66,6 @@ include!("commands/account_profile.rs");
 include!("commands/afk.rs");
 include!("commands/afk_point_picker.rs");
 include!("commands/agreements.rs");
-include!("commands/announcements.rs");
 include!("commands/backups.rs");
 include!("commands/botting.rs");
 include!("commands/cleanup.rs");
@@ -982,10 +981,6 @@ pub fn run() {
             accept_account_terms,
             check_account_terms,
             check_accounts_terms,
-            // commands/announcements.rs
-            get_announcements,
-            get_key_notices,
-            open_announcement_link,
             // commands/auto_clicker.rs
             get_auto_clicker_status,
             start_auto_clicker,
@@ -1182,8 +1177,6 @@ pub fn run() {
             // commands/services.rs
             get_report_environment,
             get_web_server_status,
-            license_open_store,
-            open_discord_invite,
             get_third_party_notices,
             open_feedback_form,
             open_repo_url,

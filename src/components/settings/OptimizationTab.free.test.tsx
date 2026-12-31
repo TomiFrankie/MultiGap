@@ -10,12 +10,10 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../test-utils/taur
 // original e são grátis; "While you play" e a devolução das configurações do
 // Roblox são PRO e aparecem no lugar, travados (regra B: nada PRO some).
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { OptimizationTab as OptTab } from "./OptimizationTab";
 import { StartupTab } from "./StartupTab";
 import { PerformanceTab } from "./PerformanceTab";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { useSettings } from "../../hooks/useSettings";
 import { setStore } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
@@ -35,7 +33,6 @@ function Harness({ startup = false }: { startup?: boolean }) {
 
 beforeEach(() => {
   resetTauriMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   // Quem já usava tudo isso numa versão anterior: as escolhas ficam gravadas.
   stored = {
     General: {
@@ -97,25 +94,11 @@ describe("Settings › Optimization in the free build", () => {
     );
   });
 
-  it("shows every PRO option in place, locked, with the badge and the upgrade", async () => {
+  it("shows no locked option and never writes the PRO ones", async () => {
     render(<Harness />);
-    const expected: Array<[string, string]> = [
-      ["pro-locked-setting-free-background-memory", "background_windows"],
-      ["pro-locked-setting-mute-background", "background_windows"],
-    ];
-    for (const [testId, feature] of expected) {
-      const row = await screen.findByTestId(testId);
-      expect(within(row).getByTestId("pro-badge")).toBeInTheDocument();
-      const toggle = within(row).queryByRole("switch");
-      if (toggle) {
-        expect(toggle).toHaveAttribute("aria-disabled", "true");
-        expect(toggle).toHaveAttribute("aria-checked", "false");
-      }
-      await userEvent.click(within(row).getByRole("button", { name: "Unlock with PRO" }));
-      expect(openUpgradeDialog).toHaveBeenLastCalledWith(feature);
-    }
-    expect(screen.queryByTestId("pro-locked-setting-restore_roblox_settings")).not.toBeInTheDocument();
-    // Nenhuma opção PRO é gravada (o que estava gravado fica como está).
+    await screen.findByRole("switch", { name: /Unlock FPS/ });
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Unlock with PRO" })).toBeNull();
     for (const key of ["FollowFocus", "MuteBackgroundClients"]) {
       expect(invokeMock).not.toHaveBeenCalledWith("update_setting", expect.objectContaining({ key }));
     }

@@ -11,11 +11,9 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../../test-utils/t
 // A build grátis: os padrões prontos de FastFlags são grátis desde 05/12/2026
 // (foram PRO de 14/11 a 05/12), com a prévia das mudanças antes de gravar.
 vi.mock("../../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { OptimizationTab } from "../OptimizationTab";
 import { PerformanceTab } from "../PerformanceTab";
-import { openUpgradeDialog } from "../../../upgrade/upgradeDialogState";
 import { useSettings } from "../../../hooks/useSettings";
 import { setStore } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../../test-utils/tauriMocks";
@@ -42,7 +40,6 @@ const fastFlagWrites = () =>
 
 beforeEach(() => {
   resetTauriMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   stored = { Optimization: { NormalEnableFastFlags: "true", NormalFastFlagsJson: SAVED_JSON } };
   setStore({ platformCapabilities: { os: "windows" } as PlatformCapabilities });
   setInvokeHandler((cmd) => (cmd === "get_all_settings" ? stored : undefined));
@@ -65,7 +62,6 @@ describe("Ready-made FastFlag profiles in the free build", () => {
       expect(card.querySelector(".set-tile-hint")?.textContent?.length ?? 0).toBeGreaterThan(20);
       expect(within(card).getByTestId(`fastflag-preset-add-${id}`)).toBeInTheDocument();
     }
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("shows every flag that changes, old to new, and Cancel writes nothing", async () => {
@@ -117,7 +113,6 @@ describe("Ready-made FastFlag profiles in the free build", () => {
       FIntFRMMaxGrassDistance: "0",
       FIntGrassMovementReducedMotionFactor: "0",
     });
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("keeps the manual pickers free: a menu still writes its flags", async () => {

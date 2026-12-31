@@ -63,7 +63,7 @@ describe("shortcuts registry", () => {
   });
 
   it("reserved_combos_are_refused", () => {
-    for (const combo of ["Ctrl+W", "Ctrl+R", "Ctrl+Q", "F5", "Alt+F4", "Ctrl+Shift+I", "Ctrl+F", "Ctrl+K", "Ctrl+A", "Alt+Left", "Ctrl+Shift+O"]) {
+    for (const combo of ["Ctrl+W", "Ctrl+R", "Ctrl+Q", "F5", "Alt+F4", "Ctrl+Shift+I", "Ctrl+F", "Ctrl+K", "Ctrl+A", "Alt+Left"]) {
       expect(findConflict(DEFAULT_SHORTCUTS, "page.accounts", combo), combo).toBe("reserved");
     }
     expect(findConflict(DEFAULT_SHORTCUTS, "page.accounts", "Ctrl+2")).toBe("page.session");

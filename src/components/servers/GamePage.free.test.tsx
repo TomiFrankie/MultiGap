@@ -8,10 +8,8 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 // A build grátis (14/11/2026): a página do jogo é desenho, então grátis, com os
 // rostos dos cards e os servidores dos amigos (grátis também desde 14/11/2026).
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { GamePage, type GamePageData } from "./GamePage";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { defaultSettings, makeAccount, renderWithStore } from "../../test-utils/renderWithStore";
 import { emitTauriEvent, invokeMock, resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
 import { clearGameIdentityCache } from "../../hooks/useGameIdentity";
@@ -82,7 +80,6 @@ const calls = (cmd: string) => invokeMock.mock.calls.filter((call) => call[0] ==
 beforeEach(() => {
   resetTauriMocks();
   clearGameIdentityCache();
-  vi.mocked(openUpgradeDialog).mockClear();
 });
 afterEach(cleanup);
 
@@ -105,6 +102,5 @@ describe("Choose Game › Servers game page in the free build", () => {
     expect(calls("get_online_friends_for_accounts")[0][1]).toMatchObject({ userIds: [1001] });
     expect(screen.queryByTestId("friend-servers-locked")).toBeNull();
     expect(screen.queryByRole("button", { name: "Unlock with PRO" })).toBeNull();
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 });

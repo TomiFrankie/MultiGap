@@ -1,5 +1,5 @@
 import { useTr } from "../../i18n/text";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useStore } from "../../store";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,6 @@ import { Select } from "../ui/Select";
 import { PageShell } from "./PageShell";
 import { Button } from "../ui/Button";
 import { TaskChecklist, type TaskStep } from "../ui/TaskChecklist";
-import { ProBadge } from "../../upgrade/ProBadge";
 import { formatMemoryMb } from "../../utils/memoryLimit";
 import { readMeasuredClientMb } from "../../utils/measuredClientMemory";
 import {
@@ -27,7 +26,6 @@ import { driveLabel, freeUpSentence, windowsChanges } from "../easy-setup/setupC
 import { EasySetupProApply } from "../easy-setup/EasySetupProApply";
 import { useEasySetupApply, type EasySetupApply } from "../easy-setup/useEasySetupApply";
 import type { Account } from "../../types";
-import { UsageReportLocked } from "../easy-setup/UsageReportLocked";
 import { LiveMeasureCard } from "../easy-setup/LiveMeasureCard";
 import { formatWindowHours } from "../../utils/usageData";
 import type { MeasuredCostLookup } from "../../utils/easySetup";
@@ -64,8 +62,6 @@ const REDUCED_STEP_MS = 150;
 const MAX_ACCOUNTS = EASY_SETUP_MAX_ACCOUNTS;
 
 type CountMode = "count" | "max";
-/** As abas da página: o plano e o relatório de uso (PRO). */
-type EasySetupTab = "plan" | "usage";
 type AnalyzeStep = TaskStep;
 
 type Translate = ReturnType<typeof useTr>;
@@ -100,12 +96,10 @@ interface EasySetupPageState {
   result: { plan: SetupPlan; maxResult: MaxResult | null; planMainId: number | null; planFastFlags: boolean } | null;
   /** O pedaço PRO já carregado, para o resultado do "Find my maximum" voltar sem esperar. */
   proPlanner: ProPlanner | null;
-  /** A aba aberta. */
-  tab: EasySetupTab;
 }
 
 function emptyPageState(): EasySetupPageState {
-  return { count: null, mode: "count", preference: "balanced", mainUserId: undefined, extremeMainId: null, fastFlags: false, ignoreReserve: false, result: null, proPlanner: null, tab: "plan" };
+  return { count: null, mode: "count", preference: "balanced", mainUserId: undefined, extremeMainId: null, fastFlags: false, ignoreReserve: false, result: null, proPlanner: null };
 }
 
 let pageState: EasySetupPageState = emptyPageState();
@@ -179,7 +173,6 @@ function EasySetupBody({ onLeave, analyzeMs }: { onLeave: () => void; analyzeMs:
   const [fastFlags, setFastFlags] = useState(saved.fastFlags);
   const [ignoreReserve, setIgnoreReserve] = useState(saved.ignoreReserve);
   const [proPlanner, setProPlanner] = useState<ProPlanner | null>(saved.proPlanner);
-  const [tab, setTab] = useState<EasySetupTab>(saved.tab);
 
   const [measuredClientMb] = useState(() => readMeasuredClientMb());
   const runningClientsMb = useMemo(() => {
@@ -211,8 +204,8 @@ function EasySetupBody({ onLeave, analyzeMs }: { onLeave: () => void; analyzeMs:
 
   // As escolhas ficam guardadas a cada mudança; o plano, quando a análise termina.
   useEffect(() => {
-    pageState = { ...pageState, count, mode, preference, mainUserId, extremeMainId, fastFlags, ignoreReserve, proPlanner, tab };
-  }, [count, mode, preference, mainUserId, extremeMainId, fastFlags, ignoreReserve, proPlanner, tab]);
+    pageState = { ...pageState, count, mode, preference, mainUserId, extremeMainId, fastFlags, ignoreReserve, proPlanner };
+  }, [count, mode, preference, mainUserId, extremeMainId, fastFlags, ignoreReserve, proPlanner]);
 
   const pcSpecs: PcSpecs =
     specs.status === "ready"
@@ -345,9 +338,7 @@ function EasySetupBody({ onLeave, analyzeMs }: { onLeave: () => void; analyzeMs:
       dataTour="easy-setup-page"
     >
       <div className="es-page">
-        <EasySetupTabs tab={tab} onChange={setTab} t={t} />
-        {tab === "plan" ? (
-          <div role="tabpanel" id="es-tab-plan-panel" aria-labelledby="es-tab-plan" className="es-tab-panel">
+          <div className="es-tab-panel">
             {/* Desfazer nas duas builds: a otimização de um clique é grátis desde 05/12/2026. */}
             <UndoStrip applier={applier} lang={lang} placement="top" resultShown={phase === "done"} />
 
@@ -450,62 +441,8 @@ function EasySetupBody({ onLeave, analyzeMs }: { onLeave: () => void; analyzeMs:
             {/* Medir ao vivo: grátis nas duas builds, sem selo (docs/features/performance.md). */}
             <LiveMeasureCard />
           </div>
-        ) : (
-          <div role="tabpanel" id="es-tab-usage-panel" aria-labelledby="es-tab-usage" className="es-tab-panel">
-            {(
-              <UsageReportLocked />
-            )}
-          </div>
-        )}
       </div>
     </PageShell>
-  );
-}
-
-const EASY_SETUP_TABS: readonly EasySetupTab[] = ["plan", "usage"];
-
-/** "Plan" e "Usage report" (PRO: o selo nas duas builds). Setas, Home e End trocam de aba. */
-function EasySetupTabs({ tab, onChange, t }: { tab: EasySetupTab; onChange: (tab: EasySetupTab) => void; t: Translate }) {
-  const refs = useRef(new Map<EasySetupTab, HTMLButtonElement>());
-  const labels: Record<EasySetupTab, string> = { plan: t("Plan"), usage: t("Usage report") };
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = EASY_SETUP_TABS.indexOf(tab);
-    const last = EASY_SETUP_TABS.length - 1;
-    const nextIndex =
-      event.key === "ArrowRight" ? (index + 1) % EASY_SETUP_TABS.length : event.key === "ArrowLeft" ? (index + last) % EASY_SETUP_TABS.length : event.key === "Home" ? 0 : event.key === "End" ? last : null;
-    if (nextIndex === null) return;
-    event.preventDefault();
-    const next = EASY_SETUP_TABS[nextIndex];
-    onChange(next);
-    refs.current.get(next)?.focus();
-  };
-  return (
-    <div role="tablist" aria-label={t("Easy setup views")} className="session-tabs es-tabs" onKeyDown={onKeyDown}>
-      {EASY_SETUP_TABS.map((id) => {
-        const selected = tab === id;
-        return (
-          <button
-            key={id}
-            ref={(el) => {
-              if (el) refs.current.set(id, el);
-              else refs.current.delete(id);
-            }}
-            type="button"
-            role="tab"
-            id={`es-tab-${id}`}
-            aria-selected={selected}
-            aria-controls={`es-tab-${id}-panel`}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(id)}
-            className="session-tab"
-            data-testid={`easy-setup-tab-${id}`}
-          >
-            {labels[id]}
-            {id === "usage" ? <ProBadge feature="usage_report" /> : null}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

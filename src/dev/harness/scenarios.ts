@@ -247,22 +247,6 @@ const baseHandler: InvokeHandler = (cmd, args) => {
     }
     case "get_all_settings":
       return settings;
-    // Faixa de avisos: lista vazia; `?announcement=1` entrega um aviso (com link).
-    case "get_key_notices":
-      return [];
-    case "get_announcements":
-      return params.get("announcement")
-        ? [
-            {
-              id: "ann_harness",
-              text: { en: "Giveaway this weekend: join the Discord to enter.", pt: "Sorteio neste fim de semana: entre no Discord." },
-              url: "https://discord.gg/NPvyWgKbfH",
-              endsAt: null,
-            },
-          ]
-        : [];
-    case "open_announcement_link":
-      return null;
     case "get_platform_capabilities":
       return {
         isWindows: true,

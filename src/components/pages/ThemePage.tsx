@@ -15,8 +15,6 @@ import {
 } from "../../theme";
 import { MONO_GOOGLE_PRESETS, SANS_GOOGLE_PRESETS, googlePresetToSpec, type FontKind } from "../../fontPresets";
 import type { ThemeData, ThemeFontSpec } from "../../types";
-import { GradientLockedRow } from "../../upgrade/gradient/GradientLockedRow";
-import { BackgroundLockedRow } from "../../upgrade/background/BackgroundLockedRow";
 import { Button } from "../ui/Button";
 import { ColorRow } from "../ui/ColorRow";
 import { Select } from "../ui/Select";
@@ -221,34 +219,6 @@ function ThemePreview() {
         </div>
       </div>
     </aside>
-  );
-}
-
-function LockedBackgroundSection() {
-  const t = useText();
-  return (
-    <section className="th-section" aria-labelledby="theme-background-heading" data-testid="theme-background-section">
-      <div className="th-section-head">
-        <h2 id="theme-background-heading" className="th-heading">
-          {t("Background image")}
-        </h2>
-      </div>
-      <BackgroundLockedRow />
-    </section>
-  );
-}
-
-function LockedGradientSection() {
-  const t = useText();
-  return (
-    <section className="th-section" aria-labelledby="theme-gradient-heading" data-testid="theme-gradient-section">
-      <div className="th-section-head">
-        <h2 id="theme-gradient-heading" className="th-heading">
-          {t("Background gradient")}
-        </h2>
-      </div>
-      <GradientLockedRow />
-    </section>
   );
 }
 
@@ -612,14 +582,6 @@ export function ThemePage({ active, onLeave }: { active: boolean; onLeave: () =>
             </div>
             <ColorRow label="Custom color" value={draft.accent_color ?? ""} onChange={(v) => edit({ accent_color: v })} />
           </section>
-
-          {(
-            <LockedGradientSection />
-          )}
-
-          {(
-            <LockedBackgroundSection />
-          )}
 
           <MotionSection />
 

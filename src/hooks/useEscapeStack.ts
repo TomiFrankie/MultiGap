@@ -64,8 +64,8 @@ export function fireEscapeForBack(): boolean {
 }
 
 /**
- * Ir para outra página por um caminho do próprio app (hoje, o `openUpgradeDialog`
- * que leva à página Plans): o que está aberto por cima da tela — diálogo,
+ * Ir para outra página por um caminho do próprio app sem passar
+ * pela barra lateral: o que está aberto por cima da tela — diálogo,
  * popover, menu, tutorial — fecha exatamente como o Escape fecharia, de cima
  * para baixo, senão a página nova abriria escondida atrás dele. Quem precisa
  * perguntar antes de fechar (editor de preset com mudança não salva) pergunta,

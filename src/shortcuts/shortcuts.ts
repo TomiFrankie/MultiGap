@@ -81,7 +81,6 @@ export const READ_ONLY_SHORTCUTS: readonly ReadOnlyShortcut[] = [
   { combo: "Alt+Left", label: "Back" },
   { combo: "Alt+Right", label: "Forward" },
   { combo: "Esc", label: "Close the dialog or menu" },
-  { combo: "Ctrl+Shift+O", label: "Show or hide the overlay (works outside the app too)", pro: true },
 ];
 
 /** Combinações que o Windows, o WebView ou o próprio app já usam. */

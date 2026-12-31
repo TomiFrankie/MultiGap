@@ -14,7 +14,6 @@ import { DEFAULT_THEME, applyThemeCssVariables, normalizeTheme } from "./theme";
 import { playAfkBeep, playAfkWarningBeep } from "./utils/afkBeep";
 import { acceptFailureText, termsStateOf } from "./utils/terms";
 import { asAccountStanding } from "./utils/accountStanding";
-import { openUpgradeDialog } from "./upgrade/upgradeDialogState";
 import { publishShowProTagsFrom } from "./upgrade/proTags";
 import type { TabId as SettingsTabId } from "./components/settings/tabs";
 import type { AfkMode } from "./afkClickPoint";
@@ -47,7 +46,7 @@ export function normalizeServerScanPages(value: number | undefined): number {
 }
 
 /** Abas do Modo AFK: cliques AFK (tecla/clique), Gravações e Auto Rejoin (ciclo de rejoin). */
-export type AfkModeTab = "rejoin" | "clicks" | "recordings" | "autoClicker";
+export type AfkModeTab = "rejoin" | "clicks" | "autoClicker";
 
 /**
  * O que está aberto no Modo AFK — `null` com a janela fechada.
@@ -89,12 +88,7 @@ export type AppPage =
   | "console"
   | "windows"
   | "afk"
-  | "discord"
-  | "live"
-  /** Acesso remoto pelo celular/navegador (PRO, docs/features/phone-remote.md). */
-  | "remote"
   | "avatars"
-  | "groups"
   | "scripts"
   /** Bloco de notas com abas e PIN de tela (docs/features/notes.md). */
   | "notes"
@@ -104,9 +98,7 @@ export type AppPage =
   /** API HTTP local para scripts (docs/features/webserver.md); página própria desde 01/12/2026. */
   | "webserver"
   | "settings"
-  | "changelog"
-  /** Free × PRO; aberta por `openUpgradeDialog` (src/upgrade/upgradeDialogState.ts). */
-  | "plans";
+  | "changelog";
 
 export function normalizeServerPreference(value: string | undefined): ServerPreference {
   switch ((value || "").trim().toLowerCase()) {
@@ -2776,12 +2768,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
    * mesmo retorno visual do lote e os recentes.
    */
   async function launchPreset(_preset: LaunchPresetView): Promise<LaunchAttempt> {
-    // Rodar preset é PRO (`launch_presets`, 13/11/2026). Na build grátis nem
-    // o comando existe: a página Plans abre no lugar.
-    {
-      openUpgradeDialog("launch_presets");
-      return "refused";
-    }
+    // Esta edição não abre presets (o backend não tem o comando).
+    return "refused";
   }
 
   async function launchMultiple(userIds: number[], target?: LaunchTarget) {

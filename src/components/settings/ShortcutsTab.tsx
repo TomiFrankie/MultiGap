@@ -153,7 +153,6 @@ export function ShortcutsTab(_props: { s: UseSettingsReturn }) {
           <SettingRow
             key={item.combo}
             label={t(item.label)}
-            proFeature={item.pro ? "overlay" : undefined}
             control={<Keys combo={item.combo} />}
           />
         ))}

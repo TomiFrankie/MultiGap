@@ -7,30 +7,7 @@ import { accountLabel } from "../../../utils/accountName";
 import { DialogSection } from "../../ui/Dialog";
 import { UtilButton } from "../../ui/UtilButton";
 import { UtilInput } from "../../ui/UtilInput";
-import { Button } from "../../ui/Button";
-import { proFeature, type ProFeatureCode } from "../../../upgrade/catalog";
-import { openUpgradeDialog } from "../../../upgrade/upgradeDialogState";
 import { errorToastText, validateAvatarJson } from "./helpers";
-
-/**
- * Uma seção PRO da aba Avatar na build grátis, no lugar dela: o mesmo título,
- * com o selo, a descrição do catálogo e o caminho do upgrade. Não chama nada.
- */
-function LockedAvatarSection({ title, feature }: { title: string; feature: ProFeatureCode }) {
-  const t = useTr();
-  return (
-    <DialogSection title={title} proFeature={feature}>
-      <div className="dlg-stack" data-testid={`pro-locked-${feature}`} data-pro-locked={feature}>
-        <p className="dlg-note">{t(proFeature(feature).description)}</p>
-        <div className="dlg-inline">
-          <Button size="sm" variant="tinted" onClick={() => openUpgradeDialog(feature)}>
-            {t("Unlock with PRO")}
-          </Button>
-        </div>
-      </div>
-    </DialogSection>
-  );
-}
 
 interface Outfit {
   id: number;
@@ -159,14 +136,6 @@ export function AvatarTab({ account, children }: { account: Account; children?: 
             ))}
         </div>
       </DialogSection>
-
-      {(
-        <LockedAvatarSection title="Wardrobe" feature="avatar_wardrobe" />
-      )}
-
-      {(
-        <LockedAvatarSection title="Outfit code" feature="outfit_codes" />
-      )}
 
       <DialogSection title="Avatar as JSON">
         <div className="dlg-stack">

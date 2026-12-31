@@ -239,9 +239,9 @@ describe("Settings › App", () => {
   }
 
   // Abrir com o Windows e a bandeja foram para Startup (06/12/2026): no lugar fica o caminho até lá.
-  it("groups the options under Window, Overlay, Recent games and servers and Help", async () => {
+  it("groups the options under Window, Recent games and servers and Help", async () => {
     const pane = await openApp();
-    for (const text of ["Language", "Interface size", "Window", "Open with Windows and the tray", "Overlay", "Recent games and servers", "Recent games to keep", "Max Recent Servers", "Region Format", "Help", "First-Time Walkthrough"]) {
+    for (const text of ["Language", "Interface size", "Window", "Open with Windows and the tray", "Recent games and servers", "Recent games to keep", "Max Recent Servers", "Region Format", "Help", "First-Time Walkthrough"]) {
       expect(within(pane).getAllByText(text).length, text).toBeGreaterThan(0);
     }
   });

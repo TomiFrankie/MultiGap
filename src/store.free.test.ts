@@ -22,10 +22,8 @@ vi.mock("@tauri-apps/api/event", () => ({
 // deles, e abre a página Plans. "Check accounts" e "Make Friends" em lote são
 // grátis desde 03/12/2026 (decisão do dono).
 vi.mock("./upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("./upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { StoreProvider, useStore } from "./store";
-import { openUpgradeDialog } from "./upgrade/upgradeDialogState";
 
 const ACCOUNT: Account = {
   Valid: true,
@@ -81,7 +79,6 @@ async function renderStore() {
 beforeEach(() => {
   invokeMock.mockReset();
   listened.length = 0;
-  vi.mocked(openUpgradeDialog).mockClear();
   localStorage.clear();
   invokeMock.mockImplementation(async (cmd: string) => {
     switch (cmd) {
@@ -106,14 +103,13 @@ describe("store in the free build", () => {
     for (const event of PRO_EVENTS) expect(listened).not.toContain(event);
   });
 
-  it("launching a preset opens the upgrade dialog and launches nothing", async () => {
+  it("launching a preset is refused and launches nothing", async () => {
     const { result } = await renderStore();
     let attempt: string | undefined;
     await act(async () => {
       attempt = await result.current.launchPreset(PRESET);
     });
     expect(attempt).toBe("refused");
-    expect(openUpgradeDialog).toHaveBeenCalledWith("launch_presets");
     expect(commands()).not.toContain("launch_preset");
     expect(result.current.launchProgress).toBeNull();
   });
@@ -135,7 +131,6 @@ describe("store in the free build", () => {
     await act(async () => {
       expect(await result.current.checkAccounts([1])).not.toBeNull();
     });
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     expect(invokeMock).toHaveBeenCalledWith("check_accounts", { userIds: [1] });
     expect(result.current.accountCheckReport).not.toBeNull();
   });

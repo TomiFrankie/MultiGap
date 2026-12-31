@@ -14,12 +14,10 @@ import {
   FileCheck,
   FolderInput,
   Gamepad2,
-  KeyRound,
   RefreshCw,
   RotateCcw,
   Trash2,
   User,
-  UserCheck,
   UserPlus,
   XCircle,
   Zap,
@@ -29,7 +27,6 @@ import { Button } from "../ui/Button";
 import { useAccountGuards } from "../accounts/useAccountGuards";
 import { lockedGroupIn } from "../../utils/accountListPrefs";
 import { useFitToViewport, useSidePopoverFit } from "../ui/fitToViewport";
-import { ProLockedMenuItem } from "../../upgrade/ProLockedMenuItem";
 // "Check Accounts" e "Make Friends" em lote: grátis desde 03/12/2026.
 import { CheckAccountsMenuItem, MakeFriendsMenu } from "./BatchFreeActions";
 
@@ -441,7 +438,7 @@ export function BottomActionBar() {
               {t("Copy every cookie")}
             </button>
 
-            {/* Make Friends: grátis desde 03/12/2026. Follow a user: PRO (`batch_actions`). */}
+            {/* Make Friends: grátis desde 03/12/2026. */}
             {count >= 2 && (
               <MakeFriendsMenu
                 accounts={accounts}
@@ -452,16 +449,6 @@ export function BottomActionBar() {
                 busyLabel={friendPhaseLabel}
                 setBusy={setFriendBusy}
                 onClose={closeMenus}
-              />
-            )}
-
-            {(
-              <ProLockedMenuItem
-                feature="batch_actions"
-                testId="pro-locked-follow"
-                icon={<UserCheck size={15} strokeWidth={1.8} />}
-                label={t("Follow a user ({{count}})", { count })}
-                onOpen={closeMenus}
               />
             )}
 
@@ -544,18 +531,6 @@ export function BottomActionBar() {
                   {bottingOffHint}
                 </div>
               </>
-            )}
-
-            {/* Troca de senha/e-mail de várias contas: PRO (`batch_actions`). A de
-                uma conta só, no painel da conta, continua grátis. */}
-            {(
-              <ProLockedMenuItem
-                feature="batch_actions"
-                testId="pro-locked-bulk-credentials"
-                icon={<KeyRound size={15} strokeWidth={1.8} />}
-                label={t("Change password / email...")}
-                onOpen={closeMenus}
-              />
             )}
 
             <button

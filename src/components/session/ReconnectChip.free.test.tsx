@@ -12,12 +12,10 @@ vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/pro
 // PRO de 14/11 a 05/12, `auto_reconnect`), como o reinício do cliente que vaza
 // memória. Toda opção funciona, sem selo.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { ReconnectBulkChip, ReconnectChip } from "./ReconnectChip";
 import { SessionPage } from "../pages/SessionPage";
 import { KeepInGameTab } from "../settings/KeepInGameTab";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { useSettings } from "../../hooks/useSettings";
 import { makeAccount, renderWithStore } from "../../test-utils/renderWithStore";
 import { resetPromptMocks } from "../../test-utils/promptMocks";
@@ -29,7 +27,6 @@ let userAgent: { mockRestore: () => void } | null = null;
 beforeEach(() => {
   resetTauriMocks();
   resetPromptMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   userAgent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
 });
 afterEach(() => {
@@ -47,7 +44,6 @@ describe("Auto-reconnect in the free build (free since 05/12/2026)", () => {
     await userEvent.click(chip);
     await userEvent.click(within(screen.getByRole("menu")).getByRole("menuitemradio", { name: "Off" }));
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("the batch chip works too", async () => {
@@ -57,7 +53,6 @@ describe("Auto-reconnect in the free build (free since 05/12/2026)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Auto-reconnect for 2 selected" }));
     await userEvent.click(within(screen.getByRole("menu")).getByRole("menuitemradio", { name: "On" }));
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("the Session page shows the working switch in the Keep accounts in game card", async () => {
@@ -76,7 +71,6 @@ describe("Auto-reconnect in the free build (free since 05/12/2026)", () => {
     expect(toggle).toHaveAttribute("aria-checked", "true");
     await userEvent.click(toggle);
     expect(store.updateSetting).toHaveBeenCalledWith("General", "AutoReconnect", "false");
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("Settings › Keep in game shows every reconnect option and the memory-growth restart working", async () => {
@@ -104,6 +98,5 @@ describe("Auto-reconnect in the free build (free since 05/12/2026)", () => {
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("update_setting", expect.objectContaining({ key: "MemoryGrowthRestart", value: "true" }))
     );
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 });

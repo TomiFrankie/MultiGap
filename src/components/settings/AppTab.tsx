@@ -4,9 +4,7 @@ import { useState } from "react";
 import type { UseSettingsReturn } from "../../hooks/useSettings.ts";
 import { announceUiScale, useAppliedUiScale } from "../../hooks/useUiScale";
 import i18n, { LANGUAGE_OPTIONS, normalizeLanguage } from "../../i18n";
-import { announceAnnouncementsSetting } from "../../announcements";
 import { useTr } from "../../i18n/text.ts";
-import { ProLockedSetting } from "../../upgrade/ProLockedSetting";
 import { useStore } from "../../store";
 import { UI_SCALE_FIXED_MAX, UI_SCALE_FIXED_MIN, UI_SCALE_SETTINGS, clampUiScalePercent, normalizeUiScaleSetting } from "../../uiScale";
 import { NumberField } from "../ui/NumberField";
@@ -15,7 +13,6 @@ import { Select } from "../ui/Select";
 import { TextField } from "../ui/TextField";
 import { Toggle } from "../ui/Toggle";
 import { DiscordPresenceSettings } from "./DiscordPresenceSettings";
-import { ExecutionOverlaySetting } from "./ExecutionOverlaySetting";
 import { ThirdPartyNoticesDialog } from "./ThirdPartyNoticesDialog";
 import { ActionCard, ElsewhereLink, isWindowsUserAgent } from "./settingsParts";
 import { SettingRow, SettingsNote, SettingsPane } from "./settingsLayout";
@@ -122,45 +119,8 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
         action={t("Open Startup")}
         onNavigate={() => store.openSettingsSection("startup")}
       />
-      {/* commands/announcements.rs: desligada, o app nem pergunta se há avisos. */}
-      <Toggle
-        label="Show announcements"
-        description="Shows a small banner with news from the MultiAlt team, like events and giveaways. Turn it off and the app stops checking for them."
-        checked={s.get("General", "ShowAnnouncements", "true") !== "false"}
-        onChange={(on) => {
-          s.setBool("General", "ShowAnnouncements", on);
-          announceAnnouncementsSetting(on);
-        }}
-      />
 
       </SettingsGroup>
-      {(
-        <SettingsGroup id="app-overlay" title={t("Overlay")}>
-          <ProLockedSetting
-            feature="overlay"
-            label="Overlay"
-            description="A small always-on-top panel with AFK mode and your accounts, opened with a keyboard shortcut."
-          />
-          <ExecutionOverlaySetting />
-        </SettingsGroup>
-      )}
-
-      {/* O acesso remoto tem página própria (barra lateral › Remote access) desde 06/12/2026.
-          Aqui fica só o caminho até ela, nas duas builds (na grátis ela abre travada). */}
-      <SettingsGroup id="app-phone-remote" title={t("Remote access")}>
-        <SettingRow
-          testId="settings-remote-access"
-          proFeature="phone_remote"
-          label={t("Remote access")}
-          description={t("Control MultiGap from a phone or another browser. It has its own page now.")}
-          control={
-            <button type="button" className="ui-btn ui-btn-sm ui-btn-secondary" onClick={() => store.setActivePage("remote")}>
-              {t("Open Remote access")}
-            </button>
-          }
-        />
-      </SettingsGroup>
-
       <SettingsGroup id="app-recent" title={t("Recent games and servers")}>
       <NumberField
         label="Recent games to keep"

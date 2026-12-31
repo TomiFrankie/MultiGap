@@ -12,10 +12,8 @@ vi.mock("@tauri-apps/api/app", () => ({ getVersion: vi.fn(async () => "2.4.0") }
 // (`backups`). Os backups que já existem aparecem e ficam como estão; exportar
 // as contas na hora continua grátis.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { BackupsTab } from "./BackupsTab";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { setStore } from "../../test-utils/renderWithStore";
 import { confirmMock, promptMock, resetPromptMocks } from "../../test-utils/promptMocks";
 import { invokeMock, resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
@@ -34,7 +32,6 @@ const SAVED: BackupEntry = {
 beforeEach(() => {
   resetTauriMocks();
   resetPromptMocks();
-  vi.mocked(openUpgradeDialog).mockClear();
   setInvokeMap({
     list_backups: [SAVED],
     backups_info: { dir: "C:/Users/tester/AppData/Local/MultiGap", portable: false, totalBytes: 1536 * 1024, count: 1 },
@@ -50,28 +47,13 @@ describe("Settings › Backups in the free build", () => {
     render(<BackupsTab active />);
     const row = await screen.findByTestId("backup-b1");
     expect(within(row).getByText("Before the move")).toBeInTheDocument();
-    expect(screen.getByTestId("backups-pro-hint")).toBeInTheDocument();
   });
 
-  it("Create backup is shown with the PRO badge and only opens the upgrade", async () => {
+  it("offers no Create or Restore, and no PRO badge", async () => {
     render(<BackupsTab active />);
     await screen.findByTestId("backup-b1");
-    const create = screen.getByRole("button", { name: /Create backup/ });
-    expect(within(create).getByTestId("pro-badge")).toBeInTheDocument();
-    await userEvent.click(create);
-    expect(openUpgradeDialog).toHaveBeenCalledWith("backups");
-    expect(promptMock).not.toHaveBeenCalled();
-    expect(asked()).not.toContain("create_backup");
-  });
-
-  it("Restore only opens the upgrade", async () => {
-    render(<BackupsTab active />);
-    const row = await screen.findByTestId("backup-b1");
-    const restore = within(row).getByRole("button", { name: /Restore/ });
-    expect(within(restore).getByTestId("pro-badge")).toBeInTheDocument();
-    await userEvent.click(restore);
-    expect(openUpgradeDialog).toHaveBeenCalledWith("backups");
-    expect(asked()).not.toContain("restore_backup");
+    expect(screen.queryByRole("button", { name: /Create backup|Restore/ })).toBeNull();
+    expect(screen.queryByTestId("pro-badge")).toBeNull();
   });
 
   it("Delete works without PRO (no badge, no upgrade)", async () => {
@@ -82,7 +64,6 @@ describe("Settings › Backups in the free build", () => {
     expect(del).not.toBeDisabled();
     expect(within(del).queryByTestId("pro-badge")).toBeNull();
     await userEvent.click(del);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
     expect(confirmMock).toHaveBeenCalled();
     expect(asked()).toContain("delete_backup");
   });
@@ -132,7 +113,6 @@ describe("Settings › Backups › accounts in your backups (.txt, free)", () =>
       expect.anything()
     );
     expect(exportCalls()).toHaveLength(0);
-    expect(openUpgradeDialog).not.toHaveBeenCalled();
   });
 
   it("exports and says where the file is and which backups could not be opened", async () => {

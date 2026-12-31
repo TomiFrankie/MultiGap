@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { AppWindow, Clapperboard, Crosshair, Keyboard, Lock, MousePointerClick, Send, Users, X } from "lucide-react";
+import { AppWindow, Clapperboard, Crosshair, Keyboard, MousePointerClick, Send, Users, X } from "lucide-react";
 import { formatAfkPoint, readAfkPoint, type AfkMode } from "../../afkClickPoint";
 import { useListSelection } from "../../hooks/useListSelection";
 import { NumericInput } from "../ui/NumericInput";
@@ -31,8 +31,6 @@ import { AfkKeyField } from "./clicks/AfkKeyField";
 import { ClickPreview } from "./preview/ClickPreview";
 import { afkKeyLabel } from "./clicks/afkKeyLabels";
 import { formatAfkIntervalSeconds } from "./afkInterval";
-import { ProBadge } from "../../upgrade/ProBadge";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 
 export { formatAfkElapsed };
 
@@ -179,44 +177,31 @@ export function ClicksTab(props: ClicksTabOptions & { onNavigate?: () => void })
   );
 }
 
-/** "What to send": as três opções à vista, a gravação travada com o selo na grátis. */
+/** "What to send": as opções à vista. */
 function SendKindPicker({ ctl }: { ctl: ClicksController }) {
   const { t, configDisabled } = ctl;
   const refs = useRef<Record<AfkMode, HTMLButtonElement | null>>({ key: null, click: null, recording: null });
-  const options: { value: AfkMode; label: string; Icon: typeof Keyboard; locked: boolean }[] = [
-    { value: "key", label: t("Key press"), Icon: Keyboard, locked: false },
-    { value: "click", label: t("Mouse click"), Icon: MousePointerClick, locked: false },
-    // "Play the recording" é PRO: selo nas duas builds; na grátis a opção
-    // aparece travada e escolher abre os planos, sem trocar o modo.
-    {
-      value: "recording",
-      label: t("Play the recording"),
-      Icon: Lock,
-      locked: true,
-    },
+  const options: { value: AfkMode; label: string; Icon: typeof Keyboard }[] = [
+    { value: "key", label: t("Key press"), Icon: Keyboard },
+    { value: "click", label: t("Mouse click"), Icon: MousePointerClick },
   ];
-  const pick = (value: AfkMode, locked: boolean) => {
-    if (locked) {
-      openUpgradeDialog("recordings");
-      return;
-    }
+  const pick = (value: AfkMode) => {
     if (value !== ctl.effectiveMode) ctl.setMode(parseAfkMode(value) as AfkMode);
   };
   // Grupo de rádio: as setas andam entre as opções livres e já escolhem.
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
-    const free = options.filter((o) => !o.locked);
-    const at = free.findIndex((o) => o.value === ctl.effectiveMode);
+    const at = options.findIndex((o) => o.value === ctl.effectiveMode);
     const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
     const forward = e.key === "ArrowDown" || (e.key === "ArrowRight" && !rtl) || (e.key === "ArrowLeft" && rtl);
-    const next = free[(at + (forward ? 1 : free.length - 1)) % free.length];
-    pick(next.value, false);
+    const next = options[(at + (forward ? 1 : options.length - 1)) % options.length];
+    pick(next.value);
     refs.current[next.value]?.focus();
   };
   return (
     <div role="radiogroup" aria-label={t("What to send")} className="afk-send-kind">
-      {options.map(({ value, label, Icon, locked }) => {
+      {options.map(({ value, label, Icon }) => {
         const checked = ctl.effectiveMode === value;
         return (
           <button
@@ -229,13 +214,12 @@ function SendKindPicker({ ctl }: { ctl: ClicksController }) {
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
             disabled={configDisabled}
-            onClick={() => pick(value, locked)}
+            onClick={() => pick(value)}
             onKeyDown={onKeyDown}
             className="afk-send-option"
           >
             <Icon size={14} strokeWidth={1.8} aria-hidden />
             <span className="truncate">{label}</span>
-            {value === "recording" ? <ProBadge feature="recordings" /> : null}
           </button>
         );
       })}

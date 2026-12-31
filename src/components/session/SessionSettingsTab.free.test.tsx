@@ -8,7 +8,6 @@ vi.mock("../../store", async () => (await import("../../test-utils/renderWithSto
 vi.mock("@tauri-apps/api/core", async () => (await import("../../test-utils/tauriMocks")).tauriCoreMock());
 vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tauriMocks")).tauriEventMock());
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { SessionSettingsTab } from "./SessionSettingsTab";
 import { makePlatformCapabilities, renderWithStore } from "../../test-utils/renderWithStore";
@@ -74,7 +73,6 @@ describe("SessionSettingsTab", () => {
       /Reopens an account in the same game/,
       /still over its limit a minute after/,
       /asks Windows to free its memory first/,
-      /Plays a recorded sequence of clicks/,
       /Turns on Unlock FPS with this cap/,
       /High clients get it first/,
       /really slows the client down/,
@@ -127,20 +125,12 @@ describe("SessionSettingsTab", () => {
     expect(/data-stack="flags"\] > \.session-card\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/column-span:\s*all/);
   });
 
-  // Free build: the two background-window options are PRO. They stay on the
-  // tab, locked with the badge (never hidden); volume, graphics and FastFlags
-  // are free and carry no badge.
-  it("mute background and free-memory windows are locked with the PRO badge", () => {
+  it("leaves out the background-window options, with no PRO badge on the tab", () => {
     renderWithStore(<SessionSettingsTab isWindows />, {
       platformCapabilities: makePlatformCapabilities({ supportsLiveAudio: false }),
       settings: {},
     });
-    for (const id of ["session-mute-locked", "session-free-memory-locked"]) {
-      const row = screen.getByTestId(id);
-      expect(row.textContent).toMatch(/PRO/);
-    }
-    expect(screen.queryByRole("switch", { name: "Mute the Roblox windows you're not using" })).toBeNull();
-    expect(screen.queryByRole("switch", { name: "Free memory from the windows you're not using" })).toBeNull();
+    for (const id of ["session-mute-locked", "session-free-memory-locked", "session-recordings-locked", "pro-badge"]) expect(screen.queryByTestId(id), id).toBeNull();
   });
 
   it("volume, graphics and FastFlags carry no PRO badge in the free build", () => {

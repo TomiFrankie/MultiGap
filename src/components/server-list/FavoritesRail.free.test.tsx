@@ -7,10 +7,8 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../test-utils/taur
 vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/promptMocks")).promptModuleMock());
 // A build grátis: conferir os links VIP é PRO.
 vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
-vi.mock("../../upgrade/upgradeDialogState", () => ({ openUpgradeDialog: vi.fn() }));
 
 import { FAVORITE_HOVER_OPEN_MS, FavoritesRail } from "./FavoritesRail";
-import { openUpgradeDialog } from "../../upgrade/upgradeDialogState";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 import { HOVER_CLOSE_DELAY_MS } from "../ui/hoverClose";
 
@@ -37,16 +35,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Favorites VIP links in the free build", () => {
-  it("never checks the links, and the VIP list offers the PRO check instead", async () => {
+  it("never checks the links and offers no locked check", async () => {
     render(<FavoritesRail keyword="" addToast={vi.fn()} onJoinGame={vi.fn()} onJoinVip={vi.fn()} checkUserId={1001} />);
     await userEvent.click(await screen.findByRole("button", { name: /Jailbreak/ }));
     const popover = within(await screen.findByTestId(`favorite-popover-${JAILBREAK}`));
 
     expect(popover.queryByTestId("vip-link-recheck")).toBeNull();
-    const locked = popover.getByTestId("vip-check-locked");
-    expect(within(locked).getByTestId("pro-badge")).toBeInTheDocument();
-    await userEvent.click(locked);
-    expect(openUpgradeDialog).toHaveBeenCalledWith("vip_link_check");
+    expect(popover.queryByTestId("vip-check-locked")).toBeNull();
 
     // O VIP continua com Join, editar e remover, como sempre.
     expect(popover.getByRole("button", { name: "Join Squad" })).toBeInTheDocument();
