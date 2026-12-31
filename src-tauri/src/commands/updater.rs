@@ -36,15 +36,15 @@ const NO_PRO_BUILD: &str = "no_pro_build";
 /// Texto do erro `ReleaseNotFound` do plugin: 404 ou manifesto ilegível.
 const MISSING_MANIFEST_ERROR: &str = "Could not fetch a valid release JSON from the remote";
 
-/// Onde o workflow de release publica os manifestos das edições grátis.
-const FREE_MANIFEST_ROOT: &str = "https://raw.githubusercontent.com/luanmacea/MultiAlt/update-manifests";
+/// The newest MultiGap release (`bun run release`, scripts/release.ts). GitHub sends `latest` to the last published
+/// release, and the download only installs when it is signed with the key behind `pubkey` in tauri.conf.json.
+const FREE_MANIFEST_URL: &str = "https://github.com/TomiFrankie/MultiGap/releases/latest/download/latest.json";
 
-/// MultiGap: no update is ever checked, downloaded or installed. The addresses above belong to MultiAlt, and an
-/// installer from there would put the original app on the PC. Before turning this on, point `FREE_MANIFEST_ROOT` to a
-/// manifest of MultiGap and replace the updater `pubkey` in tauri.conf.json with your own key.
-const UPDATES_ENABLED: bool = false;
-/// What the screen gets from an update check while [`UPDATES_ENABLED`] is off.
-const UPDATES_DISABLED: &str = "updates_disabled";
+/// MultiGap has no PRO build. The PRO channel belongs to MultiAlt's licence server, which would hand out the original
+/// app, so it is never asked.
+const PRO_UPDATES_ENABLED: bool = false;
+/// Beta and stable read the same manifest here: a second check would only repeat the first.
+const SEPARATE_STABLE_MANIFEST: bool = false;
 
 const UPDATE_PROGRESS_EVENT: &str = "update-download-progress";
 const DOWNLOAD_PROGRESS_INTERVAL: std::time::Duration = std::time::Duration::from_millis(100);
@@ -190,7 +190,7 @@ async fn license_access_after_refresh(rule: fn(&str) -> ProChannelAccess) -> Pro
 }
 
 /// Endereço do manifesto de um canal.
-fn update_endpoint(release_channel: &str, feature_channel: &str) -> Result<reqwest::Url, String> {
+fn update_endpoint(_release_channel: &str, feature_channel: &str) -> Result<reqwest::Url, String> {
     let address = if is_pro_channel(feature_channel) {
         // As três variáveis entre chaves duplas são trocadas pelo plugin.
         format!(
@@ -199,7 +199,7 @@ fn update_endpoint(release_channel: &str, feature_channel: &str) -> Result<reqwe
             feature_channel
         )
     } else {
-        format!("{FREE_MANIFEST_ROOT}/{release_channel}/latest.json")
+        FREE_MANIFEST_URL.to_string()
     };
     reqwest::Url::parse(&address).map_err(|e| format!("Invalid updater endpoint: {e}"))
 }
@@ -508,9 +508,6 @@ async fn check_for_updates_with_channels(
     feature_channel: Option<String>,
     allow_edition_switch: Option<bool>,
 ) -> Result<Option<UpdaterCheckResponse>, String> {
-    if !UPDATES_ENABLED {
-        return Err(UPDATES_DISABLED.to_string());
-    }
     let mut allow = allow_edition_switch.unwrap_or(false);
     let release = normalize_updater_release_channel(release_channel.as_deref().unwrap_or(UPDATER_RELEASE_CHANNEL));
     let asked = feature_channel
@@ -519,6 +516,9 @@ async fn check_for_updates_with_channels(
         .unwrap_or(RUNNING_FEATURE_CHANNEL);
     let mut edition = effective_feature_channel(normalize_updater_feature_channel(asked), RUNNING_FEATURE_CHANNEL);
 
+    if is_pro_channel(edition) && !PRO_UPDATES_ENABLED {
+        return Err(NO_PRO_BUILD.to_string());
+    }
     if is_pro_channel(edition) {
         // Sem internet o passe velho ainda vai; o servidor decide. Sem key
         // valendo, a grátis do mesmo tamanho (ou o erro, interruptor desligado).
@@ -530,7 +530,7 @@ async fn check_for_updates_with_channels(
         && test_versions_wanted(RUNNING_FEATURE_CHANNEL, receive_test_versions_setting(&handle).as_deref());
     let reason = if allow { DownloadReason::EditionSwitch } else { DownloadReason::Update };
     let primary = primary_channel_result(check_with_test_fallback(&handle, release, edition, allow, test_versions, reason).await)?;
-    let fallback = if release == "beta" && !is_pro_channel(edition) {
+    let fallback = if SEPARATE_STABLE_MANIFEST && release == "beta" && !is_pro_channel(edition) {
         fallback_channel_result(check_update_for_channel(&handle, "stable", edition, allow, false, reason).await)?
     } else {
         None
@@ -627,7 +627,7 @@ async fn license_upgrade_to_pro(
     handle: tauri::AppHandle,
     runtime: tauri::State<'_, UpdaterRuntimeState>,
 ) -> Result<(), String> {
-    if !UPDATES_ENABLED {
+    if !PRO_UPDATES_ENABLED {
         return Err(NO_PRO_BUILD.to_string());
     }
     if license_access_after_refresh(upgrade_license_access).await != ProChannelAccess::Check {
@@ -662,11 +662,12 @@ mod updater_tests {
             ("async fn check_for_updates_with_channels(", "check_with_test_fallback("),
             ("async fn license_upgrade_to_pro(", "check_with_test_fallback("),
         ];
-        assert!(!UPDATES_ENABLED);
+        assert!(!PRO_UPDATES_ENABLED);
+        assert!(FREE_MANIFEST_URL.starts_with("https://github.com/TomiFrankie/MultiGap/"));
         let source = include_str!("updater.rs");
         for (command, network) in gates {
             let body = &source[source.find(command).unwrap()..];
-            assert!(body.find("if !UPDATES_ENABLED").unwrap() < body.find(network).unwrap(), "{command}");
+            assert!(body.find("!PRO_UPDATES_ENABLED").unwrap() < body.find(network).unwrap(), "{command}");
         }
     }
 
@@ -937,8 +938,9 @@ mod single_edition_migration_tests {
             for release in ["stable", "beta"] {
                 let url = update_endpoint(release, edition).unwrap().to_string();
                 assert!(!url.contains("nexus-ws") && !url.contains("pro-standard"), "{raw:?}: {url}");
-                // E o endereço é um dos que as instaladas já consultam.
-                assert!(legacy.iter().any(|i| i.url == url), "{raw:?}: {url}");
+                // The free edition reads MultiGap's own releases; the PRO address stays MultiAlt's and is never asked.
+                assert!(url == FREE_MANIFEST_URL || legacy.iter().any(|i| i.url == url), "{raw:?}: {url}");
+                assert_eq!(edition == "standard", url == FREE_MANIFEST_URL, "{raw:?}: {url}");
             }
         }
         for free in ["", "standard", "nexus-ws", "nexus", "full", "lixo"] {

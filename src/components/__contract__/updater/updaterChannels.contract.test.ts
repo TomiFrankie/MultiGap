@@ -135,7 +135,7 @@ describe("updater configuration the signature check depends on", () => {
   it("carries this project's minisign public key", () => {
     const decoded = Buffer.from(conf.plugins.updater.pubkey, "base64").toString("utf8");
     const [comment, key] = decoded.trim().split("\n");
-    expect(comment).toBe("untrusted comment: minisign public key: AD1DD89E1B8A1055");
+    expect(comment).toBe("untrusted comment: minisign public key: 8005C11651E13F65");
     expect(key).toMatch(/^RW[A-Za-z0-9+/]{54}$/);
   });
 
@@ -143,7 +143,7 @@ describe("updater configuration the signature check depends on", () => {
     expect(conf.plugins.updater.endpoints).toEqual([]);
   });
 
-  it("installs quietly and builds no update artifacts (MultiGap has no signing key)", () => {
+  it("installs quietly and builds no update artifacts on its own (only `bun run release` signs)", () => {
     expect(conf.plugins.updater.windows?.installMode).toBe("quiet");
     expect(conf.bundle.createUpdaterArtifacts).toBe(false);
   });

@@ -1,6 +1,6 @@
 {
   "name": "roblox-account-manager",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "i18n:extract": "bun scripts/i18n/extract-keys.ts",
     "i18n:tray": "bun scripts/i18n/tray-texts.ts",
     "tauri": "bun scripts/tauri-cli.ts",
+    "release": "bun scripts/release.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

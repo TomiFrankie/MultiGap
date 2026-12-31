@@ -4514,10 +4514,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
       setUpdateDialogOpenState(true);
       return "opened";
-    } catch (e) {
-      // MultiGap has no update channel of its own yet (UPDATES_ENABLED in updater.rs).
-      const disabled = String(e) === "updates_disabled";
-      if (toastable) addToast(disabled ? "MultiGap has no automatic updates yet" : tr("Looking for updates failed"));
+    } catch {
+      if (toastable) addToast(tr("Looking for updates failed"));
       return "failed";
     }
   }, [

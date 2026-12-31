@@ -4,12 +4,19 @@ A Roblox account manager and multi-instance launcher for Windows, built with Rus
 
 MultiGap is a personal, modified version of **[MultiAlt](https://github.com/luanmacea/MultiAlt)** by Luan Silveira (luanmacea) and contributors. It was forked from version 3.3.1 on 31 December 2026. MultiAlt itself began as a fork of [Roblox Account Manager](https://github.com/ic3w0lf22/Roblox-Account-Manager) by ic3w0lf22. MultiGap is not affiliated with or endorsed by either project.
 
+## Download
+
+**[Download MultiGap for Windows](https://github.com/TomiFrankie/MultiGap/releases/latest/download/MultiGap-Setup.msi)**, open the file, and MultiGap installs. Nothing else is needed: no VS Code, no building.
+
+Windows may warn about an unknown publisher, because the installer has no paid certificate. Click **More info**, then **Run anyway**.
+
+To update later, click the arrow icon in MultiGap's title bar, or use **Settings › Updates › Update now**. Older versions are on the [releases page](https://github.com/TomiFrankie/MultiGap/releases).
+
 ## What is different from MultiAlt
 
 - Its own name, app ID, installer code, data folder (`%LOCALAPPDATA%\MultiGap`) and startup entry, so it installs next to MultiAlt.
-- Automatic updates are off: it never checks for, downloads or installs MultiAlt's updates (`UPDATES_ENABLED` in `src-tauri/src/commands/updater.rs`).
-
-Texts about MultiAlt PRO, its keys and store, and the MultiAlt Discord still name MultiAlt, because those belong to the original project.
+- Updates come from this repository only: it never checks for, downloads or installs MultiAlt's updates.
+- The MultiAlt PRO pages, locked options, Discord links and news banner are removed.
 
 ## Build on Windows
 
@@ -21,6 +28,14 @@ bun run tauri build
 ```
 
 The installer lands in `src-tauri/target/release/bundle/msi/`. To run it while developing: `bun run tauri dev`.
+
+## Release a new version
+
+1. Raise the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, and write `release-notes/v<version>.md`.
+2. Commit and push to `main`.
+3. Run `bun run release`. It builds and signs the installer and publishes it on GitHub, where the update button finds it.
+
+It needs the [GitHub CLI](https://cli.github.com/), signed in, and the private signing key in `~/.tauri/multigap.key` with its password in `~/.tauri/multigap.key.password`.
 
 ## Getting MultiAlt's changes
 

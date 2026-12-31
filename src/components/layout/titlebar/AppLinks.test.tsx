@@ -46,6 +46,13 @@ describe("AppLinks (title bar shortcuts)", () => {
     expect(invokeMock).toHaveBeenCalledWith("open_repo_url");
   });
 
+  it("Update to the newest version checks, downloads and installs in one click", async () => {
+    const checkForUpdates = vi.fn(async () => true);
+    renderLinks({ checkForUpdates, runningFeatureChannel: "standard" });
+    await userEvent.click(screen.getByRole("button", { name: "Update to the newest version" }));
+    expect(checkForUpdates).toHaveBeenCalledWith(true, { featureChannel: "standard" }, { autoInstall: true });
+  });
+
   it("in the free build the star joins the GitHub icon: one button, named Star on GitHub", () => {
     renderLinks();
     expect(screen.getAllByRole("button", { name: /GitHub/ })).toHaveLength(1);

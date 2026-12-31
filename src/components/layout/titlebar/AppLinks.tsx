@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Github, Sparkles } from "lucide-react";
+import { CircleArrowUp, Github, Loader2, Sparkles } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { useStore } from "../../../store";
 import { useTr } from "../../../i18n/text";
+import { useUpdateToNewest } from "../../../hooks/useUpdateToNewest";
 import { REPO_URL } from "../../../repo";
 import { Tooltip } from "../../ui/Tooltip";
 import { hasUnreadWhatsNew, readWhatsNewSeen, writeWhatsNewSeen } from "../../../utils/whatsNewSeen";
@@ -11,6 +12,7 @@ import { hasUnreadWhatsNew, readWhatsNewSeen, writeWhatsNewSeen } from "../../..
  * Os atalhos do app na barra de título (dono, 07/12/2026): o rodapé da barra
  * lateral estava cheio, e "Star on GitHub" e "What's new" viraram ícones aqui.
  *
+ * - Update baixa e instala a versão mais nova (useUpdateToNewest).
  * - What's new ganha um ponto quando a versão atual ainda não foi vista lá.
  * - O botão de recolher continua na barra lateral, e o Help voltou para lá
  *   (dono, 07/12/2026: o rodapé tinha ficado vazio, só com o recolher).
@@ -18,6 +20,7 @@ import { hasUnreadWhatsNew, readWhatsNewSeen, writeWhatsNewSeen } from "../../..
 export function AppLinks({ version, unreachable = false }: { version: string | null; unreachable?: boolean }) {
   const t = useTr();
   const store = useStore();
+  const { checking, update } = useUpdateToNewest();
   const [seen, setSeen] = useState(readWhatsNewSeen);
 
   const onWhatsNew = store.activePage === "changelog";
@@ -40,6 +43,14 @@ export function AppLinks({ version, unreachable = false }: { version: string | n
 
   return (
     <div data-testid="titlebar-app-links" className="flex items-stretch">
+      <LinkButton
+        label={checking ? t("Checking...") : t("Update to the newest version")}
+        testId="titlebar-update"
+        onClick={() => void update()}
+        unreachable={unreachable}
+      >
+        {checking ? <Loader2 size={15} className="animate-spin" /> : <CircleArrowUp size={15} strokeWidth={1.8} />}
+      </LinkButton>
       <LinkButton
         label={whatsNewLabel}
         testId="titlebar-whats-new"

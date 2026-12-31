@@ -10,8 +10,6 @@
 
 use super::*;
 
-const PUBLIC_MANIFESTS: &str = "https://raw.githubusercontent.com/luanmacea/MultiAlt/update-manifests/";
-
 fn v(raw: &str) -> semver::Version {
     semver::Version::parse(raw).unwrap()
 }
@@ -92,13 +90,10 @@ fn b12_feature_channel_vocabulary() {
 // ---- where each channel is read from ------------------------------------------
 
 #[test]
-fn b12_free_channels_read_the_public_manifest_branch() {
-    for (release, feature, channel) in [
-        ("stable", "standard", "stable"),
-        ("beta", "standard", "beta"),
-    ] {
-        let url = update_endpoint(release, feature).unwrap();
-        assert_eq!(url.as_str(), format!("{PUBLIC_MANIFESTS}{channel}/latest.json"), "{release}/{feature}");
+fn b12_free_channels_read_the_newest_multigap_release() {
+    for release in ["stable", "beta"] {
+        let url = update_endpoint(release, "standard").unwrap();
+        assert_eq!(url.as_str(), "https://github.com/TomiFrankie/MultiGap/releases/latest/download/latest.json", "{release}");
     }
 }
 

@@ -32,17 +32,12 @@
     {
       "host": "github.com",
       "kind": "github",
-      "reason": "The project's repository (release links, issues, credits such as latte-soft/rdd); links only."
+      "reason": "The project's repository (updates of the app, release links, issues, credits such as latte-soft/rdd)."
     },
     {
       "host": "api.github.com",
       "kind": "github",
       "reason": "Release notes of this repository shown in the updater."
-    },
-    {
-      "host": "raw.githubusercontent.com",
-      "kind": "github",
-      "reason": "Update manifests of the free edition (luanmacea/MultiAlt, update-manifests branch)."
     },
     {
       "host": "discord.com",
