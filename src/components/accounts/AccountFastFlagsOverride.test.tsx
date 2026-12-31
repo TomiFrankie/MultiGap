@@ -51,7 +51,7 @@ describe("AccountLaunchOverrides › FastFlags", () => {
     const store = renderSection({});
     await pickMode("Off");
     expect(lastSaved(store).Fields.ClientOverrideFastFlagsMode).toBe("off");
-    expect(screen.getByText(/opens without the FastFlags MultiAlt writes/)).toBeInTheDocument();
+    expect(screen.getByText(/opens without the FastFlags MultiGap writes/)).toBeInTheDocument();
     expect(screen.queryByLabelText("This account's fast flags JSON")).not.toBeInTheDocument();
   });
 

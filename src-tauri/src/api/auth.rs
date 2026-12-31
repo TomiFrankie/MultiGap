@@ -20,7 +20,7 @@ const JSON_CONTENT: &str = "application/json";
 
 /// O cliente de auth: teto de tempo do builder compartilhado, sem seguir
 /// redirecionamento (o `validate_cookie` lê o redirecionamento) e com o user
-/// agent honesto do app (`MultiAlt/<versão>`, do builder). Até 06/12/2026 ele
+/// agent honesto do app (`MultiGap/<versão>`, do builder). Até 06/12/2026 ele
 /// dizia ser um Chrome 120 fixo — investigação das contas trancadas.
 pub(crate) fn build_client() -> reqwest::Client {
     http_client::builder_for(http_client::ClientKind::NoRedirect)
@@ -1049,7 +1049,7 @@ pub enum QuickLoginStatus {
 
 /// Mensagem de quando o Roblox pede verificação para concluir o Quick Login.
 pub const QUICK_LOGIN_CHALLENGE_MESSAGE: &str =
-    "Roblox asked for an extra check (like a CAPTCHA) to finish this sign-in, and MultiAlt doesn't solve those. Add the account with Browser Login instead.";
+    "Roblox asked for an extra check (like a CAPTCHA) to finish this sign-in, and MultiGap doesn't solve those. Add the account with Browser Login instead.";
 
 /// POST sem conta que precisa de XSRF: a primeira resposta é 403 com o token
 /// no `x-csrf-token`, e o pedido é repetido uma vez com ele.
@@ -3049,7 +3049,7 @@ mod b01_auth_contract_tests;
 mod auth_agent_tests {
     use super::*;
 
-    /// O cliente de autenticação nasce com `MultiAlt/<versão>`, como os outros
+    /// O cliente de autenticação nasce com `MultiGap/<versão>`, como os outros
     /// (06/12/2026). Os pedidos que levam o cookie da conta saem com o agente de
     /// navegador por cima (`apply_roblox_web_identity`, 20/12/2026).
     #[tokio::test]

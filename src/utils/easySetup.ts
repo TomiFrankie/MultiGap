@@ -711,7 +711,7 @@ export function buildSetupPlan(input: SetupInput, profile: PlanProfile): SetupPl
   const reserveMb = Math.max(EASY_SETUP_RESERVE_MB, otherNowMb) + (dedicatedVram === null ? SHARED_GRAPHICS_RESERVE_MB : 0);
   const usableRamMb = Math.max(0, ramTotal - reserveMb);
   const usableVram = dedicatedVram === null ? null : Math.max(0, dedicatedVram - VRAM_RESERVE_MB);
-  // Uma thread fica para o Windows (e para o próprio MultiAlt).
+  // Uma thread fica para o Windows (e para o próprio MultiGap).
   const usableCpu = Math.max(1, threads - 1);
 
   const safety = profile.safety;
@@ -1035,7 +1035,7 @@ export interface SettingWrite {
 }
 
 /**
- * As configurações **grátis** do MultiAlt que o plano muda: tamanho da janela
+ * As configurações **grátis** do MultiGap que o plano muda: tamanho da janela
  * (perfil Normal), a grade e o Multi Roblox. É o que a build grátis aplica.
  * Nada de PRO, de conta ou de senha.
  */

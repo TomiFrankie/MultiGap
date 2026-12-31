@@ -77,7 +77,7 @@ export function ForgotPasswordDialog({ open, onClose }: { open: boolean; onClose
       <form id="forgot-password-form" className="flex flex-col gap-3 text-[13px] leading-relaxed" onSubmit={(e) => void submit(e)}>
         <p>
           {t(
-            "The password cannot be recovered. MultiAlt has no master key, on purpose: without the password nobody can open this file, not even us."
+            "The password cannot be recovered. MultiGap has no master key, on purpose: without the password nobody can open this file, not even us."
           )}
         </p>
         <p>

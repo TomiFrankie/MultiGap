@@ -33,7 +33,7 @@
 
 /// Espera antes de cada tentativa: 10 s, 30 s, 1, 2, 5 e 10 min, e daí em
 /// diante de 15 em 15 min, **sem teto de tentativas** (ideia 55, 14/11/2026: o
-/// dono leu "o MultiAlt não relançou as contas" e disse que isso não pode). Até
+/// dono leu "o MultiGap não relançou as contas" e disse que isso não pode). Até
 /// a v0.x desistia depois de 5 tentativas (~8 min): uma queda longa do Roblox
 /// de madrugada deixava a conta de fora para sempre. Só para quando a conta
 /// volta, quando a pessoa para, ou por um motivo que não tem volta (ban, sessão
@@ -1988,7 +1988,7 @@ static RECONNECT_LAST_VIEWS: std::sync::LazyLock<std::sync::Mutex<Vec<ReconnectE
 
 // ── Reconexões pendentes em disco (14/11/2026) ───────────────────────────────
 //
-// Antes, fechar ou reabrir o MultiAlt (inclusive um crash dele) esquecia as
+// Antes, fechar ou reabrir o MultiGap (inclusive um crash dele) esquecia as
 // reconexões em andamento: a conta que caiu ficava de fora. Agora cada mudança
 // grava `RAMReconnect.json` na pasta de dados (temporário + troca, como os
 // outros arquivos) e, ao abrir, depois de `RECONNECT_RESUME_DELAY_MS` (para a
@@ -2145,7 +2145,7 @@ fn resume_saved_reconnects(app: &tauri::AppHandle, now_ms: i64) {
             *user_id,
             "info",
             "reconnect",
-            "MultiAlt was reopened: the automatic reconnection picks up where it was",
+            "MultiGap was reopened: the automatic reconnection picks up where it was",
         );
     }
     publish_reconnect(app, &[]);
@@ -3284,7 +3284,7 @@ mod auto_reconnect_tests {
         assert_eq!(view.next_attempt_at_ms, Some(T0 + 90_000));
     }
 
-    /// Ideia 55: o comentário "o MultiAlt não relançou as contas" era a
+    /// Ideia 55: o comentário "o MultiGap não relançou as contas" era a
     /// reconexão desistindo depois de 5 tentativas (~8 min). Agora ela segue,
     /// de 15 em 15 min, até a conta voltar ou a pessoa parar.
     #[test]

@@ -167,7 +167,7 @@ function ThemePreview() {
       <h2 className="th-heading">{t("Preview")}</h2>
       <div className="th-mock" aria-hidden="true">
         <div className="th-mock-titlebar theme-titlebar">
-          <span className="th-mock-brand">MultiAlt</span>
+          <span className="th-mock-brand">MultiGap</span>
           <span className="th-mock-window">
             <span />
             <span />

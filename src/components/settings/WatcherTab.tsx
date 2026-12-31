@@ -132,7 +132,7 @@ export function WatcherTab({ s }: { s: UseSettingsReturn }) {
         label="Memory Threshold"
         description={
           memoryRule
-            ? "A client using less than this (the Memory column in Task Manager) is closed. A client whose memory MultiAlt freed is skipped."
+            ? "A client using less than this (the Memory column in Task Manager) is closed. A client whose memory MultiGap freed is skipped."
             : "Turn on \"Close when memory is low\" first"
         }
         value={numberOf(MEMORY)}

@@ -2,7 +2,7 @@
 // formato de dado (docs/rebrand-multialt.md): backups, migração e versões
 // antigas dependem deles. Spec B13, §8.
 
-pub const APP_DIR_NAME: &str = "Roblox Account Manager";
+pub const APP_DIR_NAME: &str = "MultiGap";
 /// Arquivo ao lado do exe que liga o modo portátil (dados na pasta do exe).
 pub const PORTABLE_MARKER: &str = "portable.txt";
 /// Variável de ambiente que força a pasta de dados.

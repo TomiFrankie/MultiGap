@@ -22,22 +22,22 @@ beforeEach(resetTauriMocks);
 afterEach(cleanup);
 
 describe("test build window title", () => {
-  it("names the app MultiAlt TESTE only in a test build", () => {
-    expect(appTitle("v3.0.2 + test abc1234")).toBe("MultiAlt TESTE");
-    expect(appTitle("")).toBe("MultiAlt");
+  it("names the app MultiGap TESTE only in a test build", () => {
+    expect(appTitle("v3.0.2 + test abc1234")).toBe("MultiGap TESTE");
+    expect(appTitle("")).toBe("MultiGap");
   });
 
   it("a test build says TESTE in the title bar and in the OS window title", async () => {
     label.value = "v3.0.2 + test abc1234";
     render(<TitleBar />);
-    expect(screen.getByText("MultiAlt TESTE")).toBeInTheDocument();
-    await waitFor(() => expect(windowMock.setTitle).toHaveBeenCalledWith(expect.stringMatching(/^MultiAlt TESTE/)));
+    expect(screen.getByText("MultiGap TESTE")).toBeInTheDocument();
+    await waitFor(() => expect(windowMock.setTitle).toHaveBeenCalledWith(expect.stringMatching(/^MultiGap TESTE/)));
   });
 
   it("a release build keeps the title and never touches the OS window title", async () => {
     label.value = "";
     render(<TitleBar />);
-    expect(screen.getByText("MultiAlt")).toBeInTheDocument();
+    expect(screen.getByText("MultiGap")).toBeInTheDocument();
     expect(screen.queryByText(/TESTE/)).toBeNull();
     await Promise.resolve();
     expect(windowMock.setTitle).not.toHaveBeenCalled();

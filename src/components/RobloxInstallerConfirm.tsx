@@ -76,7 +76,7 @@ export function RobloxInstallerConfirm() {
     >
       <div className="space-y-2 text-[13px] text-[var(--panel-fg)]">
         <p>
-          {t("Installing closes {{count}} open accounts. MultiAlt paused the installer until you choose.", {
+          {t("Installing closes {{count}} open accounts. MultiGap paused the installer until you choose.", {
             count: current.clients,
           })}
         </p>

@@ -1,7 +1,7 @@
 [
   {
     "id": "multialt",
-    "label": "MultiAlt (Default)",
+    "label": "MultiGap (Default)",
     "theme": {
       "accounts_background": "#16171B",
       "accounts_foreground": "#F2F3F5",

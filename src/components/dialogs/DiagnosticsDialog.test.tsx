@@ -58,7 +58,7 @@ describe("DiagnosticsDialog", () => {
     render(<DiagnosticsDialog kind="browser" open onClose={() => {}} />);
     expect(await screen.findByRole("dialog", { name: "Login browser check" })).toBeInTheDocument();
     expect(await screen.findByText("Using the Chrome, Edge or Brave installed on this PC")).toBeInTheDocument();
-    expect(screen.getByText("The browser never answered MultiAlt")).toBeInTheDocument();
+    expect(screen.getByText("The browser never answered MultiGap")).toBeInTheDocument();
     expect(screen.getByText("Found a problem that stops the login browser.")).toBeInTheDocument();
     for (const call of invokeMock.mock.calls) {
       expect(call[0]).toBe("run_browser_diagnostics");
@@ -108,7 +108,7 @@ describe("DiagnosticsDialog — the task list while it runs", () => {
     expect(within(progress).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "Looking for Roblox on this PC",
       "Checking the Roblox build chosen in Settings",
-      "Testing MultiAlt's data folder",
+      "Testing MultiGap's data folder",
       "Testing the Roblox builds folder",
       "Reaching Roblox over the internet",
       "Looking for stuck Roblox processes",

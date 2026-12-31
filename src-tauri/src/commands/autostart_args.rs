@@ -44,7 +44,7 @@ fn entry_needs_argument(existing: Option<&str>, current_exe: &str) -> bool {
     !has_argument && entry_exe(entry).eq_ignore_ascii_case(current_exe.trim())
 }
 
-/// O valor que o plugin grava em `HKCU\...\Run` (nome "Roblox Account Manager").
+/// O valor que o plugin grava em `HKCU\...\Run` (nome "MultiGap").
 #[cfg(windows)]
 fn current_autostart_entry() -> Option<String> {
     crate::uninstall::app::autostart_entry()
@@ -80,7 +80,7 @@ mod autostart_args_tests {
     use super::*;
 
     fn args(list: &[&str]) -> Vec<String> {
-        std::iter::once("MultiAlt.exe").chain(list.iter().copied()).map(str::to_string).collect()
+        std::iter::once("MultiGap.exe").chain(list.iter().copied()).map(str::to_string).collect()
     }
 
     #[test]
@@ -100,7 +100,7 @@ mod autostart_args_tests {
         let plugin = lib.split("fn autostart_plugin()").nth(1).expect("autostart_plugin");
         let body = &plugin[..plugin.find("\n}\n").expect("end")];
         assert!(body.contains(".arg(AUTOSTART_ARG)"), "{body}");
-        assert!(body.contains(".app_name(\"Roblox Account Manager\")"), "o nome antigo fica: {body}");
+        assert!(body.contains(".app_name(\"MultiGap\")"), "MultiGap has its own entry: {body}");
     }
 
     // ── só a entrada deste mesmo exe ganha o argumento (auditoria da onda 3) ──
@@ -108,7 +108,7 @@ mod autostart_args_tests {
     // cópia aberta (o exe de teste, um portátil em Downloads, a outra edição)
     // tomar a entrada de inicialização para si.
 
-    const EXE: &str = r"C:\Users\me\AppData\Local\MultiAlt\MultiAlt.exe";
+    const EXE: &str = r"C:\Users\me\AppData\Local\MultiGap\MultiGap.exe";
 
     #[test]
     fn the_old_entry_of_this_same_exe_gets_the_argument() {
@@ -119,7 +119,7 @@ mod autostart_args_tests {
         assert!(entry_needs_argument(Some(&format!("\"{EXE}\" --minimized")), EXE));
         // Formato real do plugin (auto-launch 0.5): caminho sem aspas, um espaço
         // e os argumentos, que antes desta versão eram nenhum.
-        let spaced = r"C:\Program Files\MultiAlt\MultiAlt.exe";
+        let spaced = r"C:\Program Files\MultiGap\MultiGap.exe";
         assert!(entry_needs_argument(Some(&format!("{spaced} ")), spaced));
         assert!(!entry_needs_argument(Some(&format!("{spaced} --autostart")), spaced));
         assert!(!entry_needs_argument(Some(&format!("{spaced} ")), EXE));
@@ -127,9 +127,9 @@ mod autostart_args_tests {
 
     #[test]
     fn opening_from_another_path_leaves_the_entry_alone() {
-        let other = r#""C:\Users\me\Desktop\MultiAlt-testes\MultiAlt-test-pro.exe""#;
+        let other = r#""C:\Users\me\Desktop\MultiGap-testes\MultiGap-test-pro.exe""#;
         assert!(!entry_needs_argument(Some(other), EXE));
-        let portable = r"C:\Users\me\Downloads\MultiAlt.exe";
+        let portable = r"C:\Users\me\Downloads\MultiGap.exe";
         assert!(!entry_needs_argument(Some(&format!("\"{EXE}\"")), portable));
     }
 

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * MultiAlt — fundação visual (redesign de 12/11/2026).
+ * MultiGap — fundação visual (redesign de 12/11/2026).
  *
  * O mundo: o app de jogador escuro da categoria (Discord, Steam/Epic, o app do
  * Roblox), feito com acabamento. Pretos frios em degraus (chão, barra lateral,
@@ -11946,7 +11946,7 @@ button.dlg-list-item:focus-visible {
   display: contents;
 }
 
-/* Vista ampliada: o site ocupa a janela do MultiAlt abaixo da barra de título
+/* Vista ampliada: o site ocupa a janela do MultiGap abaixo da barra de título
    (o `top` vem da tela). Abaixo dos diálogos (z-50), que escondem a janela
    nativa ao abrir; o respiro fino deixa a borda de redimensionar livre. */
 .wv-pane[data-expanded] {

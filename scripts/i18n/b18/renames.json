@@ -303,7 +303,7 @@
   "Fixture do harness.": "Harness fixture.",
   "Without a password, the backup zip carries the key that opens your accounts — it has to, or it could never be restored — so a leaked zip is not protected. If you keep backups in cloud storage like OneDrive or Google Drive, set a password in Settings > Privacy & security > Change account protection.": "Without a password on your accounts, anyone who gets a backup file may be able to open them, even on another PC. Keep your backups as safe as a password, or set one in Settings > Privacy & security > Change account protection.",
   "Hide browser automation flags Roblox can detect during login. Helps lower captcha prompts but is not a complete solution": "Hides the flags that mark the login browser as software-controlled, such as navigator.webdriver.",
-  "JavaScript automation that runs inside MultiAlt, not a Roblox executor or injector": "JavaScript automation that runs inside MultiAlt. It automates the app and does not touch the Roblox client.",
+  "JavaScript automation that runs inside MultiGap, not a Roblox executor or injector": "JavaScript automation that runs inside MultiGap. It automates the app and does not touch the Roblox client.",
   "e.g. Morning farm": "e.g. Morning routine",
   "A message from a Python script": "A message from a Python automation",
   "Python scripts": "Python automations",
@@ -329,7 +329,7 @@
   "AFK clicks press a key so Roblox does not kick you. Recordings play back what you recorded. Auto Rejoin reopens the game on a timer.": "AFK clicks press a key to keep the session active. Recordings play back what you recorded. Auto Rejoin reopens the game on a timer.",
   "Everything as low as Roblox allows: lowest textures and quality, no anti-aliasing, no grass, simplest models, frozen lighting and a gray sky. The game looks bad and runs as light as it gets. Best for alts nobody is looking at.": "Everything as low as Roblox allows: lowest textures and quality, no anti-aliasing, no grass, simplest models, frozen lighting and a gray sky. The game looks bad and runs as light as it gets. Best for extra accounts you are not watching.",
   "Finding the most accounts that fit": "Finding how many accounts fit",
-  "MultiAlt works out the most accounts this PC runs without running short of memory, with room to spare.": "MultiAlt works out how many accounts this PC can run without running short of memory, with room to spare.",
+  "MultiGap works out the most accounts this PC runs without running short of memory, with room to spare.": "MultiGap works out how many accounts this PC can run without running short of memory, with room to spare.",
   "Find Roblox groups and join them with many accounts at once, one account at a time.": "Find a Roblox group and join it with the accounts you pick, one account at a time.",
   "Roblox no longer publishes the hash of older builds. This button fills them in from a third-party list, which is contacted only when you click it.": "Roblox no longer publishes the hash of older builds, so they are listed without one. Manual install takes a hash you already have.",
   "Runs app commands: add, edit or remove accounts, launch or kill clients, start Auto Rejoin, the generator and the local servers. Cookies and passwords are stripped from the results.": "Runs app commands: add, edit or remove accounts, launch or kill clients, start Auto Rejoin and the local servers. Cookies and passwords are stripped from the results."

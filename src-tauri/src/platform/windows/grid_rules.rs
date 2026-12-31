@@ -500,7 +500,7 @@ fn in_z_order(hwnds: &[isize]) -> Vec<isize> {
 /// Traz toda janela do Roblox para a frente das outras, sem ativar nenhuma.
 /// As minimizadas voltam (sem ativar). A que está em primeiro plano continua
 /// em primeiro plano e na frente: o jogo em que a pessoa está não perde o
-/// foco. Se a janela ativa é a do MultiAlt e ficou coberta, o foco vai para a
+/// foco. Se a janela ativa é a do MultiGap e ficou coberta, o foco vai para a
 /// última trazida, como no Arrange in grid. Nada é fechado, movido ou
 /// redimensionado.
 pub fn bring_all_roblox_to_front() -> BringToFrontResult {
@@ -937,7 +937,7 @@ mod win_grid_account_rules_tests {
     fn bring_to_front_raises_bottom_first_and_the_focused_game_last() {
         // Ordem do Windows, de cima para baixo: 3, 1, 2. O jogo em foco é o 1.
         assert_eq!(front_raise_order(&[3, 1, 2], 1), vec![2, 3, 1]);
-        // Foco fora do Roblox (o MultiAlt, outro programa): só de baixo para cima.
+        // Foco fora do Roblox (o MultiGap, outro programa): só de baixo para cima.
         assert_eq!(front_raise_order(&[3, 1, 2], 99), vec![2, 1, 3]);
         assert_eq!(front_raise_order(&[], 5), Vec::<isize>::new());
     }

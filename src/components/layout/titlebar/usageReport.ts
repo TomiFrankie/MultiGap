@@ -20,7 +20,7 @@ export interface UsageReport<A extends AccountLike = AccountLike> {
   /** Soma dos clientes abertos (CPU só dos que já têm leitura). */
   clientsCpu: number;
   clientsRamMb: number;
-  /** O resto do PC: o total menos os clientes (o próprio MultiAlt entra aqui, o app não mede o seu). */
+  /** O resto do PC: o total menos os clientes (o próprio MultiGap entra aqui, o app não mede o seu). */
   restCpu: number | null;
   restRamMb: number | null;
   rows: UsageReportRow<A>[];

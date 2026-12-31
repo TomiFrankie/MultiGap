@@ -59,7 +59,7 @@ export function StarPromptCard() {
       </button>
       <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--panel-fg)]">
         <Star size={13} strokeWidth={2} className="text-amber-400 shrink-0" fill="currentColor" />
-        {t("Enjoying MultiAlt?")}
+        {t("Enjoying MultiGap?")}
       </div>
       <p className="mt-1 text-[11px] leading-snug theme-muted">
         {t("It's free and open source. A star on GitHub helps the project keep getting updates.")}

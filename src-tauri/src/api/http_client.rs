@@ -55,7 +55,7 @@ pub const DOWNLOAD_REQUEST_TIMEOUT: Duration = Duration::from_secs(180);
 /// das contas trancadas, 06/12/2026). Antes as chamadas saíam sem nenhum, e o
 /// cliente de autenticação fingia ser um Chrome 120. Quem precisa de outro (o
 /// join, que fala como o player; o download de build) põe o seu por cima.
-pub const APP_USER_AGENT: &str = concat!("MultiAlt/", env!("CARGO_PKG_VERSION"));
+pub const APP_USER_AGENT: &str = concat!("MultiGap/", env!("CARGO_PKG_VERSION"));
 
 /// A versão do Chrome do agente de navegador, escrita **só aqui**: subir junto com o Chrome
 /// estável (chromereleases.googleblog.com; 159 em 17/12/2026) e o mínimo do teste
@@ -67,7 +67,7 @@ macro_rules! chrome_major {
 }
 
 /// Um Chrome atual no Windows: o agente dos pedidos com o cookie da conta ao
-/// Roblox (decisão do dono, 20/12/2026; antes valia só `MultiAlt/versão`, regra
+/// Roblox (decisão do dono, 20/12/2026; antes valia só `MultiGap/versão`, regra
 /// de 06/12). Subir o número junto com o Chrome estável.
 pub const ROBLOX_WEB_USER_AGENT: &str = concat!(
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/",
@@ -959,7 +959,7 @@ pub(crate) mod http_user_agent_tests {
     /// user agent nenhum. Agora todas dizem quem são, sempre do mesmo jeito.
     #[test]
     fn the_app_agent_is_multialt_and_its_version() {
-        assert_eq!(APP_USER_AGENT, format!("MultiAlt/{}", env!("CARGO_PKG_VERSION")));
+        assert_eq!(APP_USER_AGENT, format!("MultiGap/{}", env!("CARGO_PKG_VERSION")));
     }
 
     #[tokio::test]
@@ -1619,7 +1619,7 @@ mod roblox_send_guard_tests {
 
 /// Decisão do dono (20/12/2026): os pedidos do app ao Roblox com o cookie da
 /// conta saem como os do navegador, para não se destacarem de quem joga pelo
-/// site. A regra de 06/12 ("só `MultiAlt/versão`") valia para o resto.
+/// site. A regra de 06/12 ("só `MultiGap/versão`") valia para o resto.
 #[cfg(test)]
 mod roblox_web_identity_tests {
     use super::*;

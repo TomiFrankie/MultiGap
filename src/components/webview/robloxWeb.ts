@@ -263,22 +263,22 @@ export function noticeNote(notice: RobloxWebNotice): { tone: NoteTone; text: str
     case "refused":
       switch (notice.reason) {
         case "studio":
-          return { tone: "warn", text: tr("MultiAlt only opens Roblox Player games. Roblox Studio links are not opened from here.") };
+          return { tone: "warn", text: tr("MultiGap only opens Roblox Player games. Roblox Studio links are not opened from here.") };
         case "noGame":
           return { tone: "warn", text: tr("That link opens the Roblox app without a game, so nothing was opened. Pick a game and press Play.") };
         case "shareLink":
           return { tone: "danger", text: tr("Roblox couldn't resolve this share link, so nothing was opened.") };
         default:
-          return { tone: "danger", text: tr("MultiAlt couldn't read which game this link opens, so nothing was opened.") };
+          return { tone: "danger", text: tr("MultiGap couldn't read which game this link opens, so nothing was opened.") };
       }
     case "blocked":
       switch (notice.what) {
         case "download":
-          return { tone: "warn", text: tr("Downloads are blocked here. MultiAlt installs and updates Roblox by itself.") };
+          return { tone: "warn", text: tr("Downloads are blocked here. MultiGap installs and updates Roblox by itself.") };
         case "logout":
-          return { tone: "warn", text: tr("Logging out here would end this account's saved session in MultiAlt, so it was blocked.") };
+          return { tone: "warn", text: tr("Logging out here would end this account's saved session in MultiGap, so it was blocked.") };
         case "password":
-          return { tone: "warn", text: tr("Change this account's password from MultiAlt, so the new password is saved with the account.") };
+          return { tone: "warn", text: tr("Change this account's password from MultiGap, so the new password is saved with the account.") };
         default:
           return { tone: "warn", text: tr("This kind of link can't be opened here.") };
       }

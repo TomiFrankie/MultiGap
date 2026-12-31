@@ -17,7 +17,7 @@ import {
 const PLAIN_BODY = [
   "## Download",
   "",
-  "### [⬇ Download MultiAlt-Setup.msi](https://github.com/luanmacea/MultiAlt/releases/download/v0.1.10-beta/MultiAlt-Setup.msi)",
+  "### [⬇ Download MultiGap-Setup.msi](https://github.com/TomiFrankie/MultiGap/releases/download/v0.1.10-beta/MultiGap-Setup.msi)",
   "",
   "Open the file and follow the installer. That's it.",
   "",
@@ -38,10 +38,10 @@ const PLAIN_BODY = [
   "<details>",
   "<summary>Technical details</summary>",
   "",
-  "* Sidebar navigation by @luanmacea in https://github.com/luanmacea/MultiAlt/pull/16",
+  "* Sidebar navigation by @luanmacea in https://github.com/TomiFrankie/MultiGap/pull/16",
   "",
   "",
-  "**Full Changelog**: https://github.com/luanmacea/MultiAlt/compare/v0.1.9-beta...v0.1.10-beta",
+  "**Full Changelog**: https://github.com/TomiFrankie/MultiGap/compare/v0.1.9-beta...v0.1.10-beta",
   "",
   "</details>",
   "",
@@ -61,16 +61,16 @@ const TECHNICAL_BODY = [
   "App version: 0.1.9",
   "",
   "### Which file to download",
-  "**Start here: `MultiAlt-Setup.msi`.** It installs for your user only.",
+  "**Start here: `MultiGap-Setup.msi`.** It installs for your user only.",
   "",
   "## What's Changed",
-  "* README: blue download button and website link [skip release] by @luanmacea in https://github.com/luanmacea/MultiAlt/pull/11",
-  "* Website deploys from main instead of develop [skip release] by @luanmacea in https://github.com/luanmacea/MultiAlt/pull/13",
-  "* Rename to MultiAlt (Roblox Account Manager) by @luanmacea in https://github.com/luanmacea/MultiAlt/pull/15",
+  "* README: blue download button and website link [skip release] by @luanmacea in https://github.com/TomiFrankie/MultiGap/pull/11",
+  "* Website deploys from main instead of develop [skip release] by @luanmacea in https://github.com/TomiFrankie/MultiGap/pull/13",
+  "* Rename to MultiGap (Roblox Account Manager) by @luanmacea in https://github.com/TomiFrankie/MultiGap/pull/15",
   "* Smoother updates by @someone-else in #9",
   "",
   "",
-  "**Full Changelog**: https://github.com/luanmacea/MultiAlt/compare/v0.1.8-beta...v0.1.9-beta",
+  "**Full Changelog**: https://github.com/TomiFrankie/MultiGap/compare/v0.1.8-beta...v0.1.9-beta",
   "",
   "## Contributors",
   "[@luanmacea](https://github.com/luanmacea)",
@@ -81,7 +81,7 @@ describe("notesForUpdateDialog (compartilhada com a janela de atualização)", (
     const notes = notesForUpdateDialog(PLAIN_BODY);
     expect(notes.startsWith("## What's Changed")).toBe(true);
     expect(notes).toMatch(/New menu on the left/);
-    expect(notes).not.toMatch(/Download MultiAlt|Technical details|<details>|Other files/);
+    expect(notes).not.toMatch(/Download MultiGap|Technical details|<details>|Other files/);
     expect(notes).toMatch(/## Contributors/);
   });
 
@@ -100,14 +100,14 @@ describe("changelogNotes — o que a página de novidades mostra de cada versão
       "",
       "## What is new in 3.0",
       "",
-      "- **Easy Setup**: tell MultiAlt how many accounts you want to run.",
+      "- **Easy Setup**: tell MultiGap how many accounts you want to run.",
       "- **Lots of fixes** for the problems you reported.",
       "",
       "## Download",
       "",
-      "**[Download MultiAlt-Setup.msi](https://example.test/x.msi)**",
+      "**[Download MultiGap-Setup.msi](https://example.test/x.msi)**",
     ].join("\n");
-    expect(changelogNotes(v300)).toBe("- **Easy Setup**: tell MultiAlt how many accounts you want to run.\n- **Lots of fixes** for the problems you reported.");
+    expect(changelogNotes(v300)).toBe("- **Easy Setup**: tell MultiGap how many accounts you want to run.\n- **Lots of fixes** for the problems you reported.");
     expect(changelogNotes("## What's new\n\n- Fixed: x.\n")).toBe("- Fixed: x.");
     expect(releaseKindOf(v300)).toBe("major");
   });
@@ -120,7 +120,7 @@ describe("changelogNotes — o que a página de novidades mostra de cada versão
 
   it("de uma release antiga, tira autor, número do PR e o link do comparativo", () => {
     const notes = changelogNotes(TECHNICAL_BODY);
-    expect(notes).toBe("- Rename to MultiAlt (Roblox Account Manager)\n- Smoother updates");
+    expect(notes).toBe("- Rename to MultiGap (Roblox Account Manager)\n- Smoother updates");
     expect(notes).not.toMatch(/@luanmacea|pull\/|#9|Full Changelog|Contributors|Channel:/);
   });
 
@@ -251,9 +251,9 @@ describe("versões", () => {
 function release(tag: string, publishedAt: string, body: string, extra: Record<string, unknown> = {}) {
   return {
     tag_name: tag,
-    name: `MultiAlt ${tag}`,
+    name: `MultiGap ${tag}`,
     published_at: publishedAt,
-    html_url: `https://github.com/luanmacea/MultiAlt/releases/tag/${tag}`,
+    html_url: `https://github.com/TomiFrankie/MultiGap/releases/tag/${tag}`,
     draft: false,
     prerelease: false,
     body,
@@ -298,7 +298,7 @@ describe("fetchReleaseHistory", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     // O repositório público: o privado da versão paga responde 404 a quem usa.
-    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.github.com/repos/luanmacea/MultiAlt/releases?per_page=30");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.github.com/repos/TomiFrankie/MultiGap/releases?per_page=30");
     expect(entries.map((e) => e.version)).toEqual(["0.1.10", "0.1.9"]);
     expect(entries[0]).toMatchObject({
       tag: "v0.1.10-beta",

@@ -71,7 +71,7 @@ describe("UpdateDialog", () => {
     setInvokeMap({ download_selected_update: () => download.promise });
     render(<UpdateDialog />);
 
-    expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiAlt");
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiGap");
     await waitFor(() =>
       expect(invokeMock.mock.calls.filter((c) => c[0] === "download_selected_update")).toHaveLength(1)
     );
@@ -93,7 +93,7 @@ describe("UpdateDialog", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Install and reopen" }));
 
     expect(screen.getByText("Installing v0.1.7")).toBeInTheDocument();
-    expect(screen.getByText("MultiAlt will close and open again by itself in a few seconds.")).toBeInTheDocument();
+    expect(screen.getByText("MultiGap will close and open again by itself in a few seconds.")).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(UPDATE_HANDOFF_KEY) ?? "{}")).toMatchObject({
       from: "0.1.6",
       to: "0.1.7",
@@ -131,7 +131,7 @@ describe("notas da atualização dentro do app", () => {
     const body = [
       "## Download",
       "",
-      "### [⬇ Download MultiAlt-Setup.msi](https://example.test/MultiAlt-Setup.msi)",
+      "### [⬇ Download MultiGap-Setup.msi](https://example.test/MultiGap-Setup.msi)",
       "",
       "Open the file and follow the installer. That's it.",
       "",
@@ -149,7 +149,7 @@ describe("notas da atualização dentro do app", () => {
       "[@luanmacea](https://github.com/luanmacea)",
     ].join("\n");
     const notes = notesForUpdateDialog(body);
-    expect(notes).not.toMatch(/Download MultiAlt-Setup|Other files|## Download/);
+    expect(notes).not.toMatch(/Download MultiGap-Setup|Other files|## Download/);
     expect(notes.startsWith("## What's Changed")).toBe(true);
     expect(notes).toMatch(/## Contributors/);
   });
@@ -179,7 +179,7 @@ describe("notas da atualização — como aparecem na janela", () => {
   it("desenham a lista, o aviso e o link do PR, sem a seção de download", async () => {
     const body = [
       "## Download",
-      "### [⬇ Download MultiAlt-Setup.msi](https://example.test/MultiAlt-Setup.msi)",
+      "### [⬇ Download MultiGap-Setup.msi](https://example.test/MultiGap-Setup.msi)",
       "",
       "## What's Changed",
       "> [!WARNING]",
@@ -200,9 +200,9 @@ describe("notas da atualização — como aparecem na janela", () => {
     expect(screen.getByText("Beta version.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "#21" })).toHaveAttribute(
       "href",
-      "https://github.com/luanmacea/MultiAlt/pull/21"
+      "https://github.com/TomiFrankie/MultiGap/pull/21"
     );
-    expect(screen.queryByText(/Download MultiAlt-Setup/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Download MultiGap-Setup/)).not.toBeInTheDocument();
   });
 
   it("dizem quando não há notas", () => {
@@ -354,7 +354,7 @@ describe("UpdateDialog — the free edition over a keyless PRO build", () => {
     await userEvent.click(screen.getByRole("button", { name: "Download Update" }));
     await userEvent.click(await screen.findByRole("button", { name: "Install and reopen" }));
     expect(
-      await screen.findByText("Close Roblox to update. MultiAlt never closes it.", undefined, { timeout: 4000 })
+      await screen.findByText("Close Roblox to update. MultiGap never closes it.", undefined, { timeout: 4000 })
     ).toBeInTheDocument();
   });
 

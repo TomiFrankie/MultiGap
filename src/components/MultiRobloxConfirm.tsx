@@ -38,9 +38,9 @@ export function MultiRobloxConfirm() {
       const message =
         kind === "admin"
           ? t(
-              "A Roblox window is running as administrator, so MultiAlt cannot unlock it. Opening another account will close that window."
+              "A Roblox window is running as administrator, so MultiGap cannot unlock it. Opening another account will close that window."
             )
-          : t("{{programs}} looks like a Roblox window that MultiAlt cannot unlock. Opening another account may close it.", {
+          : t("{{programs}} looks like a Roblox window that MultiGap cannot unlock. Opening another account may close it.", {
               programs,
             });
       const allow = await confirm(message, true, {

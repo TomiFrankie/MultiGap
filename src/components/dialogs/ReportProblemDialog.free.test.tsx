@@ -19,7 +19,7 @@ import { invokeMock, resetTauriMocks, setInvokeMap } from "../../test-utils/taur
 import { reportProblemFixture } from "../../utils/reportProblem.fixture";
 
 const ACCOUNTS = [makeAccount({ UserID: 10, Username: "alpha" }), makeAccount({ UserID: 20, Username: "bravo" })];
-const SAVED = "C:/Users/someone/AppData/Local/Roblox Account Manager/logs/multialt-report-2026-11-15_14-05-07.txt";
+const SAVED = "C:/Users/someone/AppData/Local/MultiGap/logs/multigap-report-2026-11-15_14-05-07.txt";
 
 let writeText: ReturnType<typeof vi.fn>;
 
@@ -68,7 +68,7 @@ describe("Report a problem in the free build", () => {
     expect(saves).toHaveLength(1);
     const file = (saves[0][1] as { text: string }).text;
     // O resumo em cima, o relatório completo embaixo, no mesmo arquivo.
-    expect(file.startsWith("MultiAlt problem report - ")).toBe(true);
+    expect(file.startsWith("MultiGap problem report - ")).toBe(true);
     expect(file).toContain("Auto-reconnect: default ON");
     expect(file).toContain("free build (standard), no PRO");
     expect(file).toContain("Not attempted: automatic reconnect was off for this account");
@@ -80,7 +80,7 @@ describe("Report a problem in the free build", () => {
     expect(preview).toHaveValue(file);
     expect(preview).toHaveAttribute("readonly");
     expect(preview.className).toMatch(/font-mono/);
-    expect(within(dialog).getByTestId("report-problem-file")).toHaveTextContent("multialt-report-2026-11-15_14-05-07.txt");
+    expect(within(dialog).getByTestId("report-problem-file")).toHaveTextContent("multigap-report-2026-11-15_14-05-07.txt");
 
     // Nada vai para a área de transferência, e não há "copiar" para fazer.
     expect(writeText).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("Report a problem in the free build", () => {
     expect(dialog).not.toHaveTextContent("you send the file yourself");
     expect(dialog).toHaveTextContent("you paste it yourself");
     const preview = within(dialog).getByTestId("report-problem-preview") as HTMLTextAreaElement;
-    expect(preview.value.startsWith("MultiAlt problem report - ")).toBe(true);
+    expect(preview.value.startsWith("MultiGap problem report - ")).toBe(true);
 
     await userEvent.click(within(dialog).getByTestId("report-problem-copy"));
     expect(writeText).toHaveBeenCalledWith(preview.value);
@@ -141,7 +141,7 @@ describe("Report a problem in the free build", () => {
 });
 
 describe("Roblox logs in Report a problem", () => {
-  const ZIP = "C:/Users/someone/AppData/Local/Roblox Account Manager/logs/multialt-roblox-logs-2026-11-29_01-02-03.zip";
+  const ZIP = "C:/Users/someone/AppData/Local/MultiGap/logs/multigap-roblox-logs-2026-11-29_01-02-03.zip";
 
   async function openDialog() {
     renderFree();
@@ -160,7 +160,7 @@ describe("Roblox logs in Report a problem", () => {
     await userEvent.click(within(box).getByTestId("roblox-logs-save"));
     await waitFor(() =>
       expect(within(box).getByTestId("roblox-logs-saved")).toHaveTextContent(
-        "Saved 4 logs to multialt-roblox-logs-2026-11-29_01-02-03.zip. Attach that file in the MultiAlt Discord."
+        "Saved 4 logs to multigap-roblox-logs-2026-11-29_01-02-03.zip. Attach that file in the MultiAlt Discord."
       )
     );
     expect(invokeMock.mock.calls.find(([cmd]) => cmd === "export_roblox_logs")?.[1]).toEqual({ redact: true });

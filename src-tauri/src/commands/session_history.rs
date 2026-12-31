@@ -621,7 +621,7 @@ fn get_current_sessions() -> Vec<CurrentSession> {
 
 /// Nome do arquivo exportado: só a conta (id) e a hora — nada vindo da tela.
 fn history_export_file_name(user_id: i64, now: chrono::DateTime<chrono::Local>) -> String {
-    format!("multialt-history-{user_id}-{}.csv", now.format("%Y%m%d-%H%M%S"))
+    format!("multigap-history-{user_id}-{}.csv", now.format("%Y%m%d-%H%M%S"))
 }
 
 const MAX_HISTORY_EXPORT_BYTES: usize = 8 * 1024 * 1024;
@@ -1147,6 +1147,6 @@ mod session_history_observer_tests {
     fn the_export_file_name_carries_only_the_account_id_and_the_time() {
         use chrono::TimeZone;
         let at = chrono::Local.with_ymd_and_hms(2026, 10, 10, 9, 5, 7).unwrap();
-        assert_eq!(history_export_file_name(42, at), "multialt-history-42-20261010-090507.csv");
+        assert_eq!(history_export_file_name(42, at), "multigap-history-42-20261010-090507.csv");
     }
 }

@@ -6,7 +6,7 @@
  * lists as an open question (docs/gpl-rewrite/specs/B12-updater.md, §11);
  * cases marked "D3" follow the owner's decision on those questions.
  */
-const REPO = "https://github.com/luanmacea/MultiAlt";
+const REPO = "https://github.com/TomiFrankie/MultiGap";
 
 // Linha "Chave: valor" do cabeçalho técnico das releases antigas.
 const field = (key: string, value: string) => `${key}: ${value}`;
@@ -45,7 +45,7 @@ export const RELEASE_NOTES_CASES: Record<string, string> = {
     "",
     "## Download",
     "",
-    `### [⬇ Download MultiAlt-Setup.msi](${REPO}/releases/download/v0.2.1-beta/MultiAlt-Setup.msi)`,
+    `### [⬇ Download MultiGap-Setup.msi](${REPO}/releases/download/v0.2.1-beta/MultiGap-Setup.msi)`,
     "",
     "Open the file and follow the installer. That's it.",
     "",

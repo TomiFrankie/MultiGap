@@ -364,7 +364,7 @@ export function generate(): Generated {
   out.push(`## Rust crates (${rust.length})`);
   out.push(
     "Compiled into the Windows app. " +
-      "Where a crate offers a choice of licenses, MultiAlt uses it under any of them, and every license file the crate ships is reproduced below.",
+      "Where a crate offers a choice of licenses, MultiGap uses it under any of them, and every license file the crate ships is reproduced below.",
   );
   out.push(rust.map(line).join("\n"));
   out.push(`## JavaScript packages (${npm.length})`);

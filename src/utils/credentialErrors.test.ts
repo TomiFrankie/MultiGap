@@ -26,7 +26,7 @@ describe("credential errors", () => {
 
   it("the password changed on Roblox but not saved comes as a code and is translated with the error (B18 D8)", () => {
     expect(credentialErrorText("password-saved-failed:disk full", t)).toBe(
-      "The password was changed on Roblox, but MultiAlt could not save the new one (disk full). Keep the new password: it is the one that works now."
+      "The password was changed on Roblox, but MultiGap could not save the new one (disk full). Keep the new password: it is the one that works now."
     );
     // O detalhe pode ter dois-pontos (caminho do Windows).
     expect(credentialErrorText("password-saved-failed:C:\\x: denied", t)).toContain("(C:\\x: denied)");

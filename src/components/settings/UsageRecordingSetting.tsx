@@ -53,7 +53,7 @@ export function UsageRecordingSetting({ s }: { s: UseSettingsReturn }) {
         checked={enabled}
         onChange={(v) => s.setBool("General", RECORD_USAGE_KEY, v)}
         label="Record usage of Roblox windows"
-        description="Every 30 seconds, notes how much memory and processor each Roblox window MultiAlt opened uses, with its settings and game. Stays on this PC. Easy setup uses it to show what your settings really cost."
+        description="Every 30 seconds, notes how much memory and processor each Roblox window MultiGap opened uses, with its settings and game. Stays on this PC. Easy setup uses it to show what your settings really cost."
       />
       <ActionCard
         title={t("Delete measurements")}

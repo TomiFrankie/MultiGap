@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MultiAlt",
+  "productName": "MultiGap",
   "version": "3.0.0",
-  "identifier": "com.luanmacea.roblox-account-manager",
+  "identifier": "com.tomifrankie.multigap",
   "build": {
     "devUrl": "http://localhost:1420", "beforeDevCommand": "bun run dev",
     "frontendDist": "../dist", "beforeBuildCommand": "bun run build"
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main", "create": false,
-        "title": "MultiAlt",
+        "title": "MultiGap",
         "width": 1100, "height": 700, "minWidth": 750, "minHeight": 450,
         "decorations": false, "dragDropEnabled": false
       }
@@ -19,8 +19,8 @@
     "security": { "csp": null }
   },
   "bundle": {
-    "active": true, "targets": ["msi"], "createUpdaterArtifacts": true,
-    "publisher": "Luan Silveira",
+    "active": true, "targets": ["msi"], "createUpdaterArtifacts": false,
+    "publisher": "TomiFrankie",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
     "windows": {
       "allowDowngrades": false,
@@ -29,7 +29,7 @@
       },
       "wix": {
         "template": "wix-peruser.wxs",
-        "upgradeCode": "ea97e4e5-4634-554b-8c91-822b0b369761"
+        "upgradeCode": "eb70ec6a-0ee7-4c68-ad50-3a8ff8ca9449"
       }
     }
   },

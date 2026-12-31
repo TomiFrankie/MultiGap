@@ -71,7 +71,7 @@ export function HomeTab({ s, onRequestReset }: { s: UseSettingsReturn; onRequest
         />
         <SettingRow
           label={t("Back to the defaults")}
-          description={t("Puts the options of every section back to how MultiAlt comes. You can undo it right after.")}
+          description={t("Puts the options of every section back to how MultiGap comes. You can undo it right after.")}
           control={
             <Button size="sm" variant="secondary" onClick={() => onRequestReset?.()} disabled={!onRequestReset}>
               <RotateCcw size={13} strokeWidth={2.2} aria-hidden="true" />

@@ -40,9 +40,9 @@ export function DiscordPresenceSettings({ s }: { s: UseSettingsReturn }) {
 
   return (
     <SettingsGroup id="app-discord-presence" title={t("Discord Rich Presence")}>
-      {available ? null : <SettingsNote>{t("This edition of MultiAlt does not include Rich Presence.")}</SettingsNote>}
+      {available ? null : <SettingsNote>{t("This edition of MultiGap does not include Rich Presence.")}</SettingsNote>}
       <Toggle
-        label="Show MultiAlt on my Discord profile"
+        label="Show MultiGap on my Discord profile"
         description="Shows that you are managing Roblox accounts and how many clients are open. No account names, games or servers are ever sent. Off by default."
         checked={on}
         disabled={!available}

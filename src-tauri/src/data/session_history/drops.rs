@@ -1,6 +1,6 @@
 
 /// Outras contas que caíram até este tanto antes ou depois contam como "caíram
-/// juntas" (a internet ou o roteador, não o MultiAlt).
+/// juntas" (a internet ou o roteador, não o MultiGap).
 pub const DROP_TOGETHER_WINDOW_MS: i64 = 60_000;
 /// Entrou de novo até este tanto depois de cair: é uma volta (reconexão,
 /// Auto Rejoin ou a pessoa).

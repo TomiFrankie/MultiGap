@@ -121,7 +121,7 @@ export function SessionHistorySection() {
           <p className="px-3 py-3 text-[12px] theme-muted">{t("Loading...")}</p>
         ) : sessions.length === 0 ? (
           <p data-testid="session-history-empty" className="px-3 py-3 text-[12.5px] leading-[1.5] theme-muted">
-            {t("No game sessions yet. Games your accounts play while MultiAlt is open show up here.")}
+            {t("No game sessions yet. Games your accounts play while MultiGap is open show up here.")}
           </p>
         ) : (
           <ul>

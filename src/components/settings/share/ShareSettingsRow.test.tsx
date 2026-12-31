@@ -104,12 +104,12 @@ describe("ShareSettingsRow", () => {
   it("a_non_code_paste_shows_the_backend_error_and_no_dialog", async () => {
     backend({
       preview_settings_code: () => {
-        throw "This is not a MultiAlt settings code.";
+        throw "This is not a MultiGap settings code.";
       },
     });
     render(<ShareSettingsRow />);
     await pasteAndCheck("hello there");
-    expect(await screen.findByRole("alert")).toHaveTextContent("This is not a MultiAlt settings code.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("This is not a MultiGap settings code.");
     expect(screen.queryByTestId("confirm-changes-dialog")).not.toBeInTheDocument();
     expect(calls("apply_settings_code")).toHaveLength(0);
   });

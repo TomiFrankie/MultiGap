@@ -13,7 +13,7 @@ describe("uninstall flow rules", () => {
     expect(needsConfirmation("everything")).toBe(true);
   });
 
-  it("never runs while another MultiAlt is open, and deleting needs the tick", () => {
+  it("never runs while another MultiGap is open, and deleting needs the tick", () => {
     expect(canRun("keepData", false, false)).toBe(true);
     expect(canRun("accounts", false, false)).toBe(false);
     expect(canRun("accounts", true, false)).toBe(true);

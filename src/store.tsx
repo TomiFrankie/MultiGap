@@ -651,7 +651,7 @@ interface SelectionPart {
   showAvatarsWhenHidden: boolean;
   /**
    * Modo streamer (`General.StreamerMode`): esconde os nomes e, onde a função
-   * PRO vale, tira o MultiAlt das gravações. Desligar devolve o que estava antes.
+   * PRO vale, tira o MultiGap das gravações. Desligar devolve o que estava antes.
    */
   streamerMode: boolean;
   setStreamerMode: (on: boolean) => Promise<void>;
@@ -4527,7 +4527,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setUpdateDialogOpenState(true);
       return "opened";
     } catch (e) {
-      if (toastable) addToast(tr("Looking for updates failed"));
+      // MultiGap has no update channel of its own yet (UPDATES_ENABLED in updater.rs).
+      const disabled = String(e) === "updates_disabled";
+      if (toastable) addToast(disabled ? "MultiGap has no automatic updates yet" : tr("Looking for updates failed"));
       return "failed";
     }
   }, [

@@ -291,17 +291,17 @@ describe("AccountRow", () => {
 
   it("marks a client the app opened with the rocket", () => {
     renderRow({ launchedByProgram: new Set([501]) });
-    expect(screen.getByLabelText("Launched by MultiAlt")).toHaveAttribute("data-status", "launched");
+    expect(screen.getByLabelText("Launched by MultiGap")).toHaveAttribute("data-status", "launched");
   });
 
   /**
    * Relato de 26/10/2026: a principal jogada pelo site aparecia com o foguete
-   * laranja de "aberto pelo MultiAlt" — o dono leu como o aviso de conta
+   * laranja de "aberto pelo MultiGap" — o dono leu como o aviso de conta
    * parada. Cliente do site reconhecido pelo log não foi aberto pelo app.
    */
-  it("does not mark a client opened from the website as launched by MultiAlt", () => {
+  it("does not mark a client opened from the website as launched by MultiGap", () => {
     renderRow({ launchedByProgram: new Set([501]), adoptedClients: new Set([501]) });
-    expect(screen.queryByLabelText("Launched by MultiAlt")).toBeNull();
+    expect(screen.queryByLabelText("Launched by MultiGap")).toBeNull();
   });
 
   /** Ideia 8: a moderação lida do Roblox aparece na linha, com ícone próprio. */

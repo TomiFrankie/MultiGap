@@ -127,8 +127,8 @@ export function PrivacyTab({
       {(
         <ProLockedSetting
           feature="hide_from_capture"
-          label="Hide MultiAlt from recordings and streams"
-          description="OBS, Discord and screenshots show nothing where MultiAlt and the overlay are; you still see them on your screen. The Live window and Roblox are not affected."
+          label="Hide MultiGap from recordings and streams"
+          description="OBS, Discord and screenshots show nothing where MultiGap and the overlay are; you still see them on your screen. The Live window and Roblox are not affected."
         />
       )}
 
@@ -157,7 +157,7 @@ export function PrivacyTab({
         label="Lock after inactivity"
         description={
           hasAppPassword
-            ? "Shows the password screen after the minutes below without using the MultiAlt window. Launches, AFK Mode and reconnects keep running."
+            ? "Shows the password screen after the minutes below without using the MultiGap window. Launches, AFK Mode and reconnects keep running."
             : "Needs an app password. Set one with Change account protection above."
         }
         checked={lockOn}
@@ -166,7 +166,7 @@ export function PrivacyTab({
       />
       <NumberField
         label="Lock after"
-        description="Minutes without a click or key press in the MultiAlt window."
+        description="Minutes without a click or key press in the MultiGap window."
         suffix="min"
         min={LOCK_MINUTES_MIN}
         max={LOCK_MINUTES_MAX}

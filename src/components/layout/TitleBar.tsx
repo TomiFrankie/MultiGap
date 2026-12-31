@@ -159,7 +159,7 @@ export function TitleBar({
 
   // Só a build de teste muda o título do SO (a release segue com o do tauri.conf.json).
   useEffect(() => {
-    if (name === "MultiAlt") return;
+    if (name === "MultiGap") return;
     void getCurrentWindow()
       .setTitle(name)
       .catch(() => {});

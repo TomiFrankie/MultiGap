@@ -712,9 +712,9 @@ impl ExternalClientOs for WindowsExternalClientOs {
 // ── Cliente do app que voltou como "de fora" ────────────────────────────────
 //
 // Relato de 05/12/2026 (24 contas por presets): seis quedas saíram como "Not
-// attempted: this Roblox window was opened outside MultiAlt". Os clientes
+// attempted: this Roblox window was opened outside MultiGap". Os clientes
 // estavam abertos havia 15-29 min (relógio do log) mas "em jogo" havia só 4-8:
-// o MultiAlt tinha sido reaberto e a varredura os adotou como abertos pelo
+// o MultiGap tinha sido reaberto e a varredura os adotou como abertos pelo
 // site, então a reconexão não os tocava. Duas regras devolvem ao app o que é
 // dele (a ideia é a mesma da referência, `tracker.rs`: PID + hora de criação
 // gravados; e o cliente que o instalador reabre logo depois de um launch):
@@ -1589,7 +1589,7 @@ mod external_client_scan_tests {
 }
 
 /// Relato de 05/12/2026: clientes abertos pelo app voltavam como "abertos fora
-/// do app" depois de reabrir o MultiAlt, e a reconexão não os tocava.
+/// do app" depois de reabrir o MultiGap, e a reconexão não os tocava.
 #[cfg(test)]
 mod external_client_ownership_tests {
     use super::*;

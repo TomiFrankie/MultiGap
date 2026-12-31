@@ -143,8 +143,8 @@ describe("updater configuration the signature check depends on", () => {
     expect(conf.plugins.updater.endpoints).toEqual([]);
   });
 
-  it("installs quietly and publishes signed update artifacts", () => {
+  it("installs quietly and builds no update artifacts (MultiGap has no signing key)", () => {
     expect(conf.plugins.updater.windows?.installMode).toBe("quiet");
-    expect(conf.bundle.createUpdaterArtifacts).toBe(true);
+    expect(conf.bundle.createUpdaterArtifacts).toBe(false);
   });
 });

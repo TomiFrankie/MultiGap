@@ -192,7 +192,7 @@ mod mods_target_tests {
     use super::*;
 
     const OFFICIAL: &str = r"C:\Users\a\AppData\Local\Roblox\Versions";
-    const CATALOG: &str = r"C:\Users\a\AppData\Local\Roblox Account Manager\RobloxVersions";
+    const CATALOG: &str = r"C:\Users\a\AppData\Local\MultiGap\RobloxVersions";
 
     fn allowed(dir: &str) -> bool {
         allowed_root_in(Path::new(dir), Some(Path::new(OFFICIAL)), Some(Path::new(CATALOG))).is_some()
@@ -202,7 +202,7 @@ mod mods_target_tests {
     fn the_official_and_catalog_version_folders_are_allowed() {
         assert!(allowed(r"C:\Users\a\AppData\Local\Roblox\Versions\version-abc"));
         assert!(allowed(r"c:\users\A\appdata\local\roblox\VERSIONS\Version-ABC"));
-        assert!(allowed(r"C:\Users\a\AppData\Local\Roblox Account Manager\RobloxVersions\LIVE\version-abc"));
+        assert!(allowed(r"C:\Users\a\AppData\Local\MultiGap\RobloxVersions\LIVE\version-abc"));
     }
 
     #[test]
@@ -219,8 +219,8 @@ mod mods_target_tests {
             r"\\?\C:\Users\a\AppData\Local\Roblox\Versions\version-abc",
             r"\\server\share\Roblox\Versions\version-abc",
             r"Roblox\Versions\version-abc",
-            r"C:\Users\a\AppData\Local\Roblox Account Manager\RobloxVersions\version-abc",
-            r"C:\Users\a\AppData\Local\Roblox Account Manager\RobloxVersions\a\b\version-abc",
+            r"C:\Users\a\AppData\Local\MultiGap\RobloxVersions\version-abc",
+            r"C:\Users\a\AppData\Local\MultiGap\RobloxVersions\a\b\version-abc",
             r"C:\Windows\System32",
         ] {
             assert!(!allowed(bad), "{bad}");

@@ -5,7 +5,7 @@ import { afkFirstPressWaitsForIdle, formatAfkCountdown } from "./useClicksContro
  * Dono, 07/12/2026: com 15 min, o cabeçalho dizia "First press … in 0:30" e os
  * cartões "next 14:59". O backend já entrega o toque inicial como próxima
  * visita de cada conta (`afk_rows_with_initial_press`); aqui, a tela mostra
- * esse horário e, com o toque adiado pelo uso do MultiAlt, "when idle".
+ * esse horário e, com o toque adiado pelo uso do MultiGap, "when idle".
  */
 describe("AFK first press on the account cards", () => {
   const START = 1_000_000;
@@ -24,7 +24,7 @@ describe("AFK first press on the account cards", () => {
     expect(formatAfkCountdown(finished + INTERVAL, finished + 1_000, INTERVAL)).toBe("14:59");
   });
 
-  it("says 'when idle' instead of a number while using MultiAlt pushes the first press back", () => {
+  it("says 'when idle' instead of a number while using MultiGap pushes the first press back", () => {
     const status = { active: true, startedAtMs: START, initialPressAt: START + 20_000 + 30_000 };
     expect(afkFirstPressWaitsForIdle(status)).toBe(true);
   });

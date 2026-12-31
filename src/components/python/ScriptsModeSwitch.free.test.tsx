@@ -36,7 +36,7 @@ describe("ScriptsModeSwitch in the free build", () => {
   it("still switches to the JavaScript mode normally", async () => {
     const onChange = vi.fn();
     render(<ScriptsModeSwitch mode="javascript" onChange={onChange} />);
-    await userEvent.click(screen.getByRole("tab", { name: /MultiAlt automation \(JavaScript\)/ }));
+    await userEvent.click(screen.getByRole("tab", { name: /MultiGap automation \(JavaScript\)/ }));
     expect(onChange).toHaveBeenCalledWith("javascript");
   });
 });

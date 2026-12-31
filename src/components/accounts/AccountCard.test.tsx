@@ -141,8 +141,8 @@ describe("Accounts grid — the default view", () => {
     const game = await within(live).findByText("Blox Fruits");
     const time = within(live).getByText("2h 14m");
     expect(game.parentElement).not.toContainElement(time);
-    expect(within(live).queryByLabelText("Launched by MultiAlt")).toBeNull();
-    expect(within(card(1)).getByLabelText("Launched by MultiAlt")).toHaveAttribute("data-status", "launched");
+    expect(within(live).queryByLabelText("Launched by MultiGap")).toBeNull();
+    expect(within(card(1)).getByLabelText("Launched by MultiGap")).toHaveAttribute("data-status", "launched");
   });
 
   it("reconnecting counts down to the next try and says the attempt", () => {

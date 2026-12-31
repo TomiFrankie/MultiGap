@@ -56,7 +56,7 @@ describe("problem report", () => {
       },
       noSecrets
     );
-    expect(report).toContain("MultiAlt 1.7.0 (standard edition)");
+    expect(report).toContain("MultiGap 1.7.0 (standard edition)");
     expect(report).toContain("Windows 11 Home (24H2, build 26200)");
     expect(report).toContain("Accounts saved: 2");
     expect(report).toContain("- internet: problem (unreachable)");
@@ -130,7 +130,7 @@ describe("problem report", () => {
     expect(report).toContain("Last 2 console line(s):");
     expect(report).toContain(LOGS_WITHHELD);
     // O resto do resumo continua: versão, sistema e a checagem do launch.
-    expect(report).toContain("MultiAlt 1.7.0 (standard edition)");
+    expect(report).toContain("MultiGap 1.7.0 (standard edition)");
     expect(report).toContain("- internet: ok (reachable)");
   });
 
@@ -146,7 +146,7 @@ describe("problem report", () => {
     const report = await buildProblemReport({ env: null, accounts: [], diagnostics: null, logs: [] }, noSecrets);
     expect(report).toContain("- (not run)");
     expect(report).toContain("(empty)");
-    expect(report).not.toContain("MultiAlt undefined");
+    expect(report).not.toContain("MultiGap undefined");
   });
 
   it("collects names and IDs of every account for the anonymiser, and no secret (the screen has none)", () => {

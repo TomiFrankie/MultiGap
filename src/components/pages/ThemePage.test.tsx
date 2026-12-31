@@ -272,7 +272,7 @@ describe("ThemePage — page behaviour", () => {
    */
   it("applies a preset from the gallery and marks it", async () => {
     const { store, onLeave } = renderDialog();
-    const multiAlt = screen.getByRole("button", { name: "MultiAlt (Default)" });
+    const multiAlt = screen.getByRole("button", { name: "MultiGap (Default)" });
     const legacy = screen.getByRole("button", { name: "Classic v4" });
     expect(multiAlt).toHaveAttribute("aria-pressed", "true");
     expect(legacy).toHaveAttribute("aria-pressed", "false");
@@ -294,7 +294,7 @@ describe("ThemePage — page behaviour", () => {
     expect(lastPreview(store).accent_color).toBe("#38BDF8");
     expect(screen.getByRole("button", { name: "Accent #38BDF8" })).toHaveAttribute("aria-pressed", "true");
     // Mexeu numa cor: o tema deixou de ser o do preset, que apaga.
-    expect(screen.getByRole("button", { name: "MultiAlt (Default)" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "MultiGap (Default)" })).toHaveAttribute("aria-pressed", "false");
   });
 });
 

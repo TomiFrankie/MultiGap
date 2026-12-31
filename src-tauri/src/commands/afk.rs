@@ -928,11 +928,11 @@ impl AfkCoverRescue {
 
 /// O nome da janela que cobre o ponto, para o Console: o **programa** dono dela
 /// (o título de um navegador ou de um chat pode mostrar texto pessoal, então não
-/// entra). Janela do próprio MultiAlt (o overlay, por exemplo) é dita assim.
+/// entra). Janela do próprio MultiGap (o overlay, por exemplo) é dita assim.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 fn afk_cover_window_name(exe: Option<String>, is_own_app: bool) -> LogMsg {
     if is_own_app {
-        return log_msg!("a MultiAlt window (such as the overlay)");
+        return log_msg!("a MultiGap window (such as the overlay)");
     }
     match exe.map(|name| name.trim().to_string()).filter(|name| !name.is_empty()) {
         Some(name) => LogMsg::raw(name),
@@ -1004,13 +1004,13 @@ fn afk_next_send_at_ms(last_send_at_ms: i64, interval_ms: i64) -> i64 {
 // Com intervalo longo, o primeiro envio só saía um intervalo inteiro depois de
 // ligar — e quem liga o modo não sabe se funcionou. Acima de 10 min, todas as
 // contas levam um toque ~30 s depois de ligar, e daí o ciclo normal conta dele.
-// Os 30 s são "sem uso da janela do MultiAlt": a tela avisa cada uso
+// Os 30 s são "sem uso da janela do MultiGap": a tela avisa cada uso
 // (`afk_note_app_activity`, só eventos do DOM daquela janela) e o toque adia.
 // Nada aqui lê teclado ou mouse do sistema (`afk_input_safety_tests`).
 
 /// Intervalo, em segundos, acima do qual há toque inicial (estritamente maior).
 const AFK_INITIAL_PRESS_MIN_INTERVAL_SECS: u64 = 600;
-/// Quanto tempo sem uso da janela do MultiAlt antes do toque inicial.
+/// Quanto tempo sem uso da janela do MultiGap antes do toque inicial.
 const AFK_INITIAL_PRESS_QUIET_MS: i64 = 30_000;
 
 /// Quando sai o toque inicial de uma sessão que liga agora, ou `None`.
@@ -1024,7 +1024,7 @@ fn afk_initial_press_due(initial_at: Option<i64>, now_ms: i64) -> bool {
     initial_at.is_some_and(|at| now_ms >= at)
 }
 
-/// A pessoa usou a janela do MultiAlt: o toque inicial vai para `agora + 30 s`.
+/// A pessoa usou a janela do MultiGap: o toque inicial vai para `agora + 30 s`.
 /// Se isso passar do primeiro envio normal (`started_at + intervalo`), ele sai
 /// de cena (`None`) e o ciclo normal assume. Sem toque pendente, nada muda.
 fn afk_postpone_initial_press(
@@ -1328,7 +1328,7 @@ fn afk_wait_for_fullscreen_enabled(raw: &str) -> bool {
 
 /// A janela da frente segura o ciclo? Só se cobre o monitor inteiro (a tela
 /// cheia de um vídeo ou de outro jogo) e não é de um cliente que o app abriu,
-/// da área de trabalho (que também cobre o monitor) nem do próprio MultiAlt.
+/// da área de trabalho (que também cobre o monitor) nem do próprio MultiGap.
 /// Cliente aberto pelo site **segura**: é a pessoa jogando.
 fn afk_foreground_blocks(
     foreground_pid: Option<u32>,
@@ -2309,7 +2309,7 @@ async fn stop_afk_mode(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// A pessoa usou a janela do MultiAlt (clique, tecla ou rolagem, vistos pela
+/// A pessoa usou a janela do MultiGap (clique, tecla ou rolagem, vistos pela
 /// tela no DOM — `useAfkQuietReporter`): o toque inicial pendente adia 30 s.
 /// Não lê entrada nenhuma: só recebe o aviso. Grátis.
 #[cfg(target_os = "windows")]
@@ -3346,7 +3346,7 @@ mod afk_command_tests {
     #[test]
     fn a_fullscreen_window_of_another_program_holds_the_cycle() {
         // Um vídeo ou outro jogo em tela cheia: PID que não é cliente do app,
-        // nem a área de trabalho, nem o próprio MultiAlt.
+        // nem a área de trabalho, nem o próprio MultiGap.
         assert!(afk_foreground_blocks(Some(30), true, &pids(&[10]), &pids(&[20]), 99));
     }
 
@@ -3361,7 +3361,7 @@ mod afk_command_tests {
         let shell = pids(&[20]);
         assert!(!afk_foreground_blocks(Some(10), true, &clients, &shell, 99), "a client the app opened");
         assert!(!afk_foreground_blocks(Some(20), true, &clients, &shell, 99), "the desktop covers the monitor too");
-        assert!(!afk_foreground_blocks(Some(99), true, &clients, &shell, 99), "MultiAlt itself");
+        assert!(!afk_foreground_blocks(Some(99), true, &clients, &shell, 99), "MultiGap itself");
         assert!(!afk_foreground_blocks(None, true, &clients, &shell, 99), "no window in front");
     }
 
@@ -5069,7 +5069,7 @@ mod afk_cover_rescue_tests {
         assert_eq!(afk_cover_window_name(Some("Discord.exe".into()), false).render(), "Discord.exe");
         assert_eq!(
             afk_cover_window_name(Some("roblox-account-manager.exe".into()), true).render(),
-            "a MultiAlt window (such as the overlay)"
+            "a MultiGap window (such as the overlay)"
         );
         assert_eq!(afk_cover_window_name(None, false).render(), "an unknown window");
         assert_eq!(afk_cover_window_name(Some("  ".into()), false).render(), "an unknown window");

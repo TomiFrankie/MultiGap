@@ -39,6 +39,13 @@ const MISSING_MANIFEST_ERROR: &str = "Could not fetch a valid release JSON from 
 /// Onde o workflow de release publica os manifestos das edições grátis.
 const FREE_MANIFEST_ROOT: &str = "https://raw.githubusercontent.com/luanmacea/MultiAlt/update-manifests";
 
+/// MultiGap: no update is ever checked, downloaded or installed. The addresses above belong to MultiAlt, and an
+/// installer from there would put the original app on the PC. Before turning this on, point `FREE_MANIFEST_ROOT` to a
+/// manifest of MultiGap and replace the updater `pubkey` in tauri.conf.json with your own key.
+const UPDATES_ENABLED: bool = false;
+/// What the screen gets from an update check while [`UPDATES_ENABLED`] is off.
+const UPDATES_DISABLED: &str = "updates_disabled";
+
 const UPDATE_PROGRESS_EVENT: &str = "update-download-progress";
 const DOWNLOAD_PROGRESS_INTERVAL: std::time::Duration = std::time::Duration::from_millis(100);
 
@@ -501,6 +508,9 @@ async fn check_for_updates_with_channels(
     feature_channel: Option<String>,
     allow_edition_switch: Option<bool>,
 ) -> Result<Option<UpdaterCheckResponse>, String> {
+    if !UPDATES_ENABLED {
+        return Err(UPDATES_DISABLED.to_string());
+    }
     let mut allow = allow_edition_switch.unwrap_or(false);
     let release = normalize_updater_release_channel(release_channel.as_deref().unwrap_or(UPDATER_RELEASE_CHANNEL));
     let asked = feature_channel
@@ -617,6 +627,9 @@ async fn license_upgrade_to_pro(
     handle: tauri::AppHandle,
     runtime: tauri::State<'_, UpdaterRuntimeState>,
 ) -> Result<(), String> {
+    if !UPDATES_ENABLED {
+        return Err(NO_PRO_BUILD.to_string());
+    }
     if license_access_after_refresh(upgrade_license_access).await != ProChannelAccess::Check {
         return Err(LICENSE_REQUIRED.to_string());
     }
@@ -642,6 +655,20 @@ fn get_running_feature_channel() -> &'static str {
 #[cfg(test)]
 mod updater_tests {
     use super::*;
+
+    #[test]
+    fn multigap_never_reads_the_updates_of_multialt() {
+        let gates = [
+            ("async fn check_for_updates_with_channels(", "check_with_test_fallback("),
+            ("async fn license_upgrade_to_pro(", "check_with_test_fallback("),
+        ];
+        assert!(!UPDATES_ENABLED);
+        let source = include_str!("updater.rs");
+        for (command, network) in gates {
+            let body = &source[source.find(command).unwrap()..];
+            assert!(body.find("if !UPDATES_ENABLED").unwrap() < body.find(network).unwrap(), "{command}");
+        }
+    }
 
     #[test]
     fn upgrade_to_pro_refreshes_an_old_pass_before_refusing() {

@@ -14,7 +14,7 @@ import { useConfirm } from "./usePrompt";
 const PENDING_TTL_MS = 60_000;
 
 /**
- * A linha de comando (`MultiAlt.exe --launch "<conta>" [--place <id>]` e
+ * A linha de comando (`MultiGap.exe --launch "<conta>" [--place <id>]` e
  * `--preset "<nome>"`, docs/features/command-line.md). O backend só entende e
  * entrega o pedido (evento `cli-command`, e `take_cli_command` para o que chegou
  * antes de a tela abrir); quem executa é este hook, pelo **fluxo normal da
@@ -39,7 +39,7 @@ export function useCliCommand() {
     // App trancado por inatividade: nada da linha de comando roda atrás da tela de bloqueio (portão de dab5bbdb; o
     // backend já recusa, isto cobre o pedido que chegou antes de trancar).
     if (store.appLocked) {
-      store.addToast(t("Unlock MultiAlt first"), "warn");
+      store.addToast(t("Unlock MultiGap first"), "warn");
       return;
     }
     try {

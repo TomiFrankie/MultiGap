@@ -1,7 +1,7 @@
 // As otimizações que valem agora num cliente, para o selo da Sessão
 // (06/12/2026, frente A). Só lê o que o backend já mandou (memória, CPU) e o
 // que está salvo (FastFlags do perfil normal, silenciar no fundo).
-// Cliente aberto pelo site: o MultiAlt não o otimiza, a lista vem vazia.
+// Cliente aberto pelo site: o MultiGap não o otimiza, a lista vem vazia.
 import type { ClientCpu, ClientMemory } from "../types";
 
 export type OptimizationId =

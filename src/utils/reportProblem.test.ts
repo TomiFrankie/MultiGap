@@ -17,14 +17,14 @@ describe("Report a problem: the text for the owner", () => {
       gameName: games,
       timeZone: "America/Sao_Paulo",
     });
-    expect(text).toContain("MultiAlt 0.9.3, PRO build (standard), license active");
+    expect(text).toContain("MultiGap 0.9.3, PRO build (standard), license active");
     expect(text).toContain("System: Windows 11 Home 24H2 (build 26100)");
     expect(text).toContain("Report time: 2026-11-15 14:05:07 America/Sao_Paulo (UTC-03:00)");
     expect(text).toContain("- Auto-reconnect: default ON, 1 account(s) set OFF; same server: yes");
     expect(text).toContain("Drops in the last 24 h: 3, newest first.");
     expect(text).toContain("#1  2026-11-15 13:53:07  Account 1  in Blox Fruits (place 2753915549)");
     expect(text).toContain('Roblox said: code 256 "Lost connection due to an unknown error"');
-    expect(text).toContain("MultiAlt read it as: disconnected (other reason) [network?/other], noticed by: Roblox log line");
+    expect(text).toContain("MultiGap read it as: disconnected (other reason) [network?/other], noticed by: Roblox log line");
     expect(text).toContain("Auto-reconnect: Reconnected automatically after 1 attempt; back in game 52 s after the drop.");
     expect(text).toContain("Auto-reconnect: Not reconnected, on purpose: Roblox said the same account joined");
     expect(text).toContain("#3  2026-11-15 10:05:07  Account 3  in place 606849621");
@@ -61,7 +61,7 @@ describe("Report a problem: the text for the owner", () => {
     expect(file.endsWith(full)).toBe(true);
     expect(summary.length).toBeLessThanOrEqual(DISCORD_MESSAGE_BUDGET);
     expect(summary.split("\n")[0]).toBe(
-      "MultiAlt problem report - 0.9.3, PRO build (standard), license active, Windows 11 Home 24H2 (build 26100), 2026-11-15 17:05:07 (UTC+00:00)"
+      "MultiGap problem report - 0.9.3, PRO build (standard), license active, Windows 11 Home 24H2 (build 26100), 2026-11-15 17:05:07 (UTC+00:00)"
     );
     expect(summary).toContain(
       '1) 16:53 Account 1, Blox Fruits (place 2753915549), code 256 "Lost connection due to an unknown error" -> Reconnected automatically'

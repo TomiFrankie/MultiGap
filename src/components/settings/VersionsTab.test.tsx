@@ -122,7 +122,7 @@ describe("Settings › Versions › versions kept on purpose", () => {
       if (cmd === "versions_list_installed") return list;
       if (cmd === "versions_install") {
         const a = args as { channel: string; versionHash: string };
-        return { channel: a.channel, versionHash: a.versionHash, installPath: "C:/MultiAlt/Versions/x", displayVersion: null, userLabel: null };
+        return { channel: a.channel, versionHash: a.versionHash, installPath: "C:/MultiGap/Versions/x", displayVersion: null, userLabel: null };
       }
       return undefined;
     });
@@ -130,11 +130,11 @@ describe("Settings › Versions › versions kept on purpose", () => {
 
   it("shows a kept version with its folder and undoes it", async () => {
     const calls: Array<[string, unknown]> = [];
-    keptBackend([{ ...installed[0], installPath: "C:/MultiAlt/Versions/legacy", userLabel: "Legacy", keepOutdated: true }, installed[1]], calls);
+    keptBackend([{ ...installed[0], installPath: "C:/MultiGap/Versions/legacy", userLabel: "Legacy", keepOutdated: true }, installed[1]], calls);
     render(<Harness />);
     expect(await screen.findByText("Legacy: kept on purpose")).toBeInTheDocument();
     expect(screen.getAllByTestId("kept-version")).toHaveLength(1);
-    expect(screen.getByTitle("C:/MultiAlt/Versions/legacy")).toBeInTheDocument();
+    expect(screen.getByTitle("C:/MultiGap/Versions/legacy")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Stop keeping" }));
     await waitFor(() =>
       expect(calls).toContainEqual(["versions_set_keep_outdated", { versionId: "LIVE:version-oldoldoldold0001", keep: false }])

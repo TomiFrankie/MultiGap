@@ -94,7 +94,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(r
  * não é mensagem: a key voltou a valer e a janela checa de novo no canal PRO.
  */
 function freeUpdateRefusal(code: string, t: (text: string) => string): string | null {
-  if (code === "roblox_open") return t("Close Roblox to update. MultiAlt never closes it.");
+  if (code === "roblox_open") return t("Close Roblox to update. MultiGap never closes it.");
   if (code === "settings_restore_failed") return t("Couldn't put your Roblox settings back. Close Roblox and try again.");
   return null;
 }
@@ -320,9 +320,9 @@ export function UpdateDialog() {
 
   const title =
     phase === "installing"
-      ? t("Updating MultiAlt")
+      ? t("Updating MultiGap")
       : updateInfo.autoInstall
-        ? t("Updating MultiAlt")
+        ? t("Updating MultiGap")
         : track === "test"
           ? t("Test version available")
           : track === "stable-of-test"
@@ -393,7 +393,7 @@ export function UpdateDialog() {
             <RefreshCw size={22} />
           </div>
           <div className="upd-installing-title">{t("Installing v{{version}}", { version: updateInfo.version })}</div>
-          <div className="upd-installing-text">{t("MultiAlt will close and open again by itself in a few seconds.")}</div>
+          <div className="upd-installing-text">{t("MultiGap will close and open again by itself in a few seconds.")}</div>
           <div className="upd-installing-track" aria-hidden="true">
             <div className="upd-installing-fill animate-update-indeterminate" />
           </div>

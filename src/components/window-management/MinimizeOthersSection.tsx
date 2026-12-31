@@ -56,8 +56,8 @@ export function MinimizeOthersSection() {
         label={t("Minimize all but the main account")}
         description={
           keep.length === 0
-            ? t("Select your main account in the account list first. Its window stays; every other Roblox window MultiAlt opened goes to the taskbar. Nothing is closed.")
-            : t("The window of the selected account stays; every other Roblox window MultiAlt opened goes to the taskbar. Nothing is closed.")
+            ? t("Select your main account in the account list first. Its window stays; every other Roblox window MultiGap opened goes to the taskbar. Nothing is closed.")
+            : t("The window of the selected account stays; every other Roblox window MultiGap opened goes to the taskbar. Nothing is closed.")
         }
         control={
           <Button size="sm" onClick={() => void run()} disabled={busy || keep.length === 0}>

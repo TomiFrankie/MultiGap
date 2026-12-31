@@ -92,7 +92,7 @@ export function PerformanceTab({ s }: { s: UseSettingsReturn }) {
               feature="advanced_client_settings"
               testId="pro-locked-setting-advanced-client-settings"
               label="Advanced Roblox settings"
-              description="Pin settings from Roblox's own settings file, like the chat, the camera mode or the mouse sensitivity, and MultiAlt writes them before each launch."
+              description="Pin settings from Roblox's own settings file, like the chat, the camera mode or the mouse sensitivity, and MultiGap writes them before each launch."
             />
           </SettingsGroup>
         ))}
@@ -112,13 +112,13 @@ function WhileYouPlayLocked() {
         feature="background_windows"
         testId="pro-locked-setting-free-background-memory"
         label="Free memory from the windows you're not using"
-        description="When you leave a Roblox window, it gives back to Windows the memory it isn't using. Every window keeps running normally. Only windows opened by MultiAlt; a new one gets 35 s to load first."
+        description="When you leave a Roblox window, it gives back to Windows the memory it isn't using. Every window keeps running normally. Only windows opened by MultiGap; a new one gets 35 s to load first."
       />
       <ProLockedSetting
         feature="background_windows"
         testId="pro-locked-setting-mute-background"
         label="Mute the Roblox windows you're not using"
-        description="Only the window you're playing makes sound. Only windows opened by MultiAlt; turning this off unmutes them."
+        description="Only the window you're playing makes sound. Only windows opened by MultiGap; turning this off unmutes them."
       />
     </>
   );

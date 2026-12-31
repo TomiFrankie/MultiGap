@@ -112,7 +112,7 @@ export function UsageReportPanel({
             <div>
               <dt>
                 <i aria-hidden="true" data-tone="rest" />
-                {t("Everything else, MultiAlt included")}
+                {t("Everything else, MultiGap included")}
               </dt>
               <dd>{formatCpuPercent(report.restCpu, language)}</dd>
             </div>

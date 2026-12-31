@@ -95,7 +95,7 @@ pub fn system_cpu_times() -> Option<(u64, u64)> {
 
 /// Threads lógicas do PC inteiro, somando todos os grupos de processadores
 /// (`GetActiveProcessorCount(ALL_PROCESSOR_GROUPS)`). Diferente de
-/// `available_parallelism`, não encolhe quando o MultiAlt está preso a alguns
+/// `available_parallelism`, não encolhe quando o MultiGap está preso a alguns
 /// núcleos (afinidade): o CPU % do Gerenciador de Tarefas é do PC inteiro.
 /// `None` quando o Windows responde 0. Só leitura.
 pub fn logical_processor_count() -> Option<u32> {

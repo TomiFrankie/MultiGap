@@ -14,7 +14,7 @@ tauri-build = { version = "2", features = [] }
 [features]
 # Uma edição só desde a 3.3.0 (decisão do dono, 16/12/2026; ver
 # docs/development.md, "A edição única"): `standard` é o que toda build leva,
-# grátis (`MultiAlt-Setup.msi`) e PRO (`standard,pro`). A edição completa
+# grátis (`MultiGap-Setup.msi`) e PRO (`standard,pro`). A edição completa
 # (`full`, com o Nexus) saiu; o Web server, que só ela tinha, entrou no
 # `standard`. Feature nova entra no `standard`; se o scan de antivírus marcar a
 # edição, ela sai do `standard` e fica fora das builds publicadas até ser

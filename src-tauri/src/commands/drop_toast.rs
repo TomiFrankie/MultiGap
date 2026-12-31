@@ -146,7 +146,7 @@ pub(crate) fn drop_toast_after_health_tick(app: &tauri::AppHandle, notices: &[He
             .iter()
             .find(|a| a.user_id == *user_id)
             .map(|a| window_account_label(&a.alias, &a.username, hidden, letters))
-            .unwrap_or_else(|| "MultiAlt".to_string());
+            .unwrap_or_else(|| "MultiGap".to_string());
         let (title, body) = drop_toast_text(&account, drop, hidden, lang);
         platform::windows::show_tray_notification(tray, &title, &body);
     }

@@ -14,7 +14,7 @@ export function launchCheckSteps(t: T): TaskStep[] {
   return [
     { id: "robloxInstall", label: t("Looking for Roblox on this PC") },
     { id: "buildSource", label: t("Checking the Roblox build chosen in Settings") },
-    { id: "dataFolder", label: t("Testing MultiAlt's data folder") },
+    { id: "dataFolder", label: t("Testing MultiGap's data folder") },
     { id: "versionsFolder", label: t("Testing the Roblox builds folder") },
     { id: "internet", label: t("Reaching Roblox over the internet") },
     { id: "stuckProcesses", label: t("Looking for stuck Roblox processes") },

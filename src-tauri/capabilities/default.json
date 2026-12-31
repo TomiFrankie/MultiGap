@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default", "windows": ["main"],
-  "description": "What the main MultiAlt window may call: window chrome, zoom, restart, autostart and the updater",
+  "description": "What the main MultiGap window may call: window chrome, zoom, restart, autostart and the updater",
   "permissions": [
     "core:default", "updater:default",
     "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-close",

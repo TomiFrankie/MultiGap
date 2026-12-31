@@ -344,13 +344,13 @@ fn b04_the_catalog_and_the_builds_live_in_the_locked_data_folder() {
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
         assert_eq!(
             ram_managed_versions_root().unwrap(),
-            std::path::PathBuf::from(local).join("Roblox Account Manager").join("RobloxVersions")
+            std::path::PathBuf::from(local).join("MultiGap").join("RobloxVersions")
         );
     }
     // get_versions_catalog_path is not called here (it copies a legacy file on
     // first run); its names are pinned as literals instead.
     let lit = b04_literals(&b04_production(&b04_read("data/versions.rs")));
-    for want in ["LOCALAPPDATA", "Roblox Account Manager", "RAMVersions.json", "RobloxVersions", "json.tmp"] {
+    for want in ["LOCALAPPDATA", "MultiGap", "RAMVersions.json", "RobloxVersions", "json.tmp"] {
         assert!(lit.iter().any(|l| l == want), "missing literal {want:?}");
     }
 }

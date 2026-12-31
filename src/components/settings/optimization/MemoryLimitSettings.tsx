@@ -20,7 +20,7 @@ export function MemoryLimitSettings({ s }: { s: UseSettingsReturn }) {
         value={s.getNumber("Optimization", "MemoryLimit", 0)}
         onChange={(v) => s.setNumber("Optimization", "MemoryLimit", v)}
         label="Memory limit per client"
-        description="Measured like the Memory column in Task Manager. Above it, MultiAlt asks Windows to free the client's memory; after that it stays lower until the game needs it again. It asks again at most every 5 minutes, only if the client climbs back over. 0 = no limit. Each account can have its own on the Session page."
+        description="Measured like the Memory column in Task Manager. Above it, MultiGap asks Windows to free the client's memory; after that it stays lower until the game needs it again. It asks again at most every 5 minutes, only if the client climbs back over. 0 = no limit. Each account can have its own on the Session page."
         min={0}
         max={65536}
         suffix="MB"
@@ -37,7 +37,7 @@ export function MemoryLimitSettings({ s }: { s: UseSettingsReturn }) {
         checked={s.getBool("Optimization", "CloseOverMemoryLimit")}
         onChange={(v) => s.setBool("Optimization", "CloseOverMemoryLimit", v)}
         label="Close a client that stays over its limit"
-        description="If a client is still over its limit a minute after MultiAlt freed its memory, it is closed. Only that client, only windows MultiAlt opened. Off: MultiAlt only frees memory and never closes."
+        description="If a client is still over its limit a minute after MultiGap freed its memory, it is closed. Only that client, only windows MultiGap opened. Off: MultiGap only frees memory and never closes."
       />
     </>
   );

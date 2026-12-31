@@ -8,7 +8,7 @@ import { markEdition } from "./upgrade/editionAttribute";
 // Fonts para abrir com a cara certa). Família "Figtree Variable", pesos 300–900.
 import "@fontsource-variable/figtree";
 import "./index.css";
-// A janela "MultiAlt Live" (commands/live_view.rs) abre o mesmo frontend com
+// A janela "MultiGap Live" (commands/live_view.rs) abre o mesmo frontend com
 // `?view=live` e só mostra a grade das contas (docs/features/live.md).
 const view = new URLSearchParams(window.location.search).get("view");
 const isLiveWindow = view === "live";
@@ -22,7 +22,7 @@ const isExecutionOverlayWindow = view === "execution-overlay";
 // O seletor de ponto do Marcar (commands/afk_point_picker.rs) é a tela
 // `?view=point-picker`: nas duas edições, porque o Marcar é grátis.
 const isPointPickerWindow = view === "point-picker";
-// A tela de desinstalação (`MultiAlt.exe --uninstall`, uninstall/app.rs) é a
+// A tela de desinstalação (`MultiGap.exe --uninstall`, uninstall/app.rs) é a
 // `?view=uninstall`: nas duas edições (docs/features/uninstall.md).
 const isUninstallWindow = view === "uninstall";
 

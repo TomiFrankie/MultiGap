@@ -70,7 +70,7 @@ const IDENTICAL_BY_DESIGN_PT = new Set<string>([
   // a edição na lista de Settings › Updates › Edition.
   "MultiAlt PRO",
   "PRO",
-  "MultiAlt Live",
+  "MultiGap Live",
   // Marca: o servidor da comunidade no Discord (barra lateral).
   "Discord",
   // A moeda do Roblox (coluna opcional da lista de contas): nome próprio.
@@ -118,7 +118,7 @@ const IDENTICAL_BY_DESIGN_PT = new Set<string>([
   "ID: {{id}}",
   // Ping do card de servidor: "ms" é a mesma unidade em todo idioma.
   "{{ping}} ms",
-  "MultiAlt",
+  "MultiGap",
   "Roblox Account Manager",
   "auth ticket",
   "cookie",
@@ -274,7 +274,7 @@ const IDENTICAL_BY_DESIGN_ES = new Set<string>([
   // a edição na lista de Settings › Updates › Edition.
   "MultiAlt PRO",
   "PRO",
-  "MultiAlt Live",
+  "MultiGap Live",
   // Marca: o servidor da comunidade no Discord (barra lateral).
   "Discord",
   // A moeda do Roblox (coluna opcional da lista de contas): nome próprio.
@@ -320,7 +320,7 @@ const IDENTICAL_BY_DESIGN_ES = new Set<string>([
   "ID: {{id}}",
   // Ping do card de servidor: "ms" é a mesma unidade em todo idioma.
   "{{ping}} ms",
-  "MultiAlt",
+  "MultiGap",
   "auth ticket",
   "cookie",
   "Cookie",
@@ -645,11 +645,11 @@ const TONE_EXCEPTIONS = new Set<string>([
   // O inglês cai em "success" só por conter "saved"/"started"; a frase é um erro
   // (francês e russo dizem "impossible"/"невозможно", que é erro de verdade) ou texto
   // de tela de bloqueio ("Verrouillé" contém o "erro" do português).
-  "Accounts and settings can't be saved. Check that the folder isn't read-only or blocked by another program, then restart MultiAlt.",
+  "Accounts and settings can't be saved. Check that the folder isn't read-only or blocked by another program, then restart MultiGap.",
   "Locked after a while without use. Enter your password to continue; everything you started keeps running.",
   // Notas da lista "My keys" (Settings › Updates), nunca vão a toast: o inglês só cai em "success" por conter "saved"/"started".
   "No keys saved on this PC yet.",
-  "Your current key was activated before MultiAlt started keeping it, so it can't be shown. Activate it again to see it here.",
+  "Your current key was activated before MultiGap started keeping it, so it can't be shown. Activate it again to see it here.",
   // Texto de corpo e título de passo, nunca vão a toast: o inglês só cai em
   // "success" porque a frase contém "launched"/"started".
   "All {{count}} selected accounts will join the same game that this player is currently in, launched one at a time.",
@@ -670,7 +670,7 @@ const TONE_EXCEPTIONS = new Set<string>([
   "Not saved: use a number from {{range}}.",
   // Faixa vermelha de gravação que falhou (RAM+ item B): é erro, nunca vai a toast;
   // o inglês só cai em "success" por conter "saved".
-  "Your accounts were not saved: {{reason}}. MultiAlt keeps trying.",
+  "Your accounts were not saved: {{reason}}. MultiGap keeps trying.",
   "the saved file did not read back the same",
   "Pick the window you recorded in and don't move or resize it before importing. Record in a window the same size as your accounts' windows (for example after Arrange in grid): clicks are saved as a position relative to the window.",
 ]);

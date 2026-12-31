@@ -1,4 +1,4 @@
-// Aba Webview da Choose Game: o roblox.com dentro do MultiAlt, logado na
+// Aba Webview da Choose Game: o roblox.com dentro do MultiGap, logado na
 // primeira conta selecionada. Grátis nas duas builds desde 03/12/2026 (dono);
 // nasceu PRO. Desenho, riscos e o que falta conferir no exe em
 // docs/features/roblox-webview.md.
@@ -16,7 +16,7 @@
 //   apagado e o da conta é plantado. Trocar de conta = destruir e criar de novo.
 // - `roblox-player:`/`roblox:` nunca vão para o Windows: a navegação é
 //   cancelada, o link vira place/job/código e quem abre é o launch normal do
-//   MultiAlt (a tela chama o mesmo `launchAll` da Choose Game).
+//   MultiGap (a tela chama o mesmo `launchAll` da Choose Game).
 // - Site de fora abre no navegador do sistema; download é recusado; logout e
 //   troca de senha são recusados (derrubariam a sessão guardada da conta).
 // - O site nunca chega a um comando do app (`ipc_guard`).
@@ -73,7 +73,7 @@ mod roblox_web {
         Load,
         /// Abre no navegador do sistema.
         External,
-        /// Protocolo do Roblox: vira launch pelo MultiAlt.
+        /// Protocolo do Roblox: vira launch pelo MultiGap.
         Launch,
         /// Nem aqui nem no Windows (`file:`, `javascript:`, `mailto:`...).
         Block,
@@ -155,7 +155,7 @@ mod roblox_web {
 
     // ── Link do protocolo → alvo do launch ──────────────────────────────────
 
-    /// O que o launch do MultiAlt precisa. Espelho de `RobloxWebLaunchTarget`
+    /// O que o launch do MultiGap precisa. Espelho de `RobloxWebLaunchTarget`
     /// em src/components/webview/robloxWeb.ts.
     #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
     #[serde(rename_all = "camelCase")]
@@ -173,7 +173,7 @@ mod roblox_web {
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
     #[serde(rename_all = "camelCase")]
     pub(crate) enum Refusal {
-        /// Roblox Studio (o MultiAlt só abre o Player).
+        /// Roblox Studio (o MultiGap só abre o Player).
         Studio,
         /// O link abre o app sem jogo nenhum.
         NoGame,
@@ -209,7 +209,7 @@ mod roblox_web {
 
     /// Lê um link de protocolo do Roblox **sem** guardar nada dele: o
     /// `roblox-player:` leva o ticket de autenticação (`gameinfo:`), que é
-    /// descartado aqui (o launch do MultiAlt pede o próprio).
+    /// descartado aqui (o launch do MultiGap pede o próprio).
     pub(crate) fn parse_protocol(raw: &str) -> Protocol {
         let trimmed = raw.trim();
         let Some((scheme, rest)) = trimmed.split_once(':') else {
@@ -518,7 +518,7 @@ mod roblox_web {
         }
     }
 
-    /// Contas removidas do MultiAlt: o perfil de cada uma sai. O que o
+    /// Contas removidas do MultiGap: o perfil de cada uma sai. O que o
     /// WebView2 ainda segura fica marcado para o próximo início. Nunca falha
     /// (a remoção da conta não depende disto). Devolve o que ficou marcado.
     pub(crate) fn discard_profiles(root: &Path, user_ids: &[i64]) -> Vec<i64> {
@@ -1589,7 +1589,7 @@ mod roblox_web {
     /// fechar o site da conta removida, antes de tentar apagar.
     const RELEASE_WAIT: Duration = Duration::from_secs(2);
 
-    /// Contas removidas do MultiAlt: o site e o vigia delas fecham e o perfil
+    /// Contas removidas do MultiGap: o site e o vigia delas fecham e o perfil
     /// guardado de cada uma é apagado. O que o WebView2 ainda segurar fica
     /// marcado e sai no próximo início ([`sweep_on_start`]). Roda à parte e
     /// nunca falha: a remoção da conta já terminou quando isto começa.
@@ -1717,7 +1717,7 @@ mod roblox_web {
     // site continuava claro). O modo agora é "do navegador" (Preferências do
     // navegador › Modo, "seus outros dispositivos não serão afetados"),
     // guardado no localStorage `theme` e lido pelo Theme.js do site. A sessão
-    // da aba é InPrivate e começa apagada, então o MultiAlt guarda a escolha
+    // da aba é InPrivate e começa apagada, então o MultiGap guarda a escolha
     // (`Webview.DarkMode` no INI) e a escreve no localStorage antes da página
     // (script de inicialização). Nada vai para a conta no Roblox, nada de rede.
 
@@ -1725,7 +1725,7 @@ mod roblox_web {
     /// O modelo do script (ver o arquivo).
     const THEME_JS: &str = include_str!("roblox_web_theme.js");
 
-    /// `Webview.DarkMode`: sem a chave = escuro (o tema do MultiAlt); só
+    /// `Webview.DarkMode`: sem a chave = escuro (o tema do MultiGap); só
     /// `false` é claro.
     pub(crate) fn dark_mode_enabled(value: Option<&str>) -> bool {
         !value.is_some_and(|v| v.trim().eq_ignore_ascii_case("false"))

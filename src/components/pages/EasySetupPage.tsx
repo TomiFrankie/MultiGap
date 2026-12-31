@@ -120,7 +120,7 @@ export function resetEasySetupPageStateForTests() {
  * contas a pessoa quer rodar e o que importa mais, uma "análise" curta, e o
  * resultado — quantas cabem de verdade e o que mudar, cada item com o porquê.
  *
- * Grátis: aplica as configurações grátis do MultiAlt (janela, grade, Multi
+ * Grátis: aplica as configurações grátis do MultiGap (janela, grade, Multi
  * Roblox) e ensina o resto (menu do Roblox, Windows); o "Apply optimizations"
  * fica travado com o selo PRO. PRO: aplica tudo com um clique. As duas guardam
  * o "antes" e desfazem com um clique. Nada de sistema é mudado: arquivo de
@@ -340,7 +340,7 @@ function EasySetupBody({ onLeave, analyzeMs }: { onLeave: () => void; analyzeMs:
   return (
     <PageShell
       title={t("Easy setup")}
-      description={t("Tell MultiAlt how many accounts you want to run. It checks this PC and works out the settings that fit, with the reason for each one.")}
+      description={t("Tell MultiGap how many accounts you want to run. It checks this PC and works out the settings that fit, with the reason for each one.")}
       onLeave={onLeave}
       dataTour="easy-setup-page"
     >
@@ -368,12 +368,12 @@ function EasySetupBody({ onLeave, analyzeMs }: { onLeave: () => void; analyzeMs:
                     {mode === "count" ? <CountStepper value={count} onChange={setCount} t={t} /> : null}
                   </div>
                   {mode === "max" ? (
-                    <p className="es-field-hint">{t("MultiAlt works out how many accounts this PC can run without running short of memory, with room to spare.")}</p>
+                    <p className="es-field-hint">{t("MultiGap works out how many accounts this PC can run without running short of memory, with room to spare.")}</p>
                   ) : accounts.length > 0 ? (
                     <p className="es-field-hint">
                       {accounts.length === 1
-                        ? t("You have 1 account in MultiAlt.")
-                        : t("You have {{count}} accounts in MultiAlt.", { count: accounts.length })}
+                        ? t("You have 1 account in MultiGap.")
+                        : t("You have {{count}} accounts in MultiGap.", { count: accounts.length })}
                     </p>
                   ) : null}
                 </div>
@@ -547,7 +547,7 @@ function PcCard({ state, measuredClientMb, lang }: { state: SpecsState; measured
         </dl>
       )}
       {state.status === "failed" ? (
-        <p className="es-pc-note">{t("MultiAlt couldn't read this PC, so the plan assumes 8 GB of memory.")}</p>
+        <p className="es-pc-note">{t("MultiGap couldn't read this PC, so the plan assumes 8 GB of memory.")}</p>
       ) : null}
       <p className="es-pc-note" data-testid="easy-setup-estimate">
         <span
@@ -934,7 +934,7 @@ function Result({
       <ChangeList
         tone="neutral"
         heading={t("In Windows")}
-        intro={t("MultiAlt never changes these for you. They help when many accounts run at once.")}
+        intro={t("MultiGap never changes these for you. They help when many accounts run at once.")}
         rows={windowsChanges(plan, t, lang)}
       />
     </section>

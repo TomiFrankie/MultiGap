@@ -32,7 +32,7 @@ afterEach(cleanup);
 describe("TitleBar", () => {
   it("shows the app name", () => {
     render(<TitleBar />);
-    expect(screen.getByText("MultiAlt")).toBeInTheDocument();
+    expect(screen.getByText("MultiGap")).toBeInTheDocument();
   });
 
   // Pedido do dono (24/10/2026): a versão sempre no título.
@@ -49,7 +49,7 @@ describe("TitleBar", () => {
 
   it("keeps the name on one line and never lets the middle strip push it", () => {
     render(<TitleBar />);
-    // O nome não quebra nem encolhe (a 900 px "MultiAlt TESTE" ia para duas linhas).
+    // O nome não quebra nem encolhe (a 900 px "MultiGap TESTE" ia para duas linhas).
     expect(screen.getByTestId("titlebar-name")).toHaveClass("whitespace-nowrap", "shrink-0");
     // A coluna da marca e a dos botões têm como mínimo o próprio conteúdo; a do meio pode encolher.
     const header = screen.getByTestId("titlebar-name").closest("header")!;

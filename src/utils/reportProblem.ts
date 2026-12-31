@@ -99,7 +99,7 @@ const DETECTED: Record<string, string> = {
   crashDialog: "Roblox crash window",
   errorDialog: "Roblox error window",
   processEnded: "the Roblox process ended",
-  closedByApp: "MultiAlt closed a stuck client",
+  closedByApp: "MultiGap closed a stuck client",
   connectionClosed: "the connection to the server closed and never came back (no reason line in the log)",
   presence: "Roblox presence said the account was not in a game (the log showed no drop)",
 };
@@ -194,7 +194,7 @@ function autoRejoinSummary(s: ProblemReportSettings): string {
 
 function header(data: ProblemReportData, timeZone: string): string[] {
   return [
-    `MultiAlt ${data.version}, ${edition(data)}`,
+    `MultiGap ${data.version}, ${edition(data)}`,
     `System: ${oneLine(data.os)}`,
     `Report time: ${formatReportTime(data.generatedAt, timeZone)} ${timeZone} (${utcOffset(data.generatedAt, timeZone)})`,
     `Accounts: ${data.accountsSaved} saved, ${data.clientsOpen} Roblox client(s) open now`,
@@ -218,7 +218,7 @@ function scrub(text: string, options: ReportProblemOptions): string {
 /** O relatório completo (o arquivo): cabeçalho, opções, cada queda com o log. */
 export function reportProblemFullText(data: ProblemReportData, options: ReportProblemOptions = {}): string {
   const tz = options.timeZone ?? "UTC";
-  const lines: string[] = ["MultiAlt problem report", "=======================", ...header(data, tz), ""];
+  const lines: string[] = ["MultiGap problem report", "=======================", ...header(data, tz), ""];
   lines.push("Settings", ...settingsLines(data), "");
   const shown = data.drops.length;
   lines.push(
@@ -230,7 +230,7 @@ export function reportProblemFullText(data: ProblemReportData, options: ReportPr
     lines.push("");
     lines.push(`#${i + 1}  ${formatReportTime(drop.at, tz)}  ${drop.account}  in ${gameText(drop, options.gameName)}`);
     lines.push(`    Roblox said: ${robloxText(drop)}`);
-    lines.push(`    MultiAlt read it as: ${readAsText(drop)}`);
+    lines.push(`    MultiGap read it as: ${readAsText(drop)}`);
     lines.push(`    Auto-reconnect: ${oneLine(drop.decisionText)}`);
     lines.push(`    This account's auto-reconnect now: ${drop.reconnectSetting}`);
     const facts: string[] = [`in game ${duration(drop.inGameMs)} before dropping`];
@@ -259,7 +259,7 @@ export function reportProblemSummaryText(data: ProblemReportData, options: Repor
   const tz = options.timeZone ?? "UTC";
   const s = data.settings;
   const head = [
-    `MultiAlt problem report - ${data.version}, ${edition(data)}, ${oneLine(data.os)}, ${formatReportTime(data.generatedAt, tz)} (${utcOffset(data.generatedAt, tz)})`,
+    `MultiGap problem report - ${data.version}, ${edition(data)}, ${oneLine(data.os)}, ${formatReportTime(data.generatedAt, tz)} (${utcOffset(data.generatedAt, tz)})`,
     `Auto-reconnect: ${reconnectSummary(data)} | Auto Rejoin: ${autoRejoinSummary(s)} | Multi Roblox: ${s.multiRoblox ? "on" : "off"}`,
     data.dropsTotal === 0
       ? `No drops recorded in the last ${data.windowHours} h.`

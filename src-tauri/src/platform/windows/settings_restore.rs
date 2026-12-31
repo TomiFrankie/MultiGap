@@ -592,7 +592,7 @@ pub fn secs_since_last_settings_record() -> u64 {
 /// (`client_seen_since_record`): o cliente do launch já leu os arquivos.
 ///
 /// Antes a devolução só acontecia ao fechar o app: quem fechava o jogo e
-/// abria pelo site com o MultiAlt aberto ficava com a otimização (13/10/2026).
+/// abria pelo site com o MultiGap aberto ficava com a otimização (13/10/2026).
 /// Depois, a folga fixa de 60 s ainda pegava quem abria pelo site logo depois
 /// de fechar o cliente do app (26/10/2026).
 pub fn restore_watch_due(

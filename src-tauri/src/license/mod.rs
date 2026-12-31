@@ -9,7 +9,7 @@ pub mod trusted_time {
 }
 
 pub mod anchor {
-    pub const REGISTRY_KEY: &str = r"Software\MultiAlt\License";
+    pub const REGISTRY_KEY: &str = r"Software\MultiGap\License";
 }
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;

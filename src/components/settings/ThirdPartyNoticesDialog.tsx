@@ -51,7 +51,7 @@ export function ThirdPartyNoticesDialog({ open, onClose }: { open: boolean; onCl
     >
       <div className="flex flex-col gap-3">
         <p className="text-[12.5px] leading-relaxed theme-muted">
-          {t("MultiAlt is free software under the GPL-3.0. It includes the open-source components below, each under its own license.")}
+          {t("MultiGap is free software under the GPL-3.0. It includes the open-source components below, each under its own license.")}
         </p>
         {phase.kind === "loading" ? <p className="text-[12.5px] theme-muted">{t("Loading...")}</p> : null}
         {phase.kind === "error" ? (

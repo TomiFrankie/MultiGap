@@ -175,7 +175,7 @@ static PROCESS_USAGE_SAMPLER: LazyLock<Mutex<UsageSampler>> = LazyLock::new(|| M
 /// O divisor do CPU % de um processo: as threads lógicas do PC inteiro (o
 /// número do Windows, todos os grupos de processadores). A conta pela
 /// `available_parallelism` só entra quando o Windows não respondeu: ela segue a
-/// afinidade do MultiAlt, e um app preso a 2 núcleos mostraria cada cliente com
+/// afinidade do MultiGap, e um app preso a 2 núcleos mostraria cada cliente com
 /// o CPU multiplicado. Nunca 0. Puro.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 pub fn usage_cpu_divisor(system_logical: Option<u32>, affinity_parallelism: Option<u32>) -> u32 {
@@ -265,7 +265,7 @@ mod process_usage_tests {
 
     #[test]
     fn the_divisor_is_the_whole_pc_not_the_app_affinity() {
-        // PC de 16 threads, MultiAlt preso a 2 núcleos: vale o do PC.
+        // PC de 16 threads, MultiGap preso a 2 núcleos: vale o do PC.
         assert_eq!(usage_cpu_divisor(Some(16), Some(2)), 16);
         // O Windows não respondeu: a conta da afinidade é o que sobra.
         assert_eq!(usage_cpu_divisor(None, Some(8)), 8);

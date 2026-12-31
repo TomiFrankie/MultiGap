@@ -87,7 +87,7 @@ function measure(element: HTMLElement | null): WebviewBounds {
 }
 
 /**
- * Aba Webview da Choose Game (grátis desde 03/12/2026): o roblox.com dentro do MultiAlt, logado na
+ * Aba Webview da Choose Game (grátis desde 03/12/2026): o roblox.com dentro do MultiGap, logado na
  * **primeira conta selecionada**. O site roda numa janela nativa (filha da
  * principal) posta em cima de `.wv-viewport`; esta tela só manda o retângulo,
  * esconde a janela quando algo abre por cima e lança pelo `launchAll` da
@@ -139,7 +139,7 @@ export function RobloxWebviewTab({
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
   const [note, setNote] = useState<{ tone: NoteTone; text: string } | null>(null);
-  // Modo do site na aba: escolha local do MultiAlt (`Webview.DarkMode`, sem a
+  // Modo do site na aba: escolha local do MultiGap (`Webview.DarkMode`, sem a
   // chave = escuro). `darkPicked`: o clique, na hora, antes de as settings
   // recarregarem.
   const [darkPicked, setDarkPicked] = useState<boolean | null>(null);
@@ -158,7 +158,7 @@ export function RobloxWebviewTab({
   const tab = tabRef.current;
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const anchorRef = useRef<HTMLDivElement | null>(null);
-  // Vista ampliada: o site ocupa a janela inteira do MultiAlt (abaixo da barra
+  // Vista ampliada: o site ocupa a janela inteira do MultiGap (abaixo da barra
   // de título). Lembrada entre aberturas.
   const [expanded, setExpandedState] = useState(loadExpanded);
   const [zoom, setZoomState] = useState(loadZoom);
@@ -318,7 +318,7 @@ export function RobloxWebviewTab({
           return;
         }
         const call = launchCall(notice.target);
-        setNote({ tone: "accent", text: tr("Opening the game through MultiAlt...") });
+        setNote({ tone: "accent", text: tr("Opening the game through MultiGap...") });
         void now
           .launchAll([now.userId], call.placeId, call.jobId, now.onLaunchStarted, call.extras)
           .then((result) => {
@@ -522,7 +522,7 @@ export function RobloxWebviewTab({
           iconOnly
           aria-pressed={isExpanded}
           aria-label={isExpanded ? t("Exit full view") : t("Full view")}
-          title={isExpanded ? t("Exit full view (Esc)") : t("Full view: the site fills the MultiAlt window")}
+          title={isExpanded ? t("Exit full view (Esc)") : t("Full view: the site fills the MultiGap window")}
           onClick={() => setExpanded(!isExpanded)}
         >
           {isExpanded ? (

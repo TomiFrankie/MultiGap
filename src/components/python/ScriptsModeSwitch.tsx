@@ -61,8 +61,8 @@ const OPTIONS: {
   },
   {
     id: "javascript",
-    title: "MultiAlt automation (JavaScript)",
-    description: "Runs inside MultiAlt and automates the app through the ram.* API.",
+    title: "MultiGap automation (JavaScript)",
+    description: "Runs inside MultiGap and automates the app through the ram.* API.",
     icon: Braces,
   },
 ];

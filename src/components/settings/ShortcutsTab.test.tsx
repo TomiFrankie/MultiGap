@@ -46,7 +46,7 @@ describe("ShortcutsTab", () => {
     await capture("page.accounts", "Digit2", { ctrl: true });
     expect(screen.getByTestId("shortcut-conflict")).toHaveTextContent("Already used by Go to Session.");
     await capture("page.accounts", "KeyW", { ctrl: true });
-    expect(screen.getByTestId("shortcut-conflict")).toHaveTextContent("Windows or MultiAlt already use Ctrl+W.");
+    expect(screen.getByTestId("shortcut-conflict")).toHaveTextContent("Windows or MultiGap already use Ctrl+W.");
     expect(writes()).toEqual([]);
   });
 

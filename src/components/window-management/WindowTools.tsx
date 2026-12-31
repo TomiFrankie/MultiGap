@@ -14,7 +14,7 @@ import { WINDOWS_ARRANGED_EVENT } from "./arrange";
  *   (`undo_window_arrange`, um nível só). Desligado sem arrumação guardada.
  * - **Bring all to front**: toda janela do Roblox vai para a frente sem ativar
  *   nenhuma; o jogo em foco continua com o foco (`bring_all_windows_to_front`).
- * - **Minimize all**: toda janela que o MultiAlt abriu vai para a barra de
+ * - **Minimize all**: toda janela que o MultiGap abriu vai para a barra de
  *   tarefas (`minimize_all_except` sem nenhuma mantida).
  *
  * Nada aqui fecha cliente. Grátis nas duas builds.
@@ -111,7 +111,7 @@ export function WindowTools({ canUndo, onUndone }: { canUndo: boolean; onUndone:
       <Button
         onClick={() => void run("minimize")}
         disabled={busy !== null}
-        title={t("Every Roblox window MultiAlt opened goes to the taskbar. Nothing is closed.")}
+        title={t("Every Roblox window MultiGap opened goes to the taskbar. Nothing is closed.")}
       >
         <Minimize2 size={14} strokeWidth={1.8} aria-hidden="true" />
         {t("Minimize all")}

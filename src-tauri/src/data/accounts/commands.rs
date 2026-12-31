@@ -1079,11 +1079,11 @@ mod b01_decision_tests_commands {
         assert_eq!(fs::read(&first).unwrap(), b"first");
         assert_eq!(fs::read(&second).unwrap(), b"second");
         // O `.txt` das contas dos backups: a cópia ganha o número antes do `.txt`.
-        let txt = "MultiAlt-backup-accounts-unprotected-20261116-102030.txt";
+        let txt = "MultiGap-backup-accounts-unprotected-20261116-102030.txt";
         assert_eq!(write_export_file(&dir, b"a", txt).unwrap().file_name().unwrap(), txt);
         assert_eq!(
             write_export_file(&dir, b"b", txt).unwrap().file_name().unwrap(),
-            "MultiAlt-backup-accounts-unprotected-20261116-102030-2.txt"
+            "MultiGap-backup-accounts-unprotected-20261116-102030-2.txt"
         );
         let leftovers = fs::read_dir(&dir)
             .unwrap()

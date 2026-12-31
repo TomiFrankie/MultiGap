@@ -73,7 +73,7 @@ describe("Window tools toolbar (RAM+ wave 2)", () => {
     await waitFor(() => expect(undo).toBeDisabled());
   });
 
-  it("brings every window to front and minimizes every window MultiAlt opened, keeping none", async () => {
+  it("brings every window to front and minimizes every window MultiGap opened, keeping none", async () => {
     render(<ArrangeNowBar withWindowTools />);
     await userEvent.click(screen.getByRole("button", { name: /Bring all to front/ }));
     expect(invokeMock).toHaveBeenCalledWith("bring_all_windows_to_front");

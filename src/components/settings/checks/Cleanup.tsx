@@ -83,7 +83,7 @@ export function Cleanup({ active }: { active: boolean }) {
     cache: { label: t("Roblox cache"), hint: t("Downloaded game files Roblox fetches again when needed.") },
     avatarImages: {
       label: t("Avatar pictures"),
-      hint: t("The list of pictures MultiAlt keeps in memory; they load again when shown."),
+      hint: t("The list of pictures MultiGap keeps in memory; they load again when shown."),
     },
   };
   const gateReason = gate && !gate.open && gate.reason ? t(gate.reason) : null;

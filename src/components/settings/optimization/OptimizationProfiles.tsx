@@ -336,7 +336,7 @@ export function OptimizationProfilesControls({
     <SettingsGroup id="performance-profiles" title={t("Optimization Profiles")} aside={chips}>
       <SettingsNote>
         {isWindows
-          ? t("These settings apply only to Roblox processes launched by MultiAlt")
+          ? t("These settings apply only to Roblox processes launched by MultiGap")
           : t("These process rules exist only on Windows")}
       </SettingsNote>
       {isWindows ? (
@@ -393,7 +393,7 @@ export function RestoreRobloxSettingsRow({ s }: { s: UseSettingsReturn }) {
       checked={s.getBool("General", "RestoreRobloxSettingsOnExit")}
       onChange={(v) => s.setBool("General", "RestoreRobloxSettingsOnExit", v)}
       label="Restore Roblox settings when no game is open"
-      description="Puts back your own FPS, volume, graphics, window and FastFlags as soon as no Roblox is open, after you close the game or MultiAlt, so the game you open from the website is not left with them."
+      description="Puts back your own FPS, volume, graphics, window and FastFlags as soon as no Roblox is open, after you close the game or MultiGap, so the game you open from the website is not left with them."
     />
   );
 }

@@ -49,14 +49,14 @@ const BY_KEY: Record<string, Rule> = {
   "Could not open the client: {{error}}": (message) => {
     if (/multi roblox|singleton|mutex/i.test(message)) {
       return {
-        plain: "A Roblox window that MultiAlt can't unlock is stopping more accounts from opening.",
+        plain: "A Roblox window that MultiGap can't unlock is stopping more accounts from opening.",
         whatToDo: "Close the extra Roblox windows (or the other tool that opened them), then press Play again.",
       };
     }
     if (/not found|download|no such file|cannot find|missing/i.test(message)) {
       return {
         plain: "The Roblox game files are missing or did not finish downloading.",
-        whatToDo: "Check your internet connection and press Play again: MultiAlt downloads Roblox by itself.",
+        whatToDo: "Check your internet connection and press Play again: MultiGap downloads Roblox by itself.",
       };
     }
     return {

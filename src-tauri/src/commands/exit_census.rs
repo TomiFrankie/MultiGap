@@ -1,5 +1,5 @@
 // Registro de saída: o que aconteceu com os clientes do Roblox quando o app
-// fechou. Relato de usuário (12/2026): ao fechar o MultiAlt, às vezes duas das
+// fechou. Relato de usuário (12/2026): ao fechar o MultiGap, às vezes duas das
 // seis contas fecham junto. Nenhum gancho de saída fecha cliente (CLAUDE.md,
 // `exit_cleanup_tests`), então falta prova de **quem** sai e **quando**.
 //

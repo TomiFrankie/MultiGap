@@ -94,7 +94,7 @@ describe("Settings › App › Uninstall", () => {
   it("on Windows the button opens the uninstall screen through the backend", async () => {
     setAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
     render(<Harness />);
-    await userEvent.click(await screen.findByRole("button", { name: "Uninstall MultiAlt…" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Uninstall MultiGap…" }));
     expect(invokeMock).toHaveBeenCalledWith("start_uninstall");
   });
 
@@ -102,7 +102,7 @@ describe("Settings › App › Uninstall", () => {
     setAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)");
     render(<Harness />);
     await screen.findByRole("textbox", { name: "Custom interface size (%)" });
-    expect(screen.queryByRole("button", { name: "Uninstall MultiAlt…" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Uninstall MultiGap…" })).toBeNull();
   });
 });
 

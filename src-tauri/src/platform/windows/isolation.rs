@@ -359,7 +359,7 @@ struct FastFlagCopy {
 }
 
 fn isolation_backup_dir() -> Option<std::path::PathBuf> {
-    env_dir("LOCALAPPDATA").map(|local| local.join("Roblox Account Manager").join("IsolationBackup"))
+    env_dir("LOCALAPPDATA").map(|local| local.join("MultiGap").join("IsolationBackup"))
 }
 
 fn pending_fast_flags_path() -> Option<std::path::PathBuf> {

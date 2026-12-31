@@ -580,7 +580,7 @@ mod focus_follow_tests {
 mod focus_follow_free_build_tests {
 }
 
-// Suspeito de 14/12/2026 (relato: ao fechar o MultiAlt, às vezes duas de seis
+// Suspeito de 14/12/2026 (relato: ao fechar o MultiGap, às vezes duas de seis
 // contas saem, e são contas diferentes a cada vez): a rajada de devoluções que
 // o app faz na saída em todos os clientes que ele mexeu. Aqui, seis clientes de
 // mentira (este binário de teste copiado como `RobloxPlayerBeta.exe`, cada um

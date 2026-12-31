@@ -12,7 +12,7 @@ const SHRINK_LABEL = "@max-[52rem]:sr-only";
 
 /**
  * Modo streamer (lote RAM+, onda 1): um clique esconde os nomes e, na PRO com
- * licença, tira o MultiAlt das gravações (`hide_from_capture`). Desligar
+ * licença, tira o MultiGap das gravações (`hide_from_capture`). Desligar
  * devolve o que estava antes (`store.setStreamerMode`). Ocupa o lugar do antigo
  * "Names shown/hidden" da barra — nada de botão novo — e a seta ao lado abre o
  * que ele esconde, com "Hide names only" para quem só quer os nomes.
@@ -85,7 +85,7 @@ export function StreamerModeButton() {
             <ProLockedMenuItem
               feature="hide_from_capture"
               icon={<MonitorX size={15} strokeWidth={1.8} aria-hidden="true" />}
-              label={t("MultiAlt in recordings and streams")}
+              label={t("MultiGap in recordings and streams")}
               onOpen={() => setOpen(false)}
             />
           )}

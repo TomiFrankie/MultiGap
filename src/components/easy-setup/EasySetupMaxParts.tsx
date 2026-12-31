@@ -107,7 +107,7 @@ export function MaxVerdict({
         <p className="es-verdict-text">{why}</p>
         {result.stretch !== null ? (
           <p className="es-verdict-text es-verdict-stretch" data-testid="easy-setup-max-stretch">
-            {t("Up to {{count}} may open with less room to spare, but a heavier game or a program opened later can close windows. MultiAlt doesn't count on that.", {
+            {t("Up to {{count}} may open with less room to spare, but a heavier game or a program opened later can close windows. MultiGap doesn't count on that.", {
               count: result.stretch,
             })}
           </p>
@@ -141,7 +141,7 @@ export function ExtremeWarning({ plan, lang, t }: { plan: SetupPlan; lang: strin
                 total: roundedSize(plan.plannedRamMb, lang),
                 count: plan.accounts,
               })
-            : t("About {{size}} of memory per window, {{total}} for all {{count}}, is an estimate. 1 FPS saves processor, not memory. Open a few accounts and MultiAlt measures your own.", {
+            : t("About {{size}} of memory per window, {{total}} for all {{count}}, is an estimate. 1 FPS saves processor, not memory. Open a few accounts and MultiGap measures your own.", {
                 size: roundedSize(plan.perClientMb, lang),
                 total: roundedSize(plan.plannedRamMb, lang),
                 count: plan.accounts,

@@ -164,7 +164,7 @@ export function RobloxClientCard({ s, active }: { s: UseSettingsReturn; active: 
           pergunta antes de atualizar (commands/launch.rs, docs/features/launch.md). */}
       <Toggle
         label="Update Roblox automatically"
-        description="Downloads a new Roblox version in the background. Off: MultiAlt asks when you click Play. Your Roblox channel and installer are never touched, and no account is closed."
+        description="Downloads a new Roblox version in the background. Off: MultiGap asks when you click Play. Your Roblox channel and installer are never touched, and no account is closed."
         checked={autoUpdate}
         onChange={(v) => s.setBool("General", "AutoDownloadRobloxUpdates", v)}
       />
@@ -177,7 +177,7 @@ export function RobloxClientCard({ s, active }: { s: UseSettingsReturn; active: 
       />
       {s.getBool("General", "KeepInstalledRobloxBuild") && (
         <SettingRow
-          label={t("MultiAlt keeps your installed Roblox version")}
+          label={t("MultiGap keeps your installed Roblox version")}
           description={t("You chose not to update and not to be asked again.")}
           control={
             <Button size="sm" onClick={() => s.setBool("General", "KeepInstalledRobloxBuild", false)}>

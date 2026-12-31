@@ -22,7 +22,7 @@ export function findingCopy(t: T, f: CheckupFinding): { title: string; body: str
     case "no_monitors":
       return {
         title: t("No monitor found"),
-        body: t("Windows did not report any monitor to MultiAlt. Copy the report and send it to us."),
+        body: t("Windows did not report any monitor to MultiGap. Copy the report and send it to us."),
       };
     case "saved_monitor_missing":
       return {

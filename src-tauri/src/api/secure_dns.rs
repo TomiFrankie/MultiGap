@@ -3,7 +3,7 @@
 //! Origem: ticket 0051 (05/12/2026). Na Turquia o Roblox é bloqueado pelo DNS do
 //! provedor (a resposta vem envenenada, e a porta 53 é interceptada mesmo com
 //! outro DNS escolhido). O Chrome da pessoa passava com o DNS seguro dele; o
-//! MultiAlt não, porque toda chamada nossa resolve o nome pelo Windows. A
+//! MultiGap não, porque toda chamada nossa resolve o nome pelo Windows. A
 //! checagem "Reaching Roblox over the internet" falhava e o login também (salvar
 //! a conta confere o cookie pelo nosso cliente).
 //!

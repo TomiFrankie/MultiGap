@@ -75,7 +75,7 @@ export function needsConfirmation(choice: UninstallChoice): boolean {
 }
 
 /**
- * Pode rodar agora? Com outra cópia do MultiAlt aberta, nunca; apagando, só
+ * Pode rodar agora? Com outra cópia do MultiGap aberta, nunca; apagando, só
  * depois de marcar "Entendo" na segunda tela.
  */
 export function canRun(choice: UninstallChoice, understood: boolean, otherInstanceRunning: boolean): boolean {

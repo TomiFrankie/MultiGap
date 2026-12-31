@@ -122,7 +122,7 @@ export function WindowCheckup() {
             {t("Windows the wrong size, or on top of each other?")}
           </h2>
           <p className="wm-checkup-text">
-            {t("Run a checkup. MultiAlt looks at your monitors, scaling and open Roblox windows, says what is wrong and how to fix it, and writes a report you can paste in a Discord ticket.")}
+            {t("Run a checkup. MultiGap looks at your monitors, scaling and open Roblox windows, says what is wrong and how to fix it, and writes a report you can paste in a Discord ticket.")}
           </p>
         </div>
         <Button variant="tinted" onClick={() => void run()} disabled={marking} className="shrink-0">

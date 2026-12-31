@@ -1,4 +1,4 @@
-//! Which browser the login uses, and getting MultiAlt's own copy of it.
+//! Which browser the login uses, and getting MultiGap's own copy of it.
 //!
 //! Order of preference: the path the person typed in Settings (taken as is),
 //! then the Chrome for Testing build the app downloads into
@@ -552,7 +552,7 @@ async fn install_holding_lock(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(binary)
 }
 
-/// MultiAlt's own browser, downloading it first when needed.
+/// MultiGap's own browser, downloading it first when needed.
 pub async fn ensure_chromium(app: &AppHandle) -> Result<PathBuf, String> {
     if let Some(binary) = cached_binary(app) {
         return Ok(binary);

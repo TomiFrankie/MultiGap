@@ -2,7 +2,7 @@
  * Atalhos de teclado do app (06/12/2026, lote de referência).
  * Doc: docs/features/shortcuts.md.
  *
- * Só dentro da janela do MultiAlt (um listener de `keydown` na própria
+ * Só dentro da janela do MultiGap (um listener de `keydown` na própria
  * janela, `useAppShortcuts`): nenhum atalho global, nenhum gancho no sistema.
  * Cada atalho pode ser trocado ou desligado em Settings › Shortcuts, que grava
  * em `[Shortcuts] <id>=<combinação>` no RAMSettings.ini (sem a chave = o

@@ -43,14 +43,14 @@ afterEach(cleanup);
 describe("Settings > App > Discord Rich Presence", () => {
   it("is off with an empty ID by default", async () => {
     render(<Harness />);
-    const toggle = await screen.findByRole("switch", { name: /Show MultiAlt on my Discord profile/ });
+    const toggle = await screen.findByRole("switch", { name: /Show MultiGap on my Discord profile/ });
     expect(toggle).not.toBeChecked();
     expect(screen.getByRole("textbox", { name: /Discord application ID/ })).toHaveValue("");
   });
 
   it("writes the switch to General.DiscordPresence", async () => {
     render(<Harness />);
-    await userEvent.click(await screen.findByRole("switch", { name: /Show MultiAlt on my Discord profile/ }));
+    await userEvent.click(await screen.findByRole("switch", { name: /Show MultiGap on my Discord profile/ }));
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("update_setting", { section: "General", key: "DiscordPresence", value: "true" }),
     );
@@ -74,6 +74,6 @@ describe("Settings > App > Discord Rich Presence", () => {
     status = { available: false, connected: false };
     render(<Harness />);
     expect(await screen.findByText(/does not include Rich Presence/)).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: /Show MultiAlt on my Discord profile/ })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("switch", { name: /Show MultiGap on my Discord profile/ })).toHaveAttribute("aria-disabled", "true");
   });
 });

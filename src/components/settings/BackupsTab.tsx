@@ -475,7 +475,7 @@ export function BackupsTab({ active }: { active: boolean }) {
                     {entry.appVersion ? (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span title={t("MultiAlt version that made this backup")}>{entry.appVersion}</span>
+                        <span title={t("MultiGap version that made this backup")}>{entry.appVersion}</span>
                       </>
                     ) : null}
                   </div>

@@ -117,7 +117,7 @@ function ChangelogPageBody({ onLeave }: { onLeave: () => void }) {
   return (
     <PageShell
       title={t("What's new")}
-      description={t("What changed in each update of MultiAlt, newest first.")}
+      description={t("What changed in each update of MultiGap, newest first.")}
       onLeave={onLeave}
       dataTour="changelog-page"
       tour="changelog"

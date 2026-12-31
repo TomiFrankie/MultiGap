@@ -75,7 +75,7 @@ mod folder_processes_tests {
     }
 
     /// Um processo de verdade chamado `RobloxPlayerBeta.exe` (cópia do
-    /// `ping.exe`) aparece na pasta dele. Nunca no CI, e nunca com o MultiAlt do
+    /// `ping.exe`) aparece na pasta dele. Nunca no CI, e nunca com o MultiGap do
     /// dono aberto (ele poderia adotar o "cliente" falso):
     /// `cargo test --all-features folder_processes_real -- --ignored`.
     #[test]

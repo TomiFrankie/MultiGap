@@ -151,7 +151,7 @@ while (true) {
 `;
 
 const HUB_LINK = String.raw`// Hub Link
-// Links this MultiAlt to a remote hub so it can be watched and controlled
+// Links this MultiGap to a remote hub so it can be watched and controlled
 // from the web and from Discord. Pair it from the UI tab with the code the
 // hub shows. Everything it stores lives in this script's own settings.
 

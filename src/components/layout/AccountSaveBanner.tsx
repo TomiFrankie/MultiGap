@@ -83,7 +83,7 @@ export function AccountSaveBanner() {
     <div role="alert" data-tone="danger" className="app-banner items-center">
       <HardDriveDownload size={14} strokeWidth={1.9} className="app-banner-icon" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <span>{t("Your accounts were not saved: {{reason}}. MultiAlt keeps trying.", { reason })}</span>
+        <span>{t("Your accounts were not saved: {{reason}}. MultiGap keeps trying.", { reason })}</span>
         <span className="app-banner-detail">{failure.path}</span>
         {failure.detail ? <span className="app-banner-detail">{failure.detail}</span> : null}
       </div>

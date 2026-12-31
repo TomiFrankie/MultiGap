@@ -37,7 +37,7 @@ export interface RecentGamesListProps {
 }
 
 /**
- * The games MultiAlt opened, newest first. The names and icons that were not
+ * The games MultiGap opened, newest first. The names and icons that were not
  * known at launch time are completed once per mount, one game at a time, and
  * written back only into the entry they belong to (a launch can add a game in
  * the meantime).
@@ -165,7 +165,7 @@ export function RecentGamesList({
   if (layout === "rail") {
     return (
       <>
-        <CardRail testId="recent-games-rail" title={t("Opened by MultiAlt")} meta={countLabel} actions={clearButton}>
+        <CardRail testId="recent-games-rail" title={t("Opened by MultiGap")} meta={countLabel} actions={clearButton}>
           {games.length === 0 ? (
             <p className="gl-empty-text">{t("No games played yet")}</p>
           ) : (

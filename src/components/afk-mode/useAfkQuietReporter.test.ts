@@ -11,7 +11,7 @@ const invoked = () => vi.mocked(invoke).mock.calls.filter(([cmd]) => cmd === "af
 
 /**
  * Item 16 da referência: o primeiro toque do Modo AFK (intervalo > 10 min) espera
- * 30 s sem uso **da janela do MultiAlt**. O app nunca lê entrada global
+ * 30 s sem uso **da janela do MultiGap**. O app nunca lê entrada global
  * (`afk_input_safety_tests`); o sinal sai só dos eventos do DOM desta janela.
  */
 describe("useAfkQuietReporter", () => {

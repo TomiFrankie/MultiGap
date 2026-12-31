@@ -399,7 +399,7 @@ describe("menuFrameRate", () => {
 });
 
 describe("freeSetupWrites", () => {
-  it("writes only the free MultiAlt settings: window size, grid and Multi Roblox", () => {
+  it("writes only the free MultiGap settings: window size, grid and Multi Roblox", () => {
     const plan = recommendSetup({ pc: pc(), accounts: 13, preference: "balanced" });
     expect(freeSetupWrites(plan)).toEqual([
       { section: "General", key: "OverrideClientWindowSize", value: "true" },

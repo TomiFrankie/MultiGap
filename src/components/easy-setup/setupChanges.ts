@@ -30,7 +30,7 @@ function size(w: number, h: number): string {
   return `${w} × ${h}`;
 }
 
-/** As configurações grátis do MultiAlt que o plano muda (o PRO as aplica junto do resto). */
+/** As configurações grátis do MultiGap que o plano muda (o PRO as aplica junto do resto). */
 export function multiAltFreeChanges(plan: SetupPlan, t: Translate): SetupChange[] {
   const { width, height } = plan.tier.window;
   const rows: SetupChange[] = [
@@ -63,12 +63,12 @@ export function multiAltFreeChanges(plan: SetupPlan, t: Translate): SetupChange[
 }
 
 /**
- * Build grátis: o que a pessoa ajusta **à mão** no MultiAlt, e onde (regra do
+ * Build grátis: o que a pessoa ajusta **à mão** no MultiGap, e onde (regra do
  * dono de 14/11/2026: o Easy setup da grátis não aplica nada sozinho). Janela,
  * grade e Multi Roblox, mais o teto de FPS e a qualidade gráfica do perfil de
  * otimização — grátis, vieram do projeto original.
  */
-export function manualMultiAltChanges(plan: SetupPlan, t: Translate): SetupChange[] {
+export function manualMultiGapChanges(plan: SetupPlan, t: Translate): SetupChange[] {
   const where: Record<string, string> = {
     window: t("Window management › Window size"),
     grid: t("Window management › Grid"),
@@ -97,7 +97,7 @@ export function manualMultiAltChanges(plan: SetupPlan, t: Translate): SetupChang
 /**
  * O que só o PRO faz: na grátis, a lista aparece com os valores borrados
  * (regra C do dono: dá para ver que existe, não para copiar à mão). Sem o FPS
- * e os gráficos, que a grátis ajusta à mão (`manualMultiAltChanges`), e com a
+ * e os gráficos, que a grátis ajusta à mão (`manualMultiGapChanges`), e com a
  * linha das FastFlags de desempenho, que a grátis não lista uma a uma.
  */
 export function proOnlyChangesForFree(plan: SetupPlan, t: Translate, lang: string): SetupChange[] {
@@ -139,8 +139,8 @@ export function proChanges(plan: SetupPlan, t: Translate, lang: string, mainName
       title: t("Memory limit per window"),
       value: formatMemoryMb(plan.memoryLimitMb, lang),
       why: main
-        ? t("A window that grows past this gives memory back to Windows first, so Task Manager shows less. What Windows sets aside for it stays the same. MultiAlt never closes it for this. {{name}} has no limit.", { name: main })
-        : t("A window that grows past this gives memory back to Windows first, so Task Manager shows less. What Windows sets aside for it stays the same. MultiAlt never closes it for this."),
+        ? t("A window that grows past this gives memory back to Windows first, so Task Manager shows less. What Windows sets aside for it stays the same. MultiGap never closes it for this. {{name}} has no limit.", { name: main })
+        : t("A window that grows past this gives memory back to Windows first, so Task Manager shows less. What Windows sets aside for it stays the same. MultiGap never closes it for this."),
     });
   }
   if (plan.freeBackgroundMemory) {
@@ -186,7 +186,7 @@ export function freeUpSentence(drive: string, freeUpMb: number, moreAccounts: nu
     : t("Free about {{size}} on {{drive}} for about {{count}} more accounts.", { size, drive, count: moreAccounts });
 }
 
-/** O que só a pessoa muda no Windows. O MultiAlt nunca mexe nisto. */
+/** O que só a pessoa muda no Windows. O MultiGap nunca mexe nisto. */
 export function windowsChanges(plan: SetupPlan, t: Translate, lang: string): SetupChange[] {
   return plan.windowsTips.map((tip): SetupChange => {
     switch (tip.id) {

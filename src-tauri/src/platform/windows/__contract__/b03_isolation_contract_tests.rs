@@ -283,7 +283,7 @@ fn b03_wipe_targets_are_the_documented_ones() {
         assert!(has(s), "Full needs {s:?}");
     }
     // Backups kept by the app.
-    for s in ["Roblox Account Manager", "IsolationBackup", "PendingFastFlags.json", "ClientSettings", "ClientAppSettings.json", "GlobalBasicSettings_13.xml"] {
+    for s in ["MultiGap", "IsolationBackup", "PendingFastFlags.json", "ClientSettings", "ClientAppSettings.json", "GlobalBasicSettings_13.xml"] {
         assert!(has(s), "backup/restore needs {s:?}");
     }
     // Never: the sign-in/cookie files, the protocol handler keys, the whole user profile.

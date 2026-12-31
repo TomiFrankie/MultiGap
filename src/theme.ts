@@ -102,7 +102,7 @@ const ZINC_TAIL = "09090B E4E4E7 18181B D4D4D8 27272A 09090B 71717A";
 const PRESET_ROWS: PresetRow[] = [
   {
     id: "multialt",
-    label: "MultiAlt (Default)",
+    label: "MultiGap (Default)",
     palette: "16171B F2F3F5 25262C E6E8EC 2E3036 5865F2 3A3C44 FFFFFF 111214 F2F3F5 0E0F11 E6E8EC 2A2C32 111214 9BA0AB",
     accent: "#8F95FF",
   },
@@ -214,7 +214,7 @@ function themeFromRow(row: PresetRow): ThemeData {
   return theme;
 }
 
-/** The gallery of the Theme page, MultiAlt's own look first. */
+/** The gallery of the Theme page, MultiGap's own look first. */
 export const THEME_PRESETS: Array<{ id: string; label: string; theme: ThemeData }> = PRESET_ROWS.map((row) => ({
   id: row.id,
   label: row.label,

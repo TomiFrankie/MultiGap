@@ -225,7 +225,7 @@ const SUCCESS = [
   "启动此",
   "启动了",
   "由此应用启动",
-  "由 multialt 启动",
+  "由 multigap 启动",
   "为你保存",
   "逐个启动",
   "界面启动",
@@ -288,7 +288,7 @@ const SUCCESS = [
   "chưa lưu",
   "được khởi chạy",
   "khởi chạy bởi",
-  "do multialt khởi chạy",
+  "do multigap khởi chạy",
   "do ứng dụng này khởi chạy",
   // tailandês (leva de 19/11/2026)
   "บันทึก",

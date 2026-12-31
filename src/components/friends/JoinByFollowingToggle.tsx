@@ -9,9 +9,9 @@ import { tr, useTr } from "../../i18n/text";
  * fazia, em vez de pedir o servidor exato (`RequestGameJob` + Job ID).
  *
  * Por quê (14/10/2026): um usuário relatou CAPTCHA em toda entrada das alts no
- * MultiAlt, enquanto "entrar pelo amigo" no RAM antigo entrava sem nada. A
+ * MultiGap, enquanto "entrar pelo amigo" no RAM antigo entrava sem nada. A
  * diferença entre os dois era só essa: o antigo segue o usuário e o Roblox
- * escolhe; o MultiAlt pedia o servidor do amigo pelo Job ID.
+ * escolhe; o MultiGap pedia o servidor do amigo pelo Job ID.
  */
 export function useJoinByFollowing(): [boolean, (value: boolean) => void] {
   const store = useStore();

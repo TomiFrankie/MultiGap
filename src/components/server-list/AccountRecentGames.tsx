@@ -62,7 +62,7 @@ export interface AccountRecentGamesProps {
  * Os jogos recentes **de cada conta**, uma fileira por conta, como o
  * "Continue" do site do Roblox. Vêm do "Continuar" da página inicial: jogos em
  * que a conta entrou de qualquer lugar (app, site, celular), não só pelo
- * MultiAlt. A ordem das fileiras é a da seleção, não a de chegada.
+ * MultiGap. A ordem das fileiras é a da seleção, não a de chegada.
  */
 export function AccountRecentGames({
   userIds,
@@ -172,7 +172,7 @@ export function AccountRecentGames({
         <div className="min-w-0">
           <h3 className="gl-section-title">{t("Recently played by each account")}</h3>
           <p className="gl-section-text">
-            {t("From each account's Continue list on Roblox: games played from anywhere, not just MultiAlt.")}
+            {t("From each account's Continue list on Roblox: games played from anywhere, not just MultiGap.")}
           </p>
         </div>
         <Button

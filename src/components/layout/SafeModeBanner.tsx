@@ -53,7 +53,7 @@ export function SafeModeBanner() {
 
   const message = state.active
     ? t("Graphics safe mode is on")
-    : t("The next time MultiAlt opens it will use graphics safe mode");
+    : t("The next time MultiGap opens it will use graphics safe mode");
 
   return (
     <div className="app-banner items-center" data-tone="warn">

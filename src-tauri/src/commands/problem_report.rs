@@ -157,7 +157,7 @@ fn stop_reason_text_of(reason: ReconnectStopReason) -> &'static str {
         ReconnectStopReason::Locked => "Roblox wants a human check on the account",
         ReconnectStopReason::SessionExpired => "the login session expired",
         ReconnectStopReason::NoDestination => "no game to return to",
-        ReconnectStopReason::OpenedOutsideApp => "the account was opened outside MultiAlt",
+        ReconnectStopReason::OpenedOutsideApp => "the account was opened outside MultiGap",
         ReconnectStopReason::NoAccess => "Roblox does not let the account back in",
     }
 }
@@ -198,12 +198,12 @@ pub fn decision_for(record: &data::session_history::DropRecord, ctx: DecisionCon
         if ctx.app_closed_after {
             return (
                 "appClosed",
-                "No reconnect decision was recorded: MultiAlt was closed or restarted soon after this drop.".to_string(),
+                "No reconnect decision was recorded: MultiGap was closed or restarted soon after this drop.".to_string(),
             );
         }
         return (
             "notRecorded",
-            "Not recorded: this drop happened before MultiAlt started saving reconnect decisions (older version), or the account was not open through MultiAlt.".to_string(),
+            "Not recorded: this drop happened before MultiGap started saving reconnect decisions (older version), or the account was not open through MultiGap.".to_string(),
         );
     };
     let error = decision
@@ -250,11 +250,11 @@ pub fn decision_for(record: &data::session_history::DropRecord, ctx: DecisionCon
             ),
             Some("openedOutsideApp") => (
                 "stoppedOutsideApp",
-                "Stopped: the account was opened outside MultiAlt (for example from the website) meanwhile; MultiAlt never closes those.".to_string(),
+                "Stopped: the account was opened outside MultiGap (for example from the website) meanwhile; MultiGap never closes those.".to_string(),
             ),
             Some("noDestination") => (
                 "stoppedNoDestination",
-                "Stopped: MultiAlt did not know which game to send the account back to.".to_string(),
+                "Stopped: MultiGap did not know which game to send the account back to.".to_string(),
             ),
             Some("userStopped") => (
                 "stoppedByUser",
@@ -281,7 +281,7 @@ pub fn decision_for(record: &data::session_history::DropRecord, ctx: DecisionCon
             ),
             Some("outsideApp") => (
                 "notAttemptedOutsideApp",
-                "Not attempted: this Roblox window was opened outside MultiAlt (for example from the website); MultiAlt never closes or relaunches those.".to_string(),
+                "Not attempted: this Roblox window was opened outside MultiGap (for example from the website); MultiGap never closes or relaunches those.".to_string(),
             ),
             _ => ("notAttempted", "Not attempted (the reason was not recorded).".to_string()),
         },
@@ -476,13 +476,13 @@ fn problem_report_dir() -> std::path::PathBuf {
 /// Por quanto tempo um relatório ou zip gravado fica na pasta (os mais velhos saem no próximo "Save").
 const REPORT_KEEP_SECS: u64 = 7 * 24 * 60 * 60;
 
-/// Tira da pasta só o que o app gravou (`multialt-report-*`, `multialt-roblox-logs-*`) e passou do prazo. Arquivo de
+/// Tira da pasta só o que o app gravou (`multigap-report-*`, `multigap-roblox-logs-*`) e passou do prazo. Arquivo de
 /// outra origem fica; falha ao apagar é ignorada (a pasta só fica mais cheia).
 fn prune_old_reports(dir: &std::path::Path, now: std::time::SystemTime) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        if !(name.starts_with("multialt-report-") || name.starts_with("multialt-roblox-logs-")) {
+        if !(name.starts_with("multigap-report-") || name.starts_with("multigap-roblox-logs-")) {
             continue;
         }
         let old = entry
@@ -498,7 +498,7 @@ fn prune_old_reports(dir: &std::path::Path, now: std::time::SystemTime) {
 }
 
 fn problem_report_file_name(now: chrono::DateTime<chrono::Local>) -> String {
-    format!("multialt-report-{}.txt", now.format("%Y-%m-%d_%H-%M-%S"))
+    format!("multigap-report-{}.txt", now.format("%Y-%m-%d_%H-%M-%S"))
 }
 
 /// Grava o texto completo do relatório (o que a tela montou) e devolve o caminho.
@@ -698,7 +698,7 @@ pub fn prepare_roblox_logs(
         let modified = chrono::DateTime::from_timestamp_millis(source.modified_ms)
             .map_or_else(String::new, |t| t.format("%Y-%m-%d %H:%M:%S UTC").to_string());
         info.push(format!(
-            "{name}\n  account: {}\n  last written: {modified}\n  lines: {}{}\n  MultiAlt reads it as: {}\n",
+            "{name}\n  account: {}\n  last written: {modified}\n  lines: {}{}\n  MultiGap reads it as: {}\n",
             label.as_deref().unwrap_or("unknown (the log never said which account joined)"),
             source.text.lines().count(),
             if source.truncated { " (only the end of the file)" } else { "" },
@@ -713,7 +713,7 @@ pub fn prepare_roblox_logs(
 }
 
 fn roblox_log_export_file_name(now: chrono::DateTime<chrono::Local>) -> String {
-    format!("multialt-roblox-logs-{}.zip", now.format("%Y-%m-%d_%H-%M-%S"))
+    format!("multigap-roblox-logs-{}.zip", now.format("%Y-%m-%d_%H-%M-%S"))
 }
 
 /// Grava o `.zip` (o `info.txt` primeiro, depois cada log).
@@ -812,7 +812,7 @@ async fn export_roblox_logs(app: tauri::AppHandle, redact: bool) -> Result<Roblo
         })
         .collect();
     let header = format!(
-        "MultiAlt {} ({}) - Roblox logs of the last 24 hours",
+        "MultiGap {} ({}) - Roblox logs of the last 24 hours",
         app.package_info().version,
         edition_label(RUNNING_FEATURE_CHANNEL)
     );
@@ -893,7 +893,7 @@ mod roblox_log_export_tests {
             // Conta que não está salva (cliente aberto pelo site).
             source("0.748_B_Player_2_last.log", log(990_001_234, "SomeoneElse", 222)),
         ];
-        let out = prepare_roblox_logs(&sources, &saved(), true, "MultiAlt 3.0.1 (PRO)", NOW);
+        let out = prepare_roblox_logs(&sources, &saved(), true, "MultiGap 3.0.1 (PRO)", NOW);
         assert_eq!(out.files.len(), 2);
         for (name, text) in &out.files {
             for secret in [
@@ -949,17 +949,17 @@ mod roblox_log_export_tests {
                 ..source("c_Player_3_last.log", no_join)
             },
         ];
-        let out = prepare_roblox_logs(&sources, &saved(), true, "MultiAlt 3.0.1 (PRO)", NOW);
-        assert!(out.info.starts_with("MultiAlt 3.0.1 (PRO)\n"));
+        let out = prepare_roblox_logs(&sources, &saved(), true, "MultiGap 3.0.1 (PRO)", NOW);
+        assert!(out.info.starts_with("MultiGap 3.0.1 (PRO)\n"));
         assert!(out.info.contains("were removed"));
         assert!(out.info.contains("01-account-1-a_Player_1_last.log\n  account: Account 1"));
-        assert!(out.info.contains("MultiAlt reads it as: dropped (code 277, noticed by a line in the log)"));
+        assert!(out.info.contains("MultiGap reads it as: dropped (code 277, noticed by a line in the log)"));
         // O mesmo dono nos dois logs: o mesmo rótulo.
         assert!(out.info.contains("02-account-1-b_Player_2_last.log\n  account: Account 1"));
-        assert!(out.info.contains("MultiAlt reads it as: in a game"));
+        assert!(out.info.contains("MultiGap reads it as: in a game"));
         assert!(out.info.contains("03-unknown-account-c_Player_3_last.log\n  account: unknown"));
         assert!(out.info.contains("(only the end of the file)"));
-        assert!(out.info.contains("MultiAlt reads it as: not in a game"));
+        assert!(out.info.contains("MultiGap reads it as: not in a game"));
     }
 
     #[test]
@@ -1062,7 +1062,7 @@ mod roblox_log_export_tests {
         let mut text = String::new();
         std::io::Read::read_to_string(&mut zip.by_name("02-account-2-b.log").unwrap(), &mut text).unwrap();
         assert_eq!(text, "two\n");
-        assert!(path.file_name().unwrap().to_string_lossy().starts_with("multialt-roblox-logs-"));
+        assert!(path.file_name().unwrap().to_string_lossy().starts_with("multigap-roblox-logs-"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
@@ -1215,7 +1215,7 @@ mod problem_report_tests {
     #[test]
     fn the_report_file_is_named_by_date_in_its_own_folder() {
         let at = chrono::TimeZone::with_ymd_and_hms(&chrono::Local, 2026, 11, 15, 9, 5, 7).unwrap();
-        assert_eq!(problem_report_file_name(at), "multialt-report-2026-11-15_09-05-07.txt");
+        assert_eq!(problem_report_file_name(at), "multigap-report-2026-11-15_09-05-07.txt");
         // Dono, 29/11/2026: "tem que abrir uma pasta onde só tem ele". Os logs do app ficam em `logs`; o relatório e o
         // zip dos logs do Roblox, numa pasta só deles.
         assert!(problem_report_dir().ends_with("problem-reports"));
@@ -1226,19 +1226,19 @@ mod problem_report_tests {
         let dir = std::env::temp_dir().join(format!("ram-report-prune-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        for name in ["multialt-report-old.txt", "multialt-roblox-logs-old.zip", "multialt-report-new.txt", "notes.txt"] {
+        for name in ["multigap-report-old.txt", "multigap-roblox-logs-old.zip", "multigap-report-new.txt", "notes.txt"] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         let now = std::time::SystemTime::now();
         let old = now - std::time::Duration::from_secs(REPORT_KEEP_SECS + 60);
-        for name in ["multialt-report-old.txt", "multialt-roblox-logs-old.zip", "notes.txt"] {
+        for name in ["multigap-report-old.txt", "multigap-roblox-logs-old.zip", "notes.txt"] {
             std::fs::File::options().write(true).open(dir.join(name)).unwrap().set_modified(old).unwrap();
         }
         prune_old_reports(&dir, now);
         let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
         left.sort();
         // Só o que o app gravou e já passou do prazo sai; arquivo de outra origem fica.
-        assert_eq!(left, ["multialt-report-new.txt", "notes.txt"]);
+        assert_eq!(left, ["multigap-report-new.txt", "notes.txt"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

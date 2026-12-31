@@ -1,5 +1,5 @@
 // Miniaturas ao vivo do DWM (a mesma do Alt+Tab) das janelas do Roblox, por
-// cima de uma janela do MultiAlt. Nasceu na Live (pedido do dono, 28/10/2026);
+// cima de uma janela do MultiGap. Nasceu na Live (pedido do dono, 28/10/2026);
 // desde 06/12/2026 (lote de referência, frente A) é grátis, porque o preview
 // da Sessão também a usa. Só a janela separada da Live (commands/live_view.rs)
 // continua PRO. Ver docs/features/live.md e docs/features/session-preview.md.

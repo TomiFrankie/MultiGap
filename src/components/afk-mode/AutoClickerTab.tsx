@@ -76,7 +76,7 @@ export function AutoClickerTab({ targetUserIds }: { targetUserIds?: number[] }) 
       setPoints([point]);
     } catch (reason) {
       // Esc, botão direito ou 30 s: cancelado, sem frase.
-      if (String(reason) !== "cancelled") setError(t("Click inside the window of an account opened by MultiAlt."));
+      if (String(reason) !== "cancelled") setError(t("Click inside the window of an account opened by MultiGap."));
     } finally {
       setMarking(false);
     }

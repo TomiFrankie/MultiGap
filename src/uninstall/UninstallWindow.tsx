@@ -19,7 +19,7 @@ import {
 } from "./uninstallFlow";
 
 /**
- * A tela de desinstalação (`MultiAlt.exe --uninstall`, janela `uninstall`):
+ * A tela de desinstalação (`MultiGap.exe --uninstall`, janela `uninstall`):
  * escolher o que apagar, confirmar, apagar, tirar o programa. Backend em
  * src-tauri/src/uninstall/app.rs; regras em docs/features/uninstall.md.
  */
@@ -55,13 +55,13 @@ const CHOICE_TEXT: Record<UninstallChoice, { title: string; description: string 
   everything: {
     title: "Delete everything",
     description:
-      "Deletes everything MultiAlt left on this PC: accounts, settings, history, logs, caches, the Roblox builds the app downloaded and the Windows startup entry. A reinstall starts clean.",
+      "Deletes everything MultiGap left on this PC: accounts, settings, history, logs, caches, the Roblox builds the app downloaded and the Windows startup entry. A reinstall starts clean.",
   },
 };
 
 function errorText(t: ReturnType<typeof useTr>, error: unknown): string {
   const code = String(error);
-  if (code.includes("UNINSTALL_APP_STILL_OPEN")) return t("MultiAlt is still open. Close it from the tray icon (Exit) and try again.");
+  if (code.includes("UNINSTALL_APP_STILL_OPEN")) return t("MultiGap is still open. Close it from the tray icon (Exit) and try again.");
   if (code.includes("UNINSTALL_NOT_CONFIRMED")) return t("Confirm first that you understand this cannot be undone.");
   if (code.includes("UNINSTALL_BUSY")) return t("Already deleting. Wait a moment.");
   return t("Could not finish: {{error}}", { error: code });
@@ -145,7 +145,7 @@ export function UninstallWindow() {
 
   return (
     <div className="flex h-screen flex-col gap-4 overflow-y-auto p-6" style={{ background: "var(--app-bg)", color: "var(--app-fg)" }}>
-      <h1 className="text-lg font-semibold">{t("Uninstall MultiAlt")}</h1>
+      <h1 className="text-lg font-semibold">{t("Uninstall MultiGap")}</h1>
 
       {overview?.testMode ? (
         <SettingsCallout tone="info">
@@ -154,7 +154,7 @@ export function UninstallWindow() {
       ) : null}
       {overview?.otherInstanceRunning ? (
         <SettingsCallout tone="amber">
-          {t("Waiting for MultiAlt to close. If it stays open, close it from the tray icon (Exit).")}
+          {t("Waiting for MultiGap to close. If it stays open, close it from the tray icon (Exit).")}
         </SettingsCallout>
       ) : null}
       {error ? <SettingsCallout tone="danger">{error}</SettingsCallout> : null}
@@ -219,7 +219,7 @@ export function UninstallWindow() {
           <SettingsCallout tone="danger">
             <strong>{t("Saved passwords cannot be recovered.")}</strong>{" "}
             {t(
-              "Accounts created by MultiAlt have no email, so Roblox support cannot recover them either. Write down any password you still need before you continue."
+              "Accounts created by MultiGap have no email, so Roblox support cannot recover them either. Write down any password you still need before you continue."
             )}
           </SettingsCallout>
           <p className="text-sm">{t(CHOICE_TEXT[choice].description)}</p>
@@ -249,7 +249,7 @@ export function UninstallWindow() {
           </p>
           {report.keptSettingsRestore ? (
             <SettingsCallout tone="info">
-              {t("Roblox was open, so the copy of your Roblox settings that MultiAlt still had to put back was kept.")}
+              {t("Roblox was open, so the copy of your Roblox settings that MultiGap still had to put back was kept.")}
             </SettingsCallout>
           ) : null}
           {problems(report).length > 0 ? (
@@ -267,7 +267,7 @@ export function UninstallWindow() {
           ) : null}
           {manualRemoval || !report.canRemoveProgram ? (
             <SettingsCallout tone="info">
-              {t("To remove the program, open Windows Settings › Apps, find MultiAlt and choose Uninstall.")}
+              {t("To remove the program, open Windows Settings › Apps, find MultiGap and choose Uninstall.")}
             </SettingsCallout>
           ) : null}
           <div className="mt-auto flex justify-end gap-2">

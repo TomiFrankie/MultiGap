@@ -225,10 +225,10 @@ export function awayEventText(event: AwayEvent, t: Translate): AwayEventText {
       return {
         text:
           event.afk && event.recordings
-            ? t("You shook the mouse, so MultiAlt stopped AFK mode and the recording.")
+            ? t("You shook the mouse, so MultiGap stopped AFK mode and the recording.")
             : event.recordings
-              ? t("You shook the mouse, so MultiAlt stopped the recording.")
-              : t("You shook the mouse, so MultiAlt stopped AFK mode."),
+              ? t("You shook the mouse, so MultiGap stopped the recording.")
+              : t("You shook the mouse, so MultiGap stopped AFK mode."),
         tone: "problem",
       };
     case "rejoinFailed":

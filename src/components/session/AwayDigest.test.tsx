@@ -86,7 +86,7 @@ describe("AwayDigestCard (página Session)", () => {
       awayEvents: [{ id: 1, kind: "emergencyStop", userId: null, atMs: T0, afk: true, recordings: false }],
     });
     render(<AwayDigestCard />);
-    expect(screen.getByTestId("away-event")).toHaveTextContent("You shook the mouse, so MultiAlt stopped AFK mode.");
+    expect(screen.getByTestId("away-event")).toHaveTextContent("You shook the mouse, so MultiGap stopped AFK mode.");
   });
 });
 

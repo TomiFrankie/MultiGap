@@ -122,7 +122,7 @@ describe("UpdateDialog — surface", () => {
   it("names the automatic install without an edition", () => {
     setInvokeMap({ download_selected_update: () => new Promise(() => {}) });
     open({ version: "0.1.6", featureChannel: "standard", autoInstall: true });
-    expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiAlt");
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiGap");
     expect(document.body.textContent ?? "").not.toMatch(/edition/i);
   });
 
@@ -145,7 +145,7 @@ describe("UpdateDialog — release notes from GitHub", () => {
       `${REPO_API_URL}/releases/tags/v0.1.7`,
       `${REPO_API_URL}/compare/${encodeURIComponent("v0.1.6")}...${encodeURIComponent("v0.1.7")}`,
     ]);
-    expect(REPO_API_URL).toBe("https://api.github.com/repos/luanmacea/MultiAlt");
+    expect(REPO_API_URL).toBe("https://api.github.com/repos/TomiFrankie/MultiGap");
     for (const call of fetchMock.mock.calls) {
       const init = call[1] as RequestInit;
       expect(init.headers).toEqual({ Accept: "application/vnd.github+json" });
@@ -400,9 +400,9 @@ describe("UpdateDialog — install", () => {
     const started = performance.now();
     await userEvent.click(await screen.findByRole("button", { name: "Install and reopen" }));
 
-    expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiAlt");
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiGap");
     expect(screen.getByRole("status")).toHaveTextContent("Installing v0.1.7");
-    expect(screen.getByText("MultiAlt will close and open again by itself in a few seconds.")).toBeInTheDocument();
+    expect(screen.getByText("MultiGap will close and open again by itself in a few seconds.")).toBeInTheDocument();
     expect(screen.getByText("Your accounts and settings stay where they are.")).toBeInTheDocument();
     expect(screen.queryByText("v0.1.7")).toBeNull();
     expect(screen.queryByText("Release Notes")).toBeNull();

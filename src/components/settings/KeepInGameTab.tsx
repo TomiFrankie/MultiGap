@@ -75,7 +75,7 @@ export function KeepInGameTab({ s }: { s: UseSettingsReturn }) {
             checked={s.get("General", "ReconnectSameServer", "true") !== "false"}
             onChange={(v) => s.setBool("General", "ReconnectSameServer", v)}
             label="Reconnect to the same server"
-            description="On: a dropped account goes back to the exact server it was in. Some games move you to another server or place right after you join, and Roblox refuses to let you back into that exact server (a 'you don't have permission' error). MultiAlt already rejoins the game instead when it sees that happen. Turn this off to always rejoin the game and let Roblox pick the server."
+            description="On: a dropped account goes back to the exact server it was in. Some games move you to another server or place right after you join, and Roblox refuses to let you back into that exact server (a 'you don't have permission' error). MultiGap already rejoins the game instead when it sees that happen. Turn this off to always rejoin the game and let Roblox pick the server."
           />
           {/* commands/reconnect.rs `parse_reconnect_delays` (dono, 28/11/2026): a
               lista de esperas entre tentativas; a última se repete, mínimo 5 s. */}
@@ -83,7 +83,7 @@ export function KeepInGameTab({ s }: { s: UseSettingsReturn }) {
             value={s.get("General", "ReconnectDelays", RECONNECT_DELAYS_DEFAULT)}
             onChange={(v) => s.set("General", "ReconnectDelays", v)}
             label="Wait before each reconnect try"
-            description="Seconds before each try, in order. The last one repeats until the account is back. You can also write 30s, 2m or 1h. Minimum 5 seconds. When Roblox refuses entry or the server is full, MultiAlt still waits longer."
+            description="Seconds before each try, in order. The last one repeats until the account is back. You can also write 30s, 2m or 1h. Minimum 5 seconds. When Roblox refuses entry or the server is full, MultiGap still waits longer."
             placeholder={RECONNECT_DELAYS_DEFAULT}
             pattern={/[^0-9smhinSMHIN,; ]/g}
           />
@@ -93,7 +93,7 @@ export function KeepInGameTab({ s }: { s: UseSettingsReturn }) {
             checked={s.get("General", "ReconnectPresenceCheck", "true") !== "false"}
             onChange={(v) => s.setBool("General", "ReconnectPresenceCheck", v)}
             label="Double-check with Roblox that accounts are still in the game"
-            description="A safety net for clients whose Roblox log cannot be read. Every few minutes MultiAlt asks Roblox about that account alone, with its own sign-in. After three answers in a row saying it is not in a game, the account is reconnected."
+            description="A safety net for clients whose Roblox log cannot be read. Every few minutes MultiGap asks Roblox about that account alone, with its own sign-in. After three answers in a row saying it is not in a game, the account is reconnected."
           />
           {/* commands/memory_growth.rs (ideia 56): desligado por padrão. Só
               contas com a reconexão ligada (é ela que traz de volta), uma de
@@ -102,7 +102,7 @@ export function KeepInGameTab({ s }: { s: UseSettingsReturn }) {
             checked={s.getBool("General", "MemoryGrowthRestart")}
             onChange={(v) => s.setBool("General", "MemoryGrowthRestart", v)}
             label="Restart a client whose memory keeps growing"
-            description="When a client's memory grows several times over since it joined the game (a memory leak), MultiAlt closes it and auto-reconnect brings it back to the same server. One client at a time, never the window you're using, only accounts with auto-reconnect on and windows MultiAlt opened."
+            description="When a client's memory grows several times over since it joined the game (a memory leak), MultiGap closes it and auto-reconnect brings it back to the same server. One client at a time, never the window you're using, only accounts with auto-reconnect on and windows MultiGap opened."
           />
           {s.getBool("General", "MemoryGrowthRestart") && (
             <NumberField
@@ -126,7 +126,7 @@ export function KeepInGameTab({ s }: { s: UseSettingsReturn }) {
             checked={s.getBool("General", "DropNotification")}
             onChange={(v) => s.setBool("General", "DropNotification", v)}
             label="Show a Windows notification when an account drops"
-            description="A Windows notification with the account and the reason, as soon as MultiAlt sees the drop. Nothing leaves your PC. Windows' Do not disturb hides it."
+            description="A Windows notification with the account and the reason, as soon as MultiGap sees the drop. Nothing leaves your PC. Windows' Do not disturb hides it."
           />
         </SettingsGroup>
       )}

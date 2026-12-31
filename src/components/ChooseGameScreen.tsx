@@ -1056,7 +1056,7 @@ export function ChooseGameScreen() {
     {
       id: "recent",
       label: t("Recent"),
-      hint: t("Games opened by MultiAlt and, below, the games each selected account played recently on Roblox. Click a game to see its servers, or hover it to play directly."),
+      hint: t("Games opened by MultiGap and, below, the games each selected account played recently on Roblox. Click a game to see its servers, or hover it to play directly."),
     },
     {
       id: "servers",
@@ -1077,7 +1077,7 @@ export function ChooseGameScreen() {
     {
       id: "webview",
       label: t("Webview"),
-      hint: t("roblox.com inside MultiAlt, signed in as the first selected account. Play and Join open that account through MultiAlt, never through the Roblox installer."),
+      hint: t("roblox.com inside MultiGap, signed in as the first selected account. Play and Join open that account through MultiGap, never through the Roblox installer."),
     },
   ];
   const activeTabDef = TABS.find((tab) => tab.id === activeTab);
@@ -1199,7 +1199,7 @@ export function ChooseGameScreen() {
         )}
         {activeTab === "recent" && (
           <div className="cg-pane cg-pane-scroll">
-            {/* Em cima, os jogos abertos pelo MultiAlt (a lista de sempre);
+            {/* Em cima, os jogos abertos pelo MultiGap (a lista de sempre);
                 embaixo, os recentes de cada conta no Roblox, como a aba Amigos. */}
             <section data-testid="recent-opened-by-app">
               <RecentTab

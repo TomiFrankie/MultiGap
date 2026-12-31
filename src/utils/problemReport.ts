@@ -92,9 +92,9 @@ export function problemReportDraft(input: ProblemReportInput, options: { withhol
   const accountIndex = new Map<number, number>();
   accounts.forEach((a, i) => accountIndex.set(a.UserID, i + 1));
 
-  const lines: string[] = ["### Diagnostic summary (anonymised by MultiAlt)", ""];
+  const lines: string[] = ["### Diagnostic summary (anonymised by MultiGap)", ""];
   if (env) {
-    lines.push(`- App: MultiAlt ${env.version} (${env.edition} edition)`);
+    lines.push(`- App: MultiGap ${env.version} (${env.edition} edition)`);
     lines.push(`- OS: ${env.os}`);
   }
   lines.push(`- Accounts saved: ${accounts.length}`);

@@ -9,7 +9,7 @@ const EVENTS = ["pointerdown", "keydown", "wheel"] as const;
 /**
  * Item 16 da referência: com intervalo acima de 10 min, o Modo AFK dá um toque em
  * todas as contas ~30 s depois de ligar (`initial_press_at_ms` em
- * `commands/afk.rs`). Enquanto a pessoa ainda usa o MultiAlt, o toque espera:
+ * `commands/afk.rs`). Enquanto a pessoa ainda usa o MultiGap, o toque espera:
  * o ciclo traz cada janela do Roblox para frente e tiraria o foco dela.
  *
  * "Uso" é só nesta janela do app, pelos eventos do DOM. O app nunca lê

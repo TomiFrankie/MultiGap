@@ -45,12 +45,12 @@ pub struct NewAccountsSaveState {
 /// Cabeçalho do arquivo de resgate, escrito só quando ele é criado. Linhas que
 /// começam com `#` são ignoradas pelo import.
 const UNSAVED_ACCOUNTS_HEADER: &str = "\
-# MultiAlt: accounts that were created on Roblox but could not be saved in the account list.
+# MultiGap: accounts that were created on Roblox but could not be saved in the account list.
 # Each account is one line: username:password:cookie
-# Restart MultiAlt, import this file in Add > Import Accounts > Import with cookies,
+# Restart MultiGap, import this file in Add > Import Accounts > Import with cookies,
 # check that the accounts are in the list, then delete this file (it is not encrypted).
 # Lines with only username:password (no cookie) are possible accounts: the sign-up ended
-# before MultiAlt saw the account, so it may or may not exist. Try them in
+# before MultiGap saw the account, so it may or may not exist. Try them in
 # Add > Import Accounts > Import with user:pass.
 ";
 
@@ -174,7 +174,7 @@ impl AccountStore {
         let kept: Vec<UnsavedAccount> = open
             .iter()
             .map(|(_, username, password)| {
-                self.rescue_possible_account(username, password, "MultiAlt closed before the sign-up finished")
+                self.rescue_possible_account(username, password, "MultiGap closed before the sign-up finished")
             })
             .collect();
         if kept.iter().all(|k| k.rescue_file.is_some()) && self.signup_pending_path().exists() {

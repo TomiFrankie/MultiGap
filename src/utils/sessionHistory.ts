@@ -116,7 +116,7 @@ export function sessionEndLabel(session: SessionRecord, t: Translate): SessionEn
     case "closed":
       return { label: t("Client closed"), detail: "", tone: "muted" };
     case "appClosed":
-      return { label: t("MultiAlt was closed"), detail: "", tone: "muted" };
+      return { label: t("MultiGap was closed"), detail: "", tone: "muted" };
     case "unknown":
       return { label: t("No end recorded"), detail: "", tone: "muted" };
     case "moderated":

@@ -1,5 +1,5 @@
 //! Discord Rich Presence (docs/features/discord-presence.md): a linha "Playing
-//! MultiAlt" no perfil do Discord, desligada por padrão e **sem ID de app**
+//! MultiGap" no perfil do Discord, desligada por padrão e **sem ID de app**
 //! (o app do Discord é do dono: decisão D5 do lote RAM+). Sem ID válido o
 //! canal nem é aberto.
 //!

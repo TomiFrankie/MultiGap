@@ -13,7 +13,7 @@ import type { UninstallOverview, UninstallReport } from "./uninstallFlow";
 function overview(partial: Partial<UninstallOverview> = {}): UninstallOverview {
   return {
     language: null,
-    dataDir: "C:\\Users\\me\\AppData\\Local\\Roblox Account Manager",
+    dataDir: "C:\\Users\\me\\AppData\\Local\\MultiGap",
     testMode: false,
     otherInstanceRunning: false,
     robloxRunning: true,
@@ -100,10 +100,10 @@ describe("Uninstall screen", () => {
     expect(screen.getByRole("list", { name: "What will be deleted" })).toHaveTextContent("Saved accounts and their key");
   });
 
-  it("waits while another MultiAlt is open", async () => {
+  it("waits while another MultiGap is open", async () => {
     current = overview({ otherInstanceRunning: true });
     render(<UninstallWindow />);
-    await screen.findByText(/Waiting for MultiAlt to close/);
+    await screen.findByText(/Waiting for MultiGap to close/);
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     current = overview({ otherInstanceRunning: false });
     await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled(), { timeout: 3000 });

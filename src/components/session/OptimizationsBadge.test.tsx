@@ -40,7 +40,7 @@ describe("OptimizationsBadge", () => {
     });
     render(<OptimizationsBadge userId={1} />);
     expect(screen.getByTestId("session-optimizations-1")).toHaveAccessibleName(
-      "Opened from the website: MultiAlt doesn't optimize this client.",
+      "Opened from the website: MultiGap doesn't optimize this client.",
     );
   });
 
@@ -72,6 +72,6 @@ describe("OptimizationsBadge", () => {
     );
     expect(screen.getByTestId("session-optimizations-1")).toHaveTextContent("1 optimization applied");
     expect(screen.getByTestId("session-optimizations-2")).toHaveTextContent("No optimizations applied");
-    expect(screen.getByTestId("session-optimizations-3")).toHaveTextContent("Not optimized by MultiAlt");
+    expect(screen.getByTestId("session-optimizations-3")).toHaveTextContent("Not optimized by MultiGap");
   });
 });

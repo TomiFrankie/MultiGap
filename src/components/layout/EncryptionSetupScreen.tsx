@@ -105,7 +105,7 @@ export function EncryptionSetupScreen() {
               onSelect={() => setMethod("password")}
               icon={<LockKeyhole size={16} strokeWidth={2} aria-hidden="true" />}
               title={t("Password lock (recommended)")}
-              description={t("Use a password to encrypt AccountData.json. You'll enter it when MultiAlt starts.")}
+              description={t("Use a password to encrypt AccountData.json. You'll enter it when MultiGap starts.")}
             />
             <MethodChoice
               selected={method === "default"}

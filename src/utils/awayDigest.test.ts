@@ -164,7 +164,7 @@ describe("awayEventText", () => {
       "AFK send failed: boom"
     );
     expect(text({ kind: "emergencyStop", userId: null, atMs: 0, afk: true, recordings: false }).text).toBe(
-      "You shook the mouse, so MultiAlt stopped AFK mode."
+      "You shook the mouse, so MultiGap stopped AFK mode."
     );
     expect(text({ kind: "rejoinFailed", userId: 1, atMs: 0, error: "no build" }).text).toBe(
       "Auto Rejoin could not reopen it: no build"

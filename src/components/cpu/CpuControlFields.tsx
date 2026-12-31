@@ -175,7 +175,7 @@ function useCpuFields(): { intro: string; fields: CpuField[]; gpuNote: string } 
   ];
 
   return {
-    intro: t("Only windows MultiAlt opened; each account can change both in the In game list."),
+    intro: t("Only windows MultiGap opened; each account can change both in the In game list."),
     fields,
     gpuNote: t(
       "There is no GPU limit: Windows has no safe way to cap one program's graphics card use. Lower the account's FPS to lower its GPU use."

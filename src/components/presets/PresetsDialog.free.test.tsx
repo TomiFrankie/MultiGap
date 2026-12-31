@@ -82,7 +82,7 @@ describe("Launch presets in the free build", () => {
     expect(invokeMock).not.toHaveBeenCalledWith("close_preset_clients", expect.anything());
     // Nada de "Opens …" nem do aviso de horário que só a PRO cumpre.
     expect(within(row).queryByText(/Opens|Closes/)).toBeNull();
-    expect(screen.queryByText("Schedules run only while MultiAlt is open.")).toBeNull();
+    expect(screen.queryByText("Schedules run only while MultiGap is open.")).toBeNull();
   });
 
   it("never offers Close them, even if a row said windows were open", async () => {

@@ -194,7 +194,7 @@ export function DropReportLocked() {
           <h3 className="drop-card-title">{t("Diagnosis")}</h3>
           {/* Frases de exemplo (as de sempre), não conclusões de verdade. */}
           <div className="drop-locked-blur mt-2" data-example="">
-            <p className="text-[13px] font-semibold text-[var(--ink)]">{t("Your connection dropped, not MultiAlt")}</p>
+            <p className="text-[13px] font-semibold text-[var(--ink)]">{t("Your connection dropped, not MultiGap")}</p>
             <p className="text-[12px] theme-muted">{t("8 of 9 connection drops hit all your accounts in the same minute.")}</p>
             <p className="mt-2 text-[13px] font-semibold text-[var(--ink)]">{t("Drops come after a similar time in game")}</p>
             <p className="text-[12px] theme-muted">{t("6 of 7 drops happened after about 3h 00m in game.")}</p>

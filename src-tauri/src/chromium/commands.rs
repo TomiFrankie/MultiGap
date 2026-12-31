@@ -441,7 +441,7 @@ pub fn is_browser_ready(app: AppHandle) -> bool {
     is_installed(&app)
 }
 
-/// Downloads MultiAlt's browser (`force`: throw the current copy away first).
+/// Downloads MultiGap's browser (`force`: throw the current copy away first).
 /// Never the custom path nor the PC's browser: this is the button that fixes
 /// the download.
 #[tauri::command]

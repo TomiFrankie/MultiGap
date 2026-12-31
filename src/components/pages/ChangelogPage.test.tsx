@@ -20,7 +20,7 @@ function release(tag: string, publishedAt: string, items: string[]) {
   return {
     tag_name: tag,
     published_at: publishedAt,
-    html_url: `https://github.com/luanmacea/MultiAlt/releases/tag/${tag}`,
+    html_url: `https://github.com/TomiFrankie/MultiGap/releases/tag/${tag}`,
     draft: false,
     prerelease: false,
     body: ["## What's Changed", ...items.map((i) => `- ${i}`), "", "## Contributors", "[@a](https://github.com/a)"].join("\n"),
@@ -30,7 +30,7 @@ function release(tag: string, publishedAt: string, items: string[]) {
 const RELEASES = [
   release("v0.1.11-beta", "2026-10-05T12:00:00Z", ["Faster account list"]),
   release("v0.1.10-beta", "2026-10-03T12:00:00Z", ["New menu on the left", "New language: Spanish"]),
-  release("v0.1.9-beta", "2026-10-02T12:00:00Z", ["Rename to MultiAlt"]),
+  release("v0.1.9-beta", "2026-10-02T12:00:00Z", ["Rename to MultiGap"]),
 ];
 
 function ok(data: unknown) {
@@ -93,7 +93,7 @@ describe("ChangelogPage", () => {
     expect(within(current).getByText("New menu on the left")).toBeInTheDocument();
     expect(within(current).getByText("New language: Spanish")).toBeInTheDocument();
     expect(within(current).getByText("October 3, 2026")).toBeInTheDocument();
-    expect(within(oldest).getByText("Rename to MultiAlt")).toBeInTheDocument();
+    expect(within(oldest).getByText("Rename to MultiGap")).toBeInTheDocument();
     // Sem contribuidores nem cabeçalho técnico: só a lista.
     expect(screen.queryByText(/Contributors/)).not.toBeInTheDocument();
   });
@@ -108,7 +108,7 @@ describe("ChangelogPage", () => {
         withKind(release("v0.1.11-beta", "2026-10-05T12:00:00Z", ["Fixed: slow account list"]), "fix"),
         withKind(release("v0.1.10-beta", "2026-10-03T12:00:00Z", ["New menu on the left"]), "feature"),
         // Release antiga, com títulos de PR: sem selo.
-        release("v0.1.9-beta", "2026-10-02T12:00:00Z", ["Rename to MultiAlt by @a in #15"]),
+        release("v0.1.9-beta", "2026-10-02T12:00:00Z", ["Rename to MultiGap by @a in #15"]),
       ])
     );
     renderPage();
@@ -231,7 +231,7 @@ describe("ChangelogPage", () => {
     renderPage();
     await waitFor(() => expect(entries()).toHaveLength(3));
     await userEvent.click(screen.getByRole("button", { name: "See every version on GitHub" }));
-    expect(open).toHaveBeenCalledWith("https://github.com/luanmacea/MultiAlt/releases", "_blank");
+    expect(open).toHaveBeenCalledWith("https://github.com/TomiFrankie/MultiGap/releases", "_blank");
     open.mockRestore();
   });
 

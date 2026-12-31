@@ -21,7 +21,7 @@ export const AFK_INITIAL_PRESS_QUIET_MS = 30_000;
 const AFK_INITIAL_PRESS_SLACK_MS = 1_500;
 
 /**
- * O toque inicial foi adiado porque a pessoa usou o MultiAlt (cada uso joga o
+ * O toque inicial foi adiado porque a pessoa usou o MultiGap (cada uso joga o
  * toque para "agora + 30 s"). Aí a contagem voltaria a 0:30 a cada clique — um
  * número falso — e o cartão diz só "when idle" (dono, 07/12/2026).
  */

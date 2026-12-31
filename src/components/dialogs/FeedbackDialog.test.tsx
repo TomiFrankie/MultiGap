@@ -107,7 +107,7 @@ describe("FeedbackDialog", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: /Add a diagnostic summary/ }));
 
     const preview = screen.getByRole("textbox", { name: "Summary preview" }) as HTMLTextAreaElement;
-    await waitFor(() => expect(preview.value).toContain("MultiAlt 1.7.0 (standard edition)"));
+    await waitFor(() => expect(preview.value).toContain("MultiGap 1.7.0 (standard edition)"));
     expect(preview.value).toContain("- internet: ok (reachable)");
     for (const leak of ["VerySecretName", "424242", "winuser", "0f8fad5b", SAVED_PASSWORD]) {
       expect(preview.value, leak).not.toContain(leak);
@@ -135,7 +135,7 @@ describe("FeedbackDialog", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: /Add a diagnostic summary/ }));
 
     const preview = screen.getByRole("textbox", { name: "Summary preview" }) as HTMLTextAreaElement;
-    await waitFor(() => expect(preview.value).toContain("MultiAlt 1.7.0 (standard edition)"));
+    await waitFor(() => expect(preview.value).toContain("MultiGap 1.7.0 (standard edition)"));
     expect(preview.value).not.toContain(SAVED_PASSWORD);
     expect(preview.value).not.toContain("it was refused");
     expect(preview.value).toContain("(left out: they could not be checked against the saved credentials)");
@@ -148,7 +148,7 @@ describe("FeedbackDialog", () => {
     await openReportStep();
     await userEvent.click(screen.getByRole("checkbox", { name: /Add a diagnostic summary/ }));
     const preview = screen.getByRole("textbox", { name: "Summary preview" }) as HTMLTextAreaElement;
-    await waitFor(() => expect(preview.value).toContain("MultiAlt"));
+    await waitFor(() => expect(preview.value).toContain("MultiGap"));
 
     expect(writeText).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: /Copy summary/ }));
@@ -164,7 +164,7 @@ describe("FeedbackDialog", () => {
     await openReportStep();
     await userEvent.click(screen.getByRole("checkbox", { name: /Add a diagnostic summary/ }));
     await waitFor(() =>
-      expect((screen.getByRole("textbox", { name: "Summary preview" }) as HTMLTextAreaElement).value).toContain("MultiAlt")
+      expect((screen.getByRole("textbox", { name: "Summary preview" }) as HTMLTextAreaElement).value).toContain("MultiGap")
     );
     rerender(<FeedbackDialog open onClose={() => {}} reportSource={() => SOURCE} />);
     rerender(<FeedbackDialog open onClose={() => {}} reportSource={() => SOURCE} />);

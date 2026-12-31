@@ -170,7 +170,7 @@ export function VersionsTab({ s }: { s: UseSettingsReturn }) {
       />
       <Toggle
         label="Open outdated versions without asking"
-        description="Off: before opening a version older than the current Roblox, MultiAlt asks, and Auto Rejoin opens the current one. Roblox has banned accounts for using old versions, and an old build can make Roblox's own installer run, which closes every open client."
+        description="Off: before opening a version older than the current Roblox, MultiGap asks, and Auto Rejoin opens the current one. Roblox has banned accounts for using old versions, and an old build can make Roblox's own installer run, which closes every open client."
         checked={s.getBool("Versions", "AllowOutdated")}
         onChange={(value) => s.setBool("Versions", "AllowOutdated", value)}
       />

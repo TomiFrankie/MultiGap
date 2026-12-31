@@ -660,12 +660,12 @@ const baseHandler: InvokeHandler = (cmd, args) => {
     case "get_problem_report":
       return { ...reportProblemFixture(Date.now(), true), drops: [], dropsTotal: 0 };
     case "save_problem_report":
-      return "C:/Users/you/AppData/Local/Roblox Account Manager/logs/multialt-report-harness.txt";
+      return "C:/Users/you/AppData/Local/MultiGap/logs/multigap-report-harness.txt";
     case "open_problem_report_folder":
       return null;
     case "export_roblox_logs":
       return {
-        path: "C:/Users/you/AppData/Local/Roblox Account Manager/logs/multialt-roblox-logs-harness.zip",
+        path: "C:/Users/you/AppData/Local/MultiGap/logs/multigap-roblox-logs-harness.zip",
         files: 3,
       };
     // O backend tira do resumo os cookies e senhas guardados, pelo valor exato.
@@ -746,7 +746,7 @@ const baseHandler: InvokeHandler = (cmd, args) => {
             bytes: 612_000_000,
             items: [
               { item: "dataFolder", path: "Roblox Account Manager", bytes: 41_000_000 },
-              { item: "appCache", path: "com.luanmacea.roblox-account-manager", bytes: 571_000_000 },
+              { item: "appCache", path: "com.tomifrankie.multigap", bytes: 571_000_000 },
               { item: "windowState", path: ".window-state.json", bytes: 400 },
               { item: "autostart", path: "Run", bytes: 0 },
             ],
@@ -2143,7 +2143,7 @@ const SCENARIOS: Record<string, () => void> = {
       { code: "grid_too_small", severity: "info", windows: [], monitors: [], count: 0, size: null, fixes: [{ kind: "enableBestSize" }] },
     ];
     const report = [
-      "**MultiAlt window checkup**",
+      "**MultiGap window checkup**",
       "App 0.0.0-harness (PRO build) · Windows 11 Home (24H2, build 26200)",
       "",
       "**Monitors** (2)",
@@ -2220,7 +2220,7 @@ const SCENARIOS: Record<string, () => void> = {
     ];
     setInvokeHandler((cmd, args) => {
       if (cmd === "get_session_history") return Number(args?.userId) === accounts[0].UserID ? first : [];
-      if (cmd === "save_history_export") return "C:/Users/you/AppData/Local/Roblox Account Manager/exports/history.csv";
+      if (cmd === "save_history_export") return "C:/Users/you/AppData/Local/MultiGap/exports/history.csv";
       return baseHandler(cmd, args);
     });
   },

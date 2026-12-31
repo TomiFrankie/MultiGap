@@ -16,7 +16,7 @@ use std::sync::Mutex;
 
 /// Pasta de dados do app em `%LOCALAPPDATA%` (nome travado, ver
 /// docs/rebrand-multialt.md).
-const DATA_FOLDER: &str = "Roblox Account Manager";
+const DATA_FOLDER: &str = "MultiGap";
 const CATALOG_FILE: &str = "RAMVersions.json";
 const UNREADABLE_CATALOG: &str =
     "Versions catalog could not be read; refusing to overwrite it. Fix or restore RAMVersions.json and restart.";
@@ -335,7 +335,7 @@ fn decide_versions_catalog_path(forced: Option<PathBuf>, local_app: Option<PathB
     }
 }
 
-/// `%LOCALAPPDATA%\Roblox Account Manager\RAMVersions.json` (sem a variável,
+/// `%LOCALAPPDATA%\MultiGap\RAMVersions.json` (sem a variável,
 /// ao lado do exe; com `RAM_DATA_DIR`, dentro dela). Na primeira vez, um
 /// catálogo antigo ao lado do exe é **copiado** para a pasta do app (o original
 /// fica onde estava).
@@ -356,7 +356,7 @@ pub fn get_versions_catalog_path() -> PathBuf {
 }
 
 /// Raiz das builds instaladas pelo app:
-/// `%LOCALAPPDATA%\Roblox Account Manager\RobloxVersions`.
+/// `%LOCALAPPDATA%\MultiGap\RobloxVersions`.
 pub fn ram_managed_versions_root() -> Option<PathBuf> {
     local_app_data_folder().map(|folder| folder.join("RobloxVersions"))
 }
@@ -924,7 +924,7 @@ mod versions_catalog_tests {
         let forced = PathBuf::from("C:/teste/dados");
         let (path, copy_legacy) = decide_versions_catalog_path(
             Some(forced.clone()),
-            Some(PathBuf::from("C:/Users/x/AppData/Local/Roblox Account Manager")),
+            Some(PathBuf::from("C:/Users/x/AppData/Local/MultiGap")),
         );
         assert_eq!(path, forced.join("RAMVersions.json"));
         assert!(!copy_legacy, "the forced folder never receives the catalog next to the exe");
@@ -932,7 +932,7 @@ mod versions_catalog_tests {
 
     #[test]
     fn without_a_forced_folder_the_catalog_stays_in_localappdata() {
-        let local = PathBuf::from("C:/Users/x/AppData/Local/Roblox Account Manager");
+        let local = PathBuf::from("C:/Users/x/AppData/Local/MultiGap");
         let (path, copy_legacy) = decide_versions_catalog_path(None, Some(local.clone()));
         assert_eq!(path, local.join("RAMVersions.json"));
         assert!(copy_legacy);
@@ -953,7 +953,7 @@ mod versions_catalog_tests {
                 let root = ram_managed_versions_root().expect("root");
                 assert_eq!(
                     root,
-                    std::path::Path::new(&local).join("Roblox Account Manager")
+                    std::path::Path::new(&local).join("MultiGap")
                         .join("RobloxVersions")
                 );
             }

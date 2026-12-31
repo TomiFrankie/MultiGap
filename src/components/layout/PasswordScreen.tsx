@@ -107,14 +107,14 @@ export function PasswordScreen({ mode = "unlock" }: { mode?: "unlock" | "lock" }
 
       <div className="vault-brand">
         <AppMark size={20} />
-        <span>MultiAlt</span>
+        <span>MultiGap</span>
       </div>
 
       <form className="unlock-stack" onSubmit={(e) => void submit(e)}>
         <span className="unlock-mark">
           <AppMark size={56} radius={16} />
         </span>
-        <h1 className="unlock-title">{locking ? t("MultiAlt is locked") : t("Restricted Access")}</h1>
+        <h1 className="unlock-title">{locking ? t("MultiGap is locked") : t("Restricted Access")}</h1>
         <p className="unlock-subtitle">
           {locking
             ? t("Locked after a while without use. Enter your password to continue; everything you started keeps running.")

@@ -28,7 +28,7 @@ function oldBody(version: string, items: string[], previous: string): string {
     `App version: ${version}`,
     "",
     "### Which file to download",
-    "**Start here: `MultiAlt-Setup.msi`.** It installs for your user only (no admin prompt).",
+    "**Start here: `MultiGap-Setup.msi`.** It installs for your user only (no admin prompt).",
     "",
     ...(items.length
       ? ["## What's Changed", ...items.map((item) => `* ${item}`), "", ""]
@@ -42,7 +42,7 @@ function oldBody(version: string, items: string[], previous: string): string {
 function release(version: string, publishedAt: string, body: string, extra: Record<string, unknown> = {}) {
   return {
     tag_name: `v${version}-beta`,
-    name: `MultiAlt (Roblox Account Manager) v${version}-beta`,
+    name: `MultiGap (Roblox Account Manager) v${version}-beta`,
     html_url: `${REPO}/releases/tag/v${version}-beta`,
     draft: false,
     prerelease: false,
@@ -66,7 +66,7 @@ export function kindBody(version: string, kind: keyof typeof KIND_BADGES, items:
     "",
     "## Download",
     "",
-    `### [⬇ Download MultiAlt-Setup.msi](${REPO}/releases/download/v${version}-beta/MultiAlt-Setup.msi)`,
+    `### [⬇ Download MultiGap-Setup.msi](${REPO}/releases/download/v${version}-beta/MultiGap-Setup.msi)`,
     "",
     "Open the file and follow the installer. That's it.",
     "",
@@ -97,7 +97,7 @@ export const HARNESS_RELEASES = [
     [
       "## Download",
       "",
-      `### [⬇ Download MultiAlt-Setup.msi](${REPO}/releases/download/v0.1.10-beta/MultiAlt-Setup.msi)`,
+      `### [⬇ Download MultiGap-Setup.msi](${REPO}/releases/download/v0.1.10-beta/MultiGap-Setup.msi)`,
       "",
       "Open the file and follow the installer. That's it.",
       "",
@@ -139,7 +139,7 @@ export const HARNESS_RELEASES = [
       [
         `README: blue download button and website link [skip release] by @luanmacea in ${REPO}/pull/11`,
         `Website deploys from main instead of develop [skip release] by @luanmacea in ${REPO}/pull/13`,
-        `Rename to MultiAlt (Roblox Account Manager) by @luanmacea in ${REPO}/pull/15`,
+        `Rename to MultiGap (Roblox Account Manager) by @luanmacea in ${REPO}/pull/15`,
       ],
       "0.1.8"
     )

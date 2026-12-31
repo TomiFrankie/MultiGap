@@ -132,7 +132,7 @@ export function FeedbackDialog({ open, onClose, reportSource }: FeedbackDialogPr
             <Lightbulb size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 theme-muted" />
             <span className="min-w-0">
               <span className="block text-[13px] font-medium text-[var(--panel-fg)]">{t("Suggest an idea")}</span>
-              <span className="block mt-0.5 text-[12px] theme-muted">{t("Something you would like MultiAlt to do.")}</span>
+              <span className="block mt-0.5 text-[12px] theme-muted">{t("Something you would like MultiGap to do.")}</span>
             </span>
           </button>
           <p className="pt-1 text-[11.5px] leading-relaxed theme-muted">

@@ -248,7 +248,7 @@ describe("WatcherTab explains the system it turns on", () => {
     renderWatcher("windows", { Watcher: { CloseRbxMemory: "true" } });
     expect(
       await screen.findByText(
-        "A client using less than this (the Memory column in Task Manager) is closed. A client whose memory MultiAlt freed is skipped."
+        "A client using less than this (the Memory column in Task Manager) is closed. A client whose memory MultiGap freed is skipped."
       )
     ).toBeInTheDocument();
   });

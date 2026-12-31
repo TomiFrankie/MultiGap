@@ -198,7 +198,7 @@ pub fn python_clear_dashboard(app: tauri::AppHandle, script: String) -> Result<(
     unavailable!()
 }
 
-/// A captura da janela de uma conta (só cliente aberto pelo MultiAlt), para o
+/// A captura da janela de uma conta (só cliente aberto pelo MultiGap), para o
 /// inspetor. Imagem grande sai reduzida (as frações não mudam).
 #[tauri::command]
 pub async fn python_inspector_capture(user_id: i64) -> Result<InspectorFrame, String> {

@@ -157,7 +157,7 @@ export const AccountRow = memo(function AccountRow({
       ),
     });
   }
-  // Card: o foguete de "aberto pelo MultiAlt" vai num selo do avatar (o mesmo
+  // Card: o foguete de "aberto pelo MultiGap" vai num selo do avatar (o mesmo
   // da legenda). Na linha de estado ele roubava espaço do nome do jogo, que é
   // o fato principal do card. É a marca menos grave: entra por último.
   if (
@@ -165,7 +165,7 @@ export const AccountRow = memo(function AccountRow({
     store.launchedByProgram.has(account.UserID) &&
     !store.adoptedClients.has(account.UserID)
   ) {
-    marks.push({ kind: "launched", color: STATUS_COLORS.launched, title: t("Launched by MultiAlt") });
+    marks.push({ kind: "launched", color: STATUS_COLORS.launched, title: t("Launched by MultiGap") });
   }
   // Com estado ao vivo ou presença, o ponto do avatar é o estado; sem, é a
   // marca mais grave. As outras marcas vão em selos no canto do avatar.
@@ -409,7 +409,7 @@ export const AccountRow = memo(function AccountRow({
           <div className="flex items-center gap-1.5 min-w-0">
             <div className={`acct-row-name ${nameOverflowClass}`}>{displayName}</div>
             {pinned ? <PinnedMark /> : null}
-            {/* Foguete: aberto pelo MultiAlt (no card ele vai na linha de estado). */}
+            {/* Foguete: aberto pelo MultiGap (no card ele vai na linha de estado). */}
             <LaunchedMark account={account} />
           </div>
           {(showUsername || description) && (

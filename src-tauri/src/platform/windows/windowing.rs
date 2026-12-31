@@ -1996,8 +1996,8 @@ fn rects_overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> bool {
 }
 
 /// Depois do Arrange in grid: a quem passa o primeiro plano. Só quando a
-/// janela ativa é do MultiAlt e alguma janela trazida a cobre — aí a última
-/// delas. Sem isso o MultiAlt ficava ativo **atrás** da grade, e clicar nele
+/// janela ativa é do MultiGap e alguma janela trazida a cobre — aí a última
+/// delas. Sem isso o MultiGap ficava ativo **atrás** da grade, e clicar nele
 /// não o trazia de volta (o Windows não reativa a janela que já está ativa).
 /// Grade em outro monitor ou outro programa na frente: o foco fica onde está.
 fn foreground_after_raise(
@@ -5725,18 +5725,18 @@ mod win_grid_foreground_tests {
 
     const MAIN: (i32, i32, i32, i32) = (-2560, 5, 0, 1397);
 
-    /// Medido no PC do dono em 13/11/2026: com o MultiAlt e a grade no mesmo
-    /// monitor, o Arrange in grid trazia as janelas para a frente e o MultiAlt
+    /// Medido no PC do dono em 13/11/2026: com o MultiGap e a grade no mesmo
+    /// monitor, o Arrange in grid trazia as janelas para a frente e o MultiGap
     /// continuava a janela ativa, atrás delas — clicar nele não o trazia de
     /// volta (o Windows não reativa a janela que já está ativa). O primeiro
-    /// plano passa para a última janela trazida que cobre o MultiAlt.
+    /// plano passa para a última janela trazida que cobre o MultiGap.
     #[test]
     fn a_grid_over_the_app_takes_the_foreground() {
         let raised = [(11, (-2354, 239, -1832, 691)), (12, (-1812, 239, -1290, 691))];
         assert_eq!(foreground_after_raise(true, MAIN, &raised), Some(12));
     }
 
-    /// Grade no outro monitor: nada cobre o MultiAlt, o foco fica com ele.
+    /// Grade no outro monitor: nada cobre o MultiGap, o foco fica com ele.
     #[test]
     fn a_grid_on_another_monitor_leaves_the_focus_alone() {
         let raised = [(11, (199, 234, 735, 693)), (12, (741, 234, 1277, 693))];

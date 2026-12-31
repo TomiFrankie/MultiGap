@@ -24,9 +24,9 @@ pub const SHARE_JSON_MAX_BYTES: usize = 12_288;
 pub const SHARE_MAX_ENTRIES: usize = 200;
 pub const SHARE_VALUE_MAX_BYTES: usize = 4_096;
 
-const SHARE_ERR_NOT_A_CODE: &str = "This is not a MultiAlt settings code.";
+const SHARE_ERR_NOT_A_CODE: &str = "This is not a MultiGap settings code.";
 const SHARE_ERR_TOO_LONG: &str = "This code is too long.";
-const SHARE_ERR_NEWER: &str = "This code comes from a newer MultiAlt.";
+const SHARE_ERR_NEWER: &str = "This code comes from a newer MultiGap.";
 
 const SHARE_KEYS_JSON: &str = include_str!("share_keys.json");
 

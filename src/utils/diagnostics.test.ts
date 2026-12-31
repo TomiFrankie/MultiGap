@@ -67,11 +67,11 @@ describe("diagnostics text", () => {
     expect(text.detail).toMatch(/doesn't close them/);
   });
 
-  it("never tells the user that MultiAlt will close something", () => {
+  it("never tells the user that MultiGap will close something", () => {
     for (const pair of backendPairs()) {
       const [id, reason] = pair.split(".");
       const { title, detail } = diagnosticText({ id, reason, status: "warn", count: 1 }, t);
-      expect(`${title} ${detail}`).not.toMatch(/MultiAlt (will )?close[sd]? /i);
+      expect(`${title} ${detail}`).not.toMatch(/MultiGap (will )?close[sd]? /i);
     }
   });
 

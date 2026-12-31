@@ -156,7 +156,7 @@ async fn batch_server_job(
             let step = step_when_recheck_fails(current.clone());
             let message = match &step {
                 api::roblox::BatchServerStep::Keep(_) => log_msg!(
-                    "Could not re-check the batch server ({{error}}): keeping server {{job}}, which still has room by MultiAlt's count",
+                    "Could not re-check the batch server ({{error}}): keeping server {{job}}, which still has room by MultiGap's count",
                     error = error,
                     job = current.job_id.clone()
                 ),

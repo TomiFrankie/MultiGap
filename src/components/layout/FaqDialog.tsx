@@ -17,7 +17,7 @@ const FAQ: Array<{ title: string; description: string }> = [
   },
   {
     title: "How do I play with several accounts at once?",
-    description: "Select the accounts, pick a game and press Play. MultiAlt opens them one by one and never closes a window that is already open.",
+    description: "Select the accounts, pick a game and press Play. MultiGap opens them one by one and never closes a window that is already open.",
   },
   {
     title: "An account turned invalid. What now?",

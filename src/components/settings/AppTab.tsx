@@ -110,7 +110,7 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
       {isWindowsUserAgent() ? (
         <Toggle
           label="Theme Windows window navbar"
-          description="Makes the top window navbar follow your active MultiAlt theme"
+          description="Makes the top window navbar follow your active MultiGap theme"
           checked={s.getBool("General", "ThemeWindowsNavbar")}
           onChange={(on) => s.setBool("General", "ThemeWindowsNavbar", on)}
         />
@@ -152,7 +152,7 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
           testId="settings-remote-access"
           proFeature="phone_remote"
           label={t("Remote access")}
-          description={t("Control MultiAlt from a phone or another browser. It has its own page now.")}
+          description={t("Control MultiGap from a phone or another browser. It has its own page now.")}
           control={
             <button type="button" className="ui-btn ui-btn-sm ui-btn-secondary" onClick={() => store.setActivePage("remote")}>
               {t("Open Remote access")}
@@ -203,7 +203,7 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
       />
       <SettingsNote>
         {t(
-          "Covers MultiAlt and its login browser, not the Roblox game. For the game too, turn on encrypted DNS in Windows: Settings › Network & internet › your connection › DNS server assignment."
+          "Covers MultiGap and its login browser, not the Roblox game. For the game too, turn on encrypted DNS in Windows: Settings › Network & internet › your connection › DNS server assignment."
         )}
       </SettingsNote>
 
@@ -219,7 +219,7 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
       />
       <ActionCard
         title={t("Open-source licenses")}
-        description={t("The licenses of the open-source components included in MultiAlt")}
+        description={t("The licenses of the open-source components included in MultiGap")}
         action={t("View licenses")}
         onAction={() => setNoticesOpen(true)}
       />
@@ -231,11 +231,11 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
       {isWindowsUserAgent() ? (
         <SettingsGroup id="app-uninstall" title={t("Uninstall")}>
           <ActionCard
-            title={t("Uninstall MultiAlt")}
+            title={t("Uninstall MultiGap")}
             description={t(
-              "Choose what to delete (nothing, only the accounts, or everything) and remove the program. MultiAlt closes first; Roblox stays open."
+              "Choose what to delete (nothing, only the accounts, or everything) and remove the program. MultiGap closes first; Roblox stays open."
             )}
-            action={t("Uninstall MultiAlt…")}
+            action={t("Uninstall MultiGap…")}
             onAction={() => void invoke("start_uninstall").catch(() => undefined)}
           />
         </SettingsGroup>

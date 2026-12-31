@@ -1,4 +1,4 @@
-# MultiAlt: accounts saved in your backups (exported 2026-11-21 10:30 UTC)
+# MultiGap: accounts saved in your backups (exported 2026-11-21 10:30 UTC)
 # Anyone who has this file can log in to these accounts. Keep it private and delete it after importing.
 # Each line is name:password:cookie. To bring the accounts back, paste the lines into Import Accounts; lines that start with # are skipped.
 

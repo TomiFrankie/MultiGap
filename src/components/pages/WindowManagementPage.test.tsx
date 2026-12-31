@@ -55,7 +55,7 @@ const PLAN = {
   fits: true,
 };
 
-const REPORT = "**MultiAlt window checkup**\n- Window 1: 816x638 at 120,90";
+const REPORT = "**MultiGap window checkup**\n- Window 1: 816x638 at 120,90";
 
 const CHECKUP: WindowCheckupResult = {
   monitors: CHECKUP_MONITORS,

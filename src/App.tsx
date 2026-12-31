@@ -117,7 +117,7 @@ const PhoneRemoteApprovalPro = proOnly(() =>
 const PcPowerWarningPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PcPowerWarning));
 // A faixa "o celular está jogando" com o botão Parar (item C).
 const PhonePlayBannerPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PhonePlayBanner));
-// As cores do tema vão para a página do celular (MultiAlt de bolso).
+// As cores do tema vão para a página do celular (MultiGap de bolso).
 const PhoneThemeSyncPro = proOnly(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => m.PhoneThemeSync));
 const LicenseFreeModeBannerPro = PRO_COMPILED
   ? lazy(() => Promise.resolve({} as Record<string, import("react").ComponentType<any> & ((...args: any[]) => any) & Record<string, any>>).then((m) => ({ default: m.LicenseFreeModeBanner })))

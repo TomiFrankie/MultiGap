@@ -129,7 +129,7 @@ function KeepInGameCard({ isWindows }: { isWindows: boolean }) {
             onChange={(v) => void store.updateSetting("General", "AutoReconnect", v ? "true" : "false")}
             label="Reconnect accounts that drop"
             info={t(
-              "Reopens an account in the same game after a lost connection, a kick or a crash. Only windows MultiAlt opened, never ones opened from the website. Each account can change this in its row of the In game list."
+              "Reopens an account in the same game after a lost connection, a kick or a crash. Only windows MultiGap opened, never ones opened from the website. Each account can change this in its row of the In game list."
             )}
           />
         </div>
@@ -164,7 +164,7 @@ function MemoryLimitCard() {
         action={
           <InfoTip
             text={t(
-              "A client over this limit: MultiAlt asks Windows to free its memory first. Only windows MultiAlt opened; each account can change it in the In game list."
+              "A client over this limit: MultiGap asks Windows to free its memory first. Only windows MultiGap opened; each account can change it in the In game list."
             )}
           />
         }
@@ -183,7 +183,7 @@ function MemoryLimitCard() {
           onChange={(v) => void store.updateSetting("Optimization", "CloseOverMemoryLimit", v ? "true" : "false")}
           label="Close a client that stays over its limit"
           info={t(
-            "If a client is still over its limit a minute after MultiAlt freed its memory, it is closed. Only that client, only windows MultiAlt opened. Off: MultiAlt only frees memory and never closes."
+            "If a client is still over its limit a minute after MultiGap freed its memory, it is closed. Only that client, only windows MultiGap opened. Off: MultiGap only frees memory and never closes."
           )}
         />
       </div>
@@ -227,7 +227,7 @@ function PerformanceCard({ s }: { s: UseSettingsReturn }) {
           <LockedRow
             testId="session-free-memory-locked"
             label="Free memory from the windows you're not using"
-            info="When you leave a Roblox window, it gives back to Windows the memory it isn't using. Every window keeps running normally. Only windows opened by MultiAlt; a new one gets 35 s to load first."
+            info="When you leave a Roblox window, it gives back to Windows the memory it isn't using. Every window keeps running normally. Only windows opened by MultiGap; a new one gets 35 s to load first."
           />
         )}
       </div>
@@ -265,7 +265,7 @@ function AudioCard({ s }: { s: UseSettingsReturn }) {
             <LockedRow
               testId="session-mute-locked"
               label="Mute the Roblox windows you're not using"
-              info="Only the window you're playing makes sound. Only windows opened by MultiAlt; turning this off unmutes them."
+              info="Only the window you're playing makes sound. Only windows opened by MultiGap; turning this off unmutes them."
             />
           )}
         </div>
@@ -276,7 +276,7 @@ function AudioCard({ s }: { s: UseSettingsReturn }) {
 
 /**
  * Nível gráfico e FastFlags do perfil Normal: o mesmo editor de Settings ›
- * Performance. Valem no próximo launch feito pelo MultiAlt (o Roblox aberto
+ * Performance. Valem no próximo launch feito pelo MultiGap (o Roblox aberto
  * pelo site, ou fechado depois, regrava o arquivo de gráficos).
  */
 function GraphicsCard({ s }: { s: UseSettingsReturn }) {
@@ -284,7 +284,7 @@ function GraphicsCard({ s }: { s: UseSettingsReturn }) {
   return (
     <section className="session-card" data-testid="session-graphics">
       <SessionCardHead icon={Palette} title={t("Graphics")} />
-      <p className="session-card-text">{t("Applies on the next launch through MultiAlt")}</p>
+      <p className="session-card-text">{t("Applies on the next launch through MultiGap")}</p>
       <p className="session-card-text">{t("Accounts with their own settings keep them")}</p>
       <div className="session-card-body">
         <ClientGraphicsFields s={s} profile="Normal" compact />

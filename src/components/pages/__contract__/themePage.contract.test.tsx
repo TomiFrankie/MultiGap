@@ -171,7 +171,7 @@ describe("Theme page — layout", () => {
     renderPage(mine);
     const tile = await within(await screen.findByRole("group", { name: "Custom" })).findByRole("button", { name: "Mine" });
     await waitFor(() => expect(tile).toHaveAttribute("aria-pressed", "true"));
-    expect(screen.getByRole("button", { name: "MultiAlt (Default)" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "MultiGap (Default)" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("previews the app surfaces without taking focus", () => {
@@ -179,7 +179,7 @@ describe("Theme page — layout", () => {
     const preview = screen.getByRole("complementary", { name: "Preview" });
     const mock = preview.querySelector('[aria-hidden="true"]') as HTMLElement;
     expect(mock).not.toBeNull();
-    for (const text of ["MultiAlt", "Accounts", "Session", "Theme", "Default", "Builderman_01", "NightOwl", "Pixelmancer", "Place ID", "Join", "Online", "Choose Game"]) {
+    for (const text of ["MultiGap", "Accounts", "Session", "Theme", "Default", "Builderman_01", "NightOwl", "Pixelmancer", "Place ID", "Join", "Online", "Choose Game"]) {
       expect(within(mock).getAllByText(text).length).toBeGreaterThan(0);
     }
     expect(preview.querySelectorAll("button, input, a, [tabindex]").length).toBe(0);
@@ -284,7 +284,7 @@ describe("Theme page — presets", () => {
     const { store } = renderPage();
     await userEvent.click(screen.getByRole("button", { name: "Save Preset" }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("save_theme_preset", expect.anything()));
-    expect(promptMock).toHaveBeenCalledWith("Preset name:", "MultiAlt (Default)");
+    expect(promptMock).toHaveBeenCalledWith("Preset name:", "MultiGap (Default)");
     const args = invokeMock.mock.calls.find(([c]) => c === "save_theme_preset")![1] as { name: string; theme: ThemeData };
     expect(args.name).toBe("Night");
     expect(args.theme).toEqual(normalizeTheme(DEFAULT_THEME));
@@ -328,11 +328,11 @@ describe("Theme page — presets", () => {
     await userEvent.click(screen.getByRole("button", { name: "Export File" }));
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("export_theme_preset_file", {
-        name: "MultiAlt (Default)",
+        name: "MultiGap (Default)",
         theme: normalizeTheme(DEFAULT_THEME),
       })
     );
-    expect(promptMock).toHaveBeenCalledWith("Name for the exported file (no extension):", "MultiAlt (Default)");
+    expect(promptMock).toHaveBeenCalledWith("Name for the exported file (no extension):", "MultiGap (Default)");
     await waitFor(() => expect(store.addToast).toHaveBeenCalledWith("Preset written to C:/data/Exported.ram-theme.json"));
 
     invokeMock.mockClear();
@@ -353,7 +353,7 @@ describe("Theme page — presets", () => {
     await waitFor(() => expect(store.addToast).toHaveBeenCalledWith("Error: Preset file could not be read"));
   });
 
-  it("offers the ten accent swatches, MultiAlt's first", () => {
+  it("offers the ten accent swatches, MultiGap's first", () => {
     renderPage();
     const swatches = within(section("Accent"))
       .getAllByRole("button")

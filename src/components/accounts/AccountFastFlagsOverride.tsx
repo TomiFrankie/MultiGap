@@ -54,7 +54,7 @@ export function AccountFastFlagsOverride({
 
       {draft.fastFlagsMode === "off" && (
         <p className="text-[11px] theme-muted">
-          {t("This account opens without the FastFlags MultiAlt writes. Keys you added to the file yourself stay.")}
+          {t("This account opens without the FastFlags MultiGap writes. Keys you added to the file yourself stay.")}
         </p>
       )}
 

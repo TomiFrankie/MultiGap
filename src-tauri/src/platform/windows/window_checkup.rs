@@ -795,7 +795,7 @@ pub fn checkup_report(
 ) -> String {
     let mut s = String::new();
     let edition = if app.pro_active { format!("{} · PRO active", app.edition) } else { app.edition.clone() };
-    s.push_str("**MultiAlt window checkup**\n");
+    s.push_str("**MultiGap window checkup**\n");
     s.push_str(&format!("App {} ({}) · {}\n", app.version, edition, app.os));
 
     s.push_str(&format!("\n**Monitors** ({})\n", monitors.len()));

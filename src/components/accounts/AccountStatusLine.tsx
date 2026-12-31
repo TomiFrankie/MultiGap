@@ -130,13 +130,13 @@ function useTicking(active: boolean): number {
   return now;
 }
 
-/** O foguete de "aberto pelo MultiAlt" (cliente do site reconhecido não ganha). */
+/** O foguete de "aberto pelo MultiGap" (cliente do site reconhecido não ganha). */
 export function LaunchedMark({ account }: { account: Account }) {
   const t = useTr();
   const store = useStore();
   const launchedLocally = store.launchedByProgram.has(account.UserID) && !store.adoptedClients.has(account.UserID);
   if (!launchedLocally) return null;
-  const label = t("Launched by MultiAlt");
+  const label = t("Launched by MultiGap");
   return (
     <span role="img" aria-label={label} title={label} data-status="launched" className="acct-launched">
       <Rocket size={11} strokeWidth={2} aria-hidden="true" />
@@ -159,7 +159,7 @@ function stop(handler: () => void) {
  * linha de 150 px com o foguete e o tempo, sobrava "Pet Simulator …"
  * (revisão do redesign, 13/11/2026). O mesmo para os estados com explicação
  * longa (fechou, caiu, não responde, entrando no jogo). O foguete de "aberto
- * pelo MultiAlt" virou selo do avatar (AccountRow).
+ * pelo MultiGap" virou selo do avatar (AccountRow).
  */
 export function CardStatusLine({ account, status }: { account: Account; status: AccountStatus }) {
   const t = useTr();

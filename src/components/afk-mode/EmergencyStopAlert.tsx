@@ -30,10 +30,10 @@ export function EmergencyStopAlert() {
 
   const what =
     stop.afk && stop.recordings
-      ? t("You shook the mouse, so MultiAlt stopped AFK mode and the recording.")
+      ? t("You shook the mouse, so MultiGap stopped AFK mode and the recording.")
       : stop.recordings
-        ? t("You shook the mouse, so MultiAlt stopped the recording.")
-        : t("You shook the mouse, so MultiAlt stopped AFK mode.");
+        ? t("You shook the mouse, so MultiGap stopped the recording.")
+        : t("You shook the mouse, so MultiGap stopped AFK mode.");
 
   return (
     <ModalPortal>

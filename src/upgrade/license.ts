@@ -47,7 +47,7 @@ export function activationErrorText(code: string): string {
       return "This key expired without being used: it had to be activated within 14 days of the purchase.";
     case "update_required":
     case "version_too_old":
-      return "Update required: this version of MultiAlt is too old. Update MultiAlt first.";
+      return "Update required: this version of MultiGap is too old. Update MultiGap first.";
     case "rate_limited":
       return "Too many attempts. Wait a few minutes and try again.";
     case "network":

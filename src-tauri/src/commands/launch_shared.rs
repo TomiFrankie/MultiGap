@@ -2054,7 +2054,7 @@ async fn decide_launch_build_choice(
     match step {
         platform::windows::UpdateStep::Update => today,
         platform::windows::UpdateStep::KeepOld => {
-            log("info", log_msg!("A new Roblox version is out. MultiAlt keeps your installed version, as you chose."));
+            log("info", log_msg!("A new Roblox version is out. MultiGap keeps your installed version, as you chose."));
             LaunchBuildChoice { keep_installed: true, may_ask }
         }
         platform::windows::UpdateStep::Ask => {
@@ -2197,7 +2197,7 @@ pub(crate) async fn plan_kept_build_for_account(
                 "info",
                 "version",
                 log_msg!(
-                    "Opening the installed Roblox {{version}} without updating. MultiAlt checks that it reaches the game.",
+                    "Opening the installed Roblox {{version}} without updating. MultiGap checks that it reaches the game.",
                     version = kept.version.as_str()
                 ),
             );
@@ -6390,7 +6390,7 @@ mod outdated_version_choice_tests {
     /// Todo launch diz no Console qual versão abriu e de que pasta (suporte, 01/12/2026).
     #[test]
     fn every_launch_names_the_version_and_the_folder() {
-        let catalog = client_folder_line(Some("LIVE:version-2c6fd5e09aaf4cfa"), "C:/MultiAlt/Versions/LIVE/version-2c6fd5e09aaf4cfa", None);
+        let catalog = client_folder_line(Some("LIVE:version-2c6fd5e09aaf4cfa"), "C:/MultiGap/Versions/LIVE/version-2c6fd5e09aaf4cfa", None);
         assert_eq!(catalog.key(), "Opening Roblox {{version}} from the Versions list: {{folder}}");
         assert_eq!(catalog.params()["version"], "LIVE:version-2c6fd5e09aaf4cfa");
 

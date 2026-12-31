@@ -351,7 +351,7 @@ fn plugins_are_registered_in_this_order_with_these_options() {
     assert_eq!(run.matches(".plugin(").count(), 6, "exactly six plugins");
     // Rebrand: the autostart entry keeps the old name (docs/rebrand-multialt.md).
     let auto = b17_fn(&lib, "autostart_plugin");
-    assert!(auto.contains(".app_name(\"Roblox Account Manager\")"));
+    assert!(auto.contains(".app_name(\"MultiGap\")"));
     // Window state: the main window is tracked; remote webviews and the overlay are not.
     assert!(ipc_guard::tracks_window_state("main"));
     assert!(!ipc_guard::tracks_window_state("overlay"));

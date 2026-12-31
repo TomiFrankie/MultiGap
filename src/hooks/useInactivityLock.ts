@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { idleLongEnough } from "../utils/inactivityLock";
 
-/** O que conta como "a pessoa mexeu na janela do MultiAlt". */
+/** O que conta como "a pessoa mexeu na janela do MultiGap". */
 const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
 
 /** De quanto em quanto tempo a inatividade é conferida. */

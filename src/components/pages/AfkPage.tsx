@@ -28,7 +28,7 @@ function AfkInitialPressNotice({ at }: { at: number }) {
   const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   return (
     <p className="set-heading-hint px-4 pt-2" role="status" data-testid="afk-initial-press">
-      {t("First press on all accounts in {{time}}, once you stop using MultiAlt", { time })}
+      {t("First press on all accounts in {{time}}, once you stop using MultiGap", { time })}
     </p>
   );
 }

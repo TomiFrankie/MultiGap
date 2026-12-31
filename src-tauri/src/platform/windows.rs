@@ -138,10 +138,10 @@ mod explorer_reveal_tests {
 
     #[test]
     fn a_path_with_spaces_and_forward_slashes_still_selects_the_file() {
-        let path = std::path::Path::new("C:/Users/x/AppData/Local/Roblox Account Manager/problem-reports/a b.zip");
+        let path = std::path::Path::new("C:/Users/x/AppData/Local/MultiGap/problem-reports/a b.zip");
         assert_eq!(
             explorer_select_arg(path),
-            r#"/select,"C:\Users\x\AppData\Local\Roblox Account Manager\problem-reports\a b.zip""#
+            r#"/select,"C:\Users\x\AppData\Local\MultiGap\problem-reports\a b.zip""#
         );
     }
 

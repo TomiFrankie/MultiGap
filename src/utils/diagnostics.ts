@@ -68,7 +68,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       return {
         title: t("Only an old Roblox build is on this PC"),
         detail: t(
-          "MultiAlt downloads the current one on the next launch, so the first launch can take a minute. If it still doesn't open, install Roblox from roblox.com and play one game from the site, then launch again."
+          "MultiGap downloads the current one on the next launch, so the first launch can take a minute. If it still doesn't open, install Roblox from roblox.com and play one game from the site, then launch again."
         ),
       };
     case "buildSource.inUse":
@@ -77,14 +77,14 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       return {
         title: t("The Roblox build chosen in Settings isn't ready"),
         detail: t(
-          "Settings › Launch › Roblox build points to a bootstrapper that was removed or doesn't have the current Roblox build. MultiAlt opens the normal Roblox build instead. If you uninstalled it, set Roblox build back to Roblox."
+          "Settings › Launch › Roblox build points to a bootstrapper that was removed or doesn't have the current Roblox build. MultiGap opens the normal Roblox build instead. If you uninstalled it, set Roblox build back to Roblox."
         ),
       };
     case "protocolHandler.missingProgram":
       return {
         title: t("Games from the Roblox site point to a program that no longer exists"),
         detail: t(
-          "This usually happens after uninstalling Bloxstrap or Fishstrap. Install Roblox again from roblox.com and play one game from the site, then launch from MultiAlt again."
+          "This usually happens after uninstalling Bloxstrap or Fishstrap. Install Roblox again from roblox.com and play one game from the site, then launch from MultiGap again."
         ),
       };
     case "robloxCrashes.none":
@@ -100,28 +100,28 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       return {
         title: t("No Roblox build found on this PC"),
         detail: t(
-          "MultiAlt downloads it on the first launch. If launching still does nothing, check the internet line below or install Roblox from roblox.com."
+          "MultiGap downloads it on the first launch. If launching still does nothing, check the internet line below or install Roblox from roblox.com."
         ),
       };
     case "dataFolder.writable":
-      return { title: t("MultiAlt can save its data"), detail: "" };
+      return { title: t("MultiGap can save its data"), detail: "" };
     case "dataFolder.notWritable":
       return {
-        title: t("MultiAlt can't write to its data folder"),
+        title: t("MultiGap can't write to its data folder"),
         detail: t(
-          "Accounts and settings can't be saved. Check that the folder isn't read-only or blocked by another program, then restart MultiAlt."
+          "Accounts and settings can't be saved. Check that the folder isn't read-only or blocked by another program, then restart MultiGap."
         ),
       };
     case "dataFolder.unknown":
       return {
-        title: t("Couldn't find MultiAlt's data folder"),
-        detail: t("Restart the PC and open MultiAlt again."),
+        title: t("Couldn't find MultiGap's data folder"),
+        detail: t("Restart the PC and open MultiGap again."),
       };
     case "versionsFolder.writable":
       return { title: t("Roblox builds can be downloaded to disk"), detail: "" };
     case "versionsFolder.notWritable":
       return {
-        title: t("MultiAlt can't write to the Roblox builds folder"),
+        title: t("MultiGap can't write to the Roblox builds folder"),
         detail: t(
           "It can't download the Roblox build it needs. Free some disk space and check that the folder isn't read-only or blocked by another program."
         ),
@@ -137,7 +137,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       return {
         title: t("Roblox can be reached through the secure connection fallback"),
         detail: t(
-          "The normal connection to Roblox didn't work, so MultiAlt uses its own secure connection for Roblox until you close it. You can keep playing."
+          "The normal connection to Roblox didn't work, so MultiGap uses its own secure connection for Roblox until you close it. You can keep playing."
         ),
       };
     case "internet.partial":
@@ -164,7 +164,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       };
     case "internet.unreachableTcp":
       return {
-        title: t("Your network didn't let MultiAlt connect to Roblox"),
+        title: t("Your network didn't let MultiGap connect to Roblox"),
         detail: t(
           "This often means your internet provider blocks Roblox. Turn on Settings › App › Use secure DNS, then run the check again. If it's already on, try a VPN."
         ),
@@ -182,7 +182,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       return {
         title: t("{{count}} Roblox process(es) running with no window", { count }),
         detail: t(
-          "They have had no window for over 2 minutes and can block new launches. If you aren't playing on them, end RobloxPlayerBeta.exe in Task Manager. MultiAlt doesn't close them for you."
+          "They have had no window for over 2 minutes and can block new launches. If you aren't playing on them, end RobloxPlayerBeta.exe in Task Manager. MultiGap doesn't close them for you."
         ),
       };
     // Ideia 41: só avisos. O app nunca reescreve o handler nem fecha processo.
@@ -249,7 +249,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       };
     // Navegador de login (`run_browser_diagnostics`, chromium/diagnose.rs).
     case "browserBinary.downloaded":
-      return { title: t("MultiAlt's own browser is installed"), detail: "" };
+      return { title: t("MultiGap's own browser is installed"), detail: "" };
     case "browserBinary.manual":
       return { title: t("Using the browser you picked in Settings"), detail: "" };
     case "browserBinary.manualInvalid":
@@ -259,19 +259,19 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       };
     case "browserBinary.damaged":
       return {
-        title: t("MultiAlt's browser is missing files"),
+        title: t("MultiGap's browser is missing files"),
         detail: t("Usually an antivirus removed part of it. Use Reinstall in Settings > Accounts > Bundled Browser."),
       };
     case "browserBinary.systemFallback":
       return {
         title: t("Using the Chrome, Edge or Brave installed on this PC"),
         detail: t(
-          "MultiAlt's own browser isn't downloaded, so logins open the browser installed on this PC. If it does nothing, download MultiAlt's copy with Download in Settings > Accounts > Bundled Browser, or reinstall that browser."
+          "MultiGap's own browser isn't downloaded, so logins open the browser installed on this PC. If it does nothing, download MultiGap's copy with Download in Settings > Accounts > Bundled Browser, or reinstall that browser."
         ),
       };
     case "browserBinary.notDownloaded":
       return {
-        title: t("MultiAlt's browser isn't downloaded yet"),
+        title: t("MultiGap's browser isn't downloaded yet"),
         detail: t("It downloads on the first browser login. You can download it now in Settings > Accounts > Bundled Browser."),
       };
     case "browserFolder.writable":
@@ -279,10 +279,10 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
     case "browserFolder.notWritable":
       return {
         title: t("The browser can't write its profile folder"),
-        detail: t("Check that MultiAlt's data folder isn't read-only or blocked by an antivirus, then restart MultiAlt."),
+        detail: t("Check that MultiGap's data folder isn't read-only or blocked by an antivirus, then restart MultiGap."),
       };
     case "browserFolder.unknown":
-      return { title: t("Couldn't find the browser profile folder"), detail: t("Restart the PC and open MultiAlt again.") };
+      return { title: t("Couldn't find the browser profile folder"), detail: t("Restart the PC and open MultiGap again.") };
     case "browserLoginOpen.open":
       return {
         title: t("A login window is open right now"),
@@ -290,19 +290,19 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
       };
     case "browserStart.opened":
       return {
-        title: t("The browser opens and answers MultiAlt"),
+        title: t("The browser opens and answers MultiGap"),
         detail: count > 10 ? t("It took {{count}} seconds; an antivirus scanning it can make logins slow.", { count }) : "",
       };
     case "browserStart.spawnFailed":
       return {
         title: t("Windows did not let the browser start"),
         detail: t(
-          "An antivirus may be blocking it. Allow MultiAlt and its browser in the antivirus, or use Reinstall in Settings > Accounts > Bundled Browser."
+          "An antivirus may be blocking it. Allow MultiGap and its browser in the antivirus, or use Reinstall in Settings > Accounts > Bundled Browser."
         ),
       };
     case "browserStart.didNotOpen":
       return {
-        title: t("The browser never answered MultiAlt"),
+        title: t("The browser never answered MultiGap"),
         detail: t(
           "This is the browser-does-nothing case. Use Reinstall in Settings > Accounts > Bundled Browser; if logins use your own Chrome or Edge, reinstall that browser. Check the antivirus too."
         ),
@@ -310,7 +310,7 @@ function diagnosticTextWithoutPaths(check: DiagnosticCheck, t: T): DiagnosticTex
     case "browserStart.skipped":
       return {
         title: t("There is no browser to test"),
-        detail: t("Download MultiAlt's browser in Settings > Accounts > Bundled Browser and check again."),
+        detail: t("Download MultiGap's browser in Settings > Accounts > Bundled Browser and check again."),
       };
     case "browserRoblox.reachable":
       return { title: t("The Roblox login page loads in the browser"), detail: "" };

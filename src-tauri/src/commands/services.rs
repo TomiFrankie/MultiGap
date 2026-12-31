@@ -3,7 +3,7 @@
 // na raiz do crate por `lib.rs`.
 
 /// O repositório **público** (mesmo na versão paga): issues, estrela, docs.
-const REPO_URL: &str = "https://github.com/luanmacea/MultiAlt";
+const REPO_URL: &str = "https://github.com/TomiFrankie/MultiGap";
 const DISCORD_INVITE_URL: &str = "https://discord.gg/NPvyWgKbfH";
 
 /// Os stores que o Tauri gerencia vivem até o processo acabar: o servidor web
@@ -240,11 +240,11 @@ mod services_command_tests {
     fn feedback_kinds_map_to_the_public_issue_forms() {
         assert_eq!(
             feedback_form_url("bug").unwrap(),
-            "https://github.com/luanmacea/MultiAlt/issues/new?template=bug_report.yml"
+            "https://github.com/TomiFrankie/MultiGap/issues/new?template=bug_report.yml"
         );
         assert_eq!(
             feedback_form_url("idea").unwrap(),
-            "https://github.com/luanmacea/MultiAlt/issues/new?template=feature_request.yml"
+            "https://github.com/TomiFrankie/MultiGap/issues/new?template=feature_request.yml"
         );
         for other in ["Bug", "", "https://evil.example", "bug&calc"] {
             assert_eq!(feedback_form_url(other), Err(format!("Unknown feedback kind: {other}")));

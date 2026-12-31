@@ -189,13 +189,13 @@ describe("Settings › Checks › Roblox update question", () => {
   it("ask_again_clears_keep_installed", async () => {
     const s = fakeSettings({ "General.KeepInstalledRobloxBuild": "true" });
     render(<ChecksTab s={s} active={false} />);
-    expect(screen.getByText("MultiAlt keeps your installed Roblox version")).toBeInTheDocument();
+    expect(screen.getByText("MultiGap keeps your installed Roblox version")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Ask again" }));
     expect(s.values["General.KeepInstalledRobloxBuild"]).toBe("false");
   });
 
   it("no_keep_line_without_a_remembered_no", () => {
     render(<ChecksTab s={fakeSettings()} active={false} />);
-    expect(screen.queryByText("MultiAlt keeps your installed Roblox version")).not.toBeInTheDocument();
+    expect(screen.queryByText("MultiGap keeps your installed Roblox version")).not.toBeInTheDocument();
   });
 });

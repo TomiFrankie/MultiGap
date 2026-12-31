@@ -32,7 +32,7 @@ beforeEach(() => {
           findings: [
             { code: "grid_too_small", severity: "warn", windows: [], monitors: [], count: 0, size: null, fixes: [{ kind: "enableBestSize" }] },
           ],
-          report: "**MultiAlt window checkup**",
+          report: "**MultiGap window checkup**",
         }
       : null
   );

@@ -1156,7 +1156,7 @@ export function SessionPanel({
               (`SessionNowActions`, nas três visões; dono, 07/12/2026). */}
           {runningIds.length > 0 && (
             <p className="basis-full text-[11.5px] leading-snug theme-muted">
-              {t("Closing MultiAlt leaves every Roblox client running.")}
+              {t("Closing MultiGap leaves every Roblox client running.")}
             </p>
           )}
         </header>
@@ -1311,7 +1311,7 @@ export function SessionPanel({
                   </div>
                   {!picking && (
                     <p className="ps-3.5 text-[11.5px] leading-snug theme-muted">
-                      {t("Opened outside MultiAlt, for example from the website. Click Identify and pick the account playing in it to manage it here.")}
+                      {t("Opened outside MultiGap, for example from the website. Click Identify and pick the account playing in it to manage it here.")}
                     </p>
                   )}
                   {picking && (

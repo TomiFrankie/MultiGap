@@ -603,14 +603,13 @@ fn leave_webview_safe_mode(app: AppHandle<Wry>) -> Result<(), String> {
     }
 }
 
-/// "Iniciar com o Windows". A entrada guarda o nome de antes do rebrand: com o
-/// nome novo, quem já tinha a opção ligada ficaria com duas
-/// (docs/rebrand-multialt.md).
+/// "Iniciar com o Windows". MultiGap has its own entry, so it never replaces the
+/// one of MultiAlt ("Roblox Account Manager").
 fn autostart_plugin() -> tauri::plugin::TauriPlugin<Wry> {
     // `--autostart`: o app sabe que foi o Windows que o abriu
     // (commands/autostart_args.rs, preset de inicialização).
     tauri_plugin_autostart::Builder::new()
-        .app_name("Roblox Account Manager")
+        .app_name("MultiGap")
         .arg(AUTOSTART_ARG)
         .build()
 }
@@ -682,7 +681,7 @@ fn app_context() -> tauri::Context<Wry> {
 
 /// Sobe o app. Chamado pelo `main.rs`.
 pub fn run() {
-    // `MultiAlt.exe --uninstall`: só a tela de desinstalação, antes de
+    // `MultiGap.exe --uninstall`: só a tela de desinstalação, antes de
     // qualquer outra coisa (nem as contas são carregadas). Ver
     // docs/features/uninstall.md.
     if uninstall::app::wants_uninstall(&std::env::args().collect::<Vec<_>>()) {
@@ -719,7 +718,7 @@ pub fn run() {
     let builder = tauri::Builder::default();
     // A instância única vem primeiro (exigência do plugin). A segunda
     // cópia não abre janela: devolve a primeira à frente e passa os
-    // argumentos (`MultiAlt.exe --launch ...`). Com a pasta de dados forçada
+    // argumentos (`MultiGap.exe --launch ...`). Com a pasta de dados forçada
     // (`RAM_DATA_DIR`: testes, driver E2E, boot check) a cópia roda sozinha:
     // nunca entrega nada ao app aberto no PC, que tem outra pasta (04/12/2026).
     let builder = if data::settings::data_dir_is_forced() {
@@ -812,7 +811,7 @@ pub fn run() {
                 start_grid_snap_loop();
                 start_settings_restore_loop(app.handle().clone());
             }
-            // `MultiAlt.exe --launch ...` com o app fechado: o pedido espera a
+            // `MultiGap.exe --launch ...` com o app fechado: o pedido espera a
             // tela buscá-lo (`take_cli_command`).
             handle_cli_args(app.handle(), &std::env::args().collect::<Vec<_>>());
             // A entrada "Iniciar com o Windows" de quem já a tinha ganha o
@@ -840,7 +839,7 @@ pub fn run() {
             match build_tray_menu(app.handle()) {
                 Ok(menu) => {
                     let mut tray = TrayIconBuilder::with_id(TRAY_ID)
-                        .tooltip("MultiAlt")
+                        .tooltip("MultiGap")
                         .menu(&menu)
                         .show_menu_on_left_click(false)
                         .on_menu_event(|app, event| handle_tray_menu_event(app, event.id().as_ref()))
@@ -1344,7 +1343,7 @@ pub fn run() {
             python::commands::python_write_script,
         ]))
         .build(app_context())
-        .expect("error while building the MultiAlt app");
+        .expect("error while building the MultiGap app");
 
     // Fechar a janela principal encerra o app; os ganchos de saída rodam no
     // primeiro destes dois eventos.

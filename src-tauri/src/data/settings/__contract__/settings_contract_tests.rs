@@ -915,7 +915,7 @@ fn preset_bytes_import_like_the_file_and_reject_other_extensions() {
 
 #[test]
 fn the_data_files_and_folders_keep_their_names() {
-    assert_eq!(APP_DIR_NAME, "Roblox Account Manager");
+    assert_eq!(APP_DIR_NAME, "MultiGap");
     assert_eq!(PORTABLE_MARKER, "portable.txt");
     assert_eq!(DATA_DIR_ENV, "RAM_DATA_DIR");
     assert_eq!(

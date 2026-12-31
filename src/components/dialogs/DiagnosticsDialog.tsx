@@ -205,7 +205,7 @@ export function DiagnosticsDialog({ open, onClose, kind = "launch" }: Diagnostic
                 <button
                   type="button"
                   onClick={repair}
-                  title={t("Closes only MultiAlt's own browser windows, clears the profile locks and checks again.")}
+                  title={t("Closes only MultiGap's own browser windows, clears the profile locks and checks again.")}
                   className="flex items-center gap-1.5 rounded-lg border theme-border px-3 py-1.5 text-[12px] text-[var(--panel-fg)] hover:bg-[var(--panel-soft)] transition-colors"
                 >
                   <Wrench size={13} strokeWidth={1.8} />

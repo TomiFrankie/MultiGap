@@ -63,11 +63,11 @@ pub(crate) fn start_external_client_scanner(app: tauri::AppHandle) {
             for (pid, user_id, claim, tracker_id) in adopted.reclaimed {
                 let line = match claim {
                     platform::windows::OwnClaim::OpenedBeforeRestart => log_msg!(
-                        "Client opened by MultiAlt before it was reopened: still handled by MultiAlt (PID {{pid}})",
+                        "Client opened by MultiGap before it was reopened: still handled by MultiGap (PID {{pid}})",
                         pid = pid
                     ),
                     platform::windows::OwnClaim::ReopenedByInstaller => log_msg!(
-                        "Client reopened by the Roblox installer after MultiAlt's launch: still handled by MultiAlt (PID {{pid}})",
+                        "Client reopened by the Roblox installer after MultiGap's launch: still handled by MultiGap (PID {{pid}})",
                         pid = pid
                     ),
                 };

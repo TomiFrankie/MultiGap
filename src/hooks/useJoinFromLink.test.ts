@@ -19,7 +19,7 @@ import { makeAccount, setStore } from "../test-utils/renderWithStore";
 import { emitTauriEvent, invokeMock, resetTauriMocks, setInvokeHandler } from "../test-utils/tauriMocks";
 
 /**
- * Ideia 80 (02/12/2026): um usuário escreveu um AutoHotkey só para colar um link no MultiAlt e entrar. Agora colar um
+ * Ideia 80 (02/12/2026): um usuário escreveu um AutoHotkey só para colar um link no MultiGap e entrar. Agora colar um
  * link do Roblox fora de um campo pergunta e entra com as contas selecionadas; `--join <link>` faz o mesmo de fora.
  */
 const ACCOUNTS = [makeAccount({ UserID: 11, Username: "alpha" }), makeAccount({ UserID: 22, Username: "bravo" })];
@@ -272,7 +272,7 @@ describe("--join: the same question, the same filter, and nothing while locked",
         emitTauriEvent("cli-command", command);
       });
     }
-    await waitFor(() => expect(store.addToast).toHaveBeenCalledWith("Unlock MultiAlt first", "warn"));
+    await waitFor(() => expect(store.addToast).toHaveBeenCalledWith("Unlock MultiGap first", "warn"));
     expect(confirm).not.toHaveBeenCalled();
     expect(store.launchMultiple).not.toHaveBeenCalled();
     expect(invokeMock).not.toHaveBeenCalledWith("get_launch_presets");

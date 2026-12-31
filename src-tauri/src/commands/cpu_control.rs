@@ -289,7 +289,7 @@ fn desired_cpu_want(always: CpuControl, lifted: CpuControl, options: CpuOptions,
 
 /// Qual cliente está em uso, com histerese: a janela de um cliente nosso tem
 /// que estar na frente por `CPU_FOCUS_CONFIRM_TICKS` olhadas seguidas. Janela
-/// de fora (Discord, o próprio MultiAlt, um cliente do site) não troca nada: o
+/// de fora (Discord, o próprio MultiGap, um cliente do site) não troca nada: o
 /// último cliente em uso continua sendo ele, enquanto existir (o mesmo do
 /// `next_active_pid` da otimização que segue o foco).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -1726,7 +1726,7 @@ mod cpu_control_extras_tests {
         assert_eq!(focus.active, Some(10));
         focus.observe(Some(999), &ours);
         focus.observe(None, &ours);
-        assert_eq!(focus.active, Some(10), "Discord or MultiAlt in front keeps the last client");
+        assert_eq!(focus.active, Some(10), "Discord or MultiGap in front keeps the last client");
         focus.observe(Some(20), &ours);
         focus.observe(Some(10), &ours);
         assert_eq!(focus.active, Some(10), "a one-look visit does not switch");
@@ -1938,7 +1938,7 @@ mod cpu_control_extras_tests {
         assert!(calls.iter().all(|call| !matches!(call, Call::Job(10, _) | Call::Eco(10, _, _) | Call::Cores(10, _))), "{calls:?}");
     }
 
-    /// Sem cliente em uso (a pessoa está no MultiAlt desde o começo): todos
+    /// Sem cliente em uso (a pessoa está no MultiGap desde o começo): todos
     /// ficam limitados — nenhum foi "o em uso".
     #[test]
     fn with_no_client_in_use_every_client_is_limited() {

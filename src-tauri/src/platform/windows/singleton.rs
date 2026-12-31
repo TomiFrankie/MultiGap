@@ -941,7 +941,7 @@ mod singleton_event_tests {
 }
 
 // Hipótese de 14/12/2026: "fechar o app deixa um cliente exposto ao Event de
-// instância única" (relato: ao fechar o MultiAlt, duas de seis contas saem).
+// instância única" (relato: ao fechar o MultiGap, duas de seis contas saem).
 // Cliente de mentira = este mesmo binário de teste, reaberto como processo à
 // parte: cria e segura o Event e sai quando alguém o sinaliza, como o Roblox
 // faz (relato de 08/11/2026 em `SingletonGuard`). Sem o Roblox real.

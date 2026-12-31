@@ -1,6 +1,6 @@
 // Aba Recentes da Escolher jogo: os jogos em que **cada conta** entrou por
 // último (o "Continuar" da página inicial do Roblox), além da lista dos jogos
-// abertos pelo MultiAlt. Só leitura, uma conta por vez, sem refresh de sessão:
+// abertos pelo MultiGap. Só leitura, uma conta por vez, sem refresh de sessão:
 // cookie vencido só falha aquela conta. Ver docs/features/server-list.md.
 
 /// Quantos jogos por conta (o "Continuar" do Roblox traz uns 10-20).

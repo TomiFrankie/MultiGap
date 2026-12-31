@@ -288,10 +288,10 @@ export function ReportProblemDialog({ open, onClose }: { open: boolean; onClose:
             <p className="text-[11.5px] leading-relaxed theme-muted">
               {fileName
                 ? t(
-                    "This is exactly what the file has. Accounts appear as Account 1, 2... Names, user IDs, cookies, passwords, IP addresses and your Windows user name are removed. Nothing is sent by MultiAlt: you send the file yourself."
+                    "This is exactly what the file has. Accounts appear as Account 1, 2... Names, user IDs, cookies, passwords, IP addresses and your Windows user name are removed. Nothing is sent by MultiGap: you send the file yourself."
                   )
                 : t(
-                    "Accounts appear as Account 1, 2... Names, user IDs, cookies, passwords, IP addresses and your Windows user name are removed. Nothing is sent by MultiAlt: you paste it yourself."
+                    "Accounts appear as Account 1, 2... Names, user IDs, cookies, passwords, IP addresses and your Windows user name are removed. Nothing is sent by MultiGap: you paste it yourself."
                   )}
             </p>
           </>

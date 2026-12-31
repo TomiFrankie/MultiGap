@@ -16,7 +16,7 @@ import type { EasySetupApply } from "./useEasySetupApply";
 
 /**
  * A otimização de um clique do Easy setup (grátis nas duas builds desde
- * 05/12/2026; foi PRO): a lista inteira do que o MultiAlt muda — frame rate,
+ * 05/12/2026; foi PRO): a lista inteira do que o MultiGap muda — frame rate,
  * gráficos, teto de memória, prioridade de CPU, a conta principal fora dos
  * cortes — e o "Apply optimizations". O Desfazer é da página.
  *
@@ -83,7 +83,7 @@ export function EasySetupOneClick({
     const changes = previewChanges(store.settings, store.accounts, writes.settings, writes.fields);
     const ok = await confirm.ask({
       title: t("Review the changes"),
-      intro: t("MultiAlt changes these settings. They take effect the next time each account opens. One click puts everything back."),
+      intro: t("MultiGap changes these settings. They take effect the next time each account opens. One click puts everything back."),
       confirmLabel: t("Apply optimizations"),
       changes,
     });
@@ -95,7 +95,7 @@ export function EasySetupOneClick({
     <>
       <ChangeList
         testId="easy-setup-one-click"
-        heading={t("What MultiAlt changes")}
+        heading={t("What MultiGap changes")}
         intro={t("Takes effect the next time each account opens. One click puts everything back.")}
         rows={rows}
         footer={

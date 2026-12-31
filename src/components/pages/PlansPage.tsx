@@ -189,7 +189,7 @@ function PlansPageBody({ onLeave }: { onLeave: () => void }) {
                   <span className="plans-plan-name">
                     {(
                       <>
-                        MultiAlt <ProBadge />
+                        MultiGap <ProBadge />
                       </>
                     )}
                   </span>

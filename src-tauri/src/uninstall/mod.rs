@@ -15,7 +15,7 @@
 //! - **Link nunca é seguido.** Dentro de uma pasta apagada, um symlink ou
 //!   junção sai como link; o que ele aponta fica intacto ([`remove_entry`]).
 //! - **Pasta inteira só nas duas que são só do app**: a de dados no lugar
-//!   padrão (`%LOCALAPPDATA%\Roblox Account Manager`) e as do Tauri
+//!   padrão (`%LOCALAPPDATA%\MultiGap`) e as do Tauri
 //!   (`%LOCALAPPDATA%`/`%APPDATA%\<identificador>`). Pasta de dados forçada
 //!   (`RAM_DATA_DIR`) ou portátil (a do exe) só perde os arquivos que o app
 //!   conhece pelo nome.
@@ -74,7 +74,7 @@ pub enum Item {
     WindowState,
     /// Pasta do perfil que ficou vazia depois do resto.
     EmptyFolder,
-    /// `HKCU\Software\MultiAlt` (a âncora da licença).
+    /// `HKCU\Software\MultiGap` (a âncora da licença).
     LicenseAnchor,
     /// Entrada "Iniciar com o Windows" (`HKCU\...\Run`).
     Autostart,
@@ -116,7 +116,7 @@ pub struct UninstallPaths {
     pub data_dir: PathBuf,
     /// `RAM_DATA_DIR` decidiu a pasta (modo de teste).
     pub data_dir_forced: bool,
-    /// `%LOCALAPPDATA%\Roblox Account Manager`.
+    /// `%LOCALAPPDATA%\MultiGap`.
     pub profile_root: Option<PathBuf>,
     /// A pasta do exe (instalações antigas guardavam os dados ali).
     pub exe_dir: Option<PathBuf>,
@@ -703,7 +703,7 @@ mod uninstall_plan_tests {
     use crate::data::settings::APP_DIR_NAME;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    const IDENT: &str = "com.luanmacea.roblox-account-manager";
+    const IDENT: &str = "com.tomifrankie.multigap";
 
     /// Uma "máquina" de mentira numa pasta temporária: perfil do usuário com
     /// `AppData\Local` e `AppData\Roaming`.
@@ -740,7 +740,7 @@ mod uninstall_plan_tests {
                 data_dir: self.data(),
                 data_dir_forced: false,
                 profile_root: Some(self.data()),
-                exe_dir: Some(self.local().join("Programs").join("MultiAlt")),
+                exe_dir: Some(self.local().join("Programs").join("MultiGap")),
                 tauri_local: Some(self.local().join(IDENT)),
                 tauri_config: Some(self.roaming().join(IDENT)),
                 keep_settings_restore: false,
@@ -792,7 +792,7 @@ mod uninstall_plan_tests {
         }
         assert!(paths.contains(&m.local().join(IDENT).join("chromium-profiles")));
         assert!(paths.contains(&m.local().join(IDENT).join("RobloxWeb")));
-        assert!(paths.contains(&m.local().join("Programs").join("MultiAlt").join("AccountData.json")));
+        assert!(paths.contains(&m.local().join("Programs").join("MultiGap").join("AccountData.json")));
         // Nada além das contas: nem as opções, nem a pasta inteira, nem o registro.
         assert!(!paths.contains(&m.data().join("RAMSettings.ini")));
         assert!(!paths.contains(&m.data()));
@@ -843,8 +843,8 @@ mod uninstall_plan_tests {
         m.write(&m.data().join("some-future-file.json"), b"?");
         m.write(&m.local().join(IDENT).join("EBWebView").join("x"), b"w");
         m.write(&m.roaming().join(IDENT).join(".window-state.json"), b"{}");
-        m.write(&m.local().join("Programs").join("MultiAlt").join("RAMSettings.ini"), b"old");
-        m.write(&m.local().join("Programs").join("MultiAlt").join("MultiAlt.exe"), b"exe");
+        m.write(&m.local().join("Programs").join("MultiGap").join("RAMSettings.ini"), b"old");
+        m.write(&m.local().join("Programs").join("MultiGap").join("MultiGap.exe"), b"exe");
         let roblox = m.local().join("Roblox").join("GlobalBasicSettings_13.xml");
         m.write(&roblox, b"<roblox/>");
         let plan = uninstall_plan(UninstallChoice::Everything, &m.paths(), &m.guard());
@@ -853,9 +853,9 @@ mod uninstall_plan_tests {
         assert!(!m.data().exists());
         assert!(!m.local().join(IDENT).exists());
         assert!(!m.roaming().join(IDENT).exists());
-        assert!(!m.local().join("Programs").join("MultiAlt").join("RAMSettings.ini").exists());
+        assert!(!m.local().join("Programs").join("MultiGap").join("RAMSettings.ini").exists());
         // O programa sai pelo Windows Installer, não por aqui; o Roblox nunca.
-        assert!(m.local().join("Programs").join("MultiAlt").join("MultiAlt.exe").exists());
+        assert!(m.local().join("Programs").join("MultiGap").join("MultiGap.exe").exists());
         assert!(roblox.exists());
         assert!(m.local().exists() && m.roaming().exists());
     }
@@ -944,7 +944,7 @@ mod uninstall_plan_tests {
     fn a_portable_data_folder_is_never_deleted_whole() {
         let m = Machine::new("portable");
         let portable = m.base.join("Downloads");
-        m.write(&portable.join("MultiAlt.exe"), b"exe");
+        m.write(&portable.join("MultiGap.exe"), b"exe");
         m.write(&portable.join("RAMSettings.ini"), b"x");
         m.write(&portable.join("holiday.jpg"), b"photo");
         let mut paths = m.paths();
@@ -954,7 +954,7 @@ mod uninstall_plan_tests {
         execute_plan(&plan, &m.guard(), &NoRegistry);
         assert!(!portable.join("RAMSettings.ini").exists());
         assert!(portable.join("holiday.jpg").exists());
-        assert!(portable.join("MultiAlt.exe").exists());
+        assert!(portable.join("MultiGap.exe").exists());
     }
 
     #[test]

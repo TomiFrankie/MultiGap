@@ -9,8 +9,8 @@
 //! para ser apagada.
 //!
 //! Ordem:
-//! 1. Outra cópia do MultiAlt aberta? Ela é **convidada a fechar** (abre-se
-//!    `MultiAlt.exe --quit-for-uninstall`, que o plugin de instância única
+//! 1. Outra cópia do MultiGap aberta? Ela é **convidada a fechar** (abre-se
+//!    `MultiGap.exe --quit-for-uninstall`, que o plugin de instância única
 //!    entrega à que roda, e ela sai pelo caminho normal — que nunca fecha
 //!    cliente do Roblox). Enquanto ela não fecha, nada é apagado.
 //! 2. A pessoa escolhe (padrão: manter os dados) e, para apagar, confirma.
@@ -38,18 +38,18 @@ pub const QUIT_FOR_UNINSTALL_FLAG: &str = "--quit-for-uninstall";
 pub const WINDOW_LABEL: &str = "uninstall";
 /// Nome do valor "Iniciar com o Windows" (o mesmo do `autostart_plugin` do
 /// lib.rs, que guarda o nome de antes do rebrand).
-pub const AUTOSTART_VALUE_NAME: &str = "Roblox Account Manager";
+pub const AUTOSTART_VALUE_NAME: &str = "MultiGap";
 
 fn has_flag(args: &[String], flag: &str) -> bool {
     args.iter().skip(1).any(|a| a == flag)
 }
 
-/// `MultiAlt.exe --uninstall`: abre a tela de desinstalação em vez do app.
+/// `MultiGap.exe --uninstall`: abre a tela de desinstalação em vez do app.
 pub fn wants_uninstall(args: &[String]) -> bool {
     has_flag(args, UNINSTALL_FLAG) && !has_flag(args, QUIT_FOR_UNINSTALL_FLAG)
 }
 
-/// `MultiAlt.exe --quit-for-uninstall`: a cópia aberta deve fechar.
+/// `MultiGap.exe --quit-for-uninstall`: a cópia aberta deve fechar.
 pub fn wants_quit_for_uninstall(args: &[String]) -> bool {
     has_flag(args, QUIT_FOR_UNINSTALL_FLAG)
 }
@@ -70,7 +70,7 @@ fn spawn_hidden(program: &Path, args: &[&str]) -> Result<(), String> {
     command.spawn().map(|_| ()).map_err(|e| format!("Could not start {}: {e}", program.display()))
 }
 
-/// Settings › App › "Uninstall MultiAlt…": abre a tela de desinstalação e
+/// Settings › App › "Uninstall MultiGap…": abre a tela de desinstalação e
 /// fecha este app pelo caminho normal (os clientes do Roblox ficam abertos).
 #[tauri::command]
 pub fn start_uninstall(app: AppHandle<Wry>) -> Result<(), String> {
@@ -116,7 +116,7 @@ fn other_instance_running(_identifier: &str) -> bool {
 /// O identificador do app (`tauri.conf.json`), para o começo do `run()`, que
 /// ainda não tem a config carregada. Conferido em
 /// `the_constants_match_the_app_config_and_the_plugins`.
-pub const APP_IDENTIFIER: &str = "com.luanmacea.roblox-account-manager";
+pub const APP_IDENTIFIER: &str = "com.tomifrankie.multigap";
 
 /// `--quit-for-uninstall` e nenhuma cópia aberta: o processo só sai.
 pub fn nothing_to_quit_for_uninstall(args: &[String]) -> bool {
@@ -719,7 +719,7 @@ fn uninstall_close(app: AppHandle<Wry>) {
 
 /// Pasta do WebView2 da tela (fora das pastas que ela pode apagar).
 fn webview_data_dir() -> PathBuf {
-    std::env::temp_dir().join("MultiAlt-uninstall")
+    std::env::temp_dir().join("MultiGap-uninstall")
 }
 
 /// Sobe a tela de desinstalação. Chamado no começo do `run()` do lib.rs.
@@ -729,7 +729,7 @@ pub fn run_uninstall_app(mut context: tauri::Context<Wry>) {
     let result = tauri::Builder::default()
         .manage(UninstallState::default())
         .setup(|app| {
-            let title = format!("Uninstall {}", app.config().product_name.clone().unwrap_or_else(|| "MultiAlt".into()));
+            let title = format!("Uninstall {}", app.config().product_name.clone().unwrap_or_else(|| "MultiGap".into()));
             tauri::WebviewWindowBuilder::new(app, WINDOW_LABEL, tauri::WebviewUrl::App("index.html?view=uninstall".into()))
                 .title(title)
                 .inner_size(600.0, 680.0)
@@ -758,7 +758,7 @@ mod uninstall_app_tests {
     use super::*;
 
     fn args(list: &[&str]) -> Vec<String> {
-        std::iter::once("MultiAlt.exe").chain(list.iter().copied()).map(str::to_string).collect()
+        std::iter::once("MultiGap.exe").chain(list.iter().copied()).map(str::to_string).collect()
     }
 
     #[test]
@@ -823,7 +823,7 @@ mod uninstall_app_tests {
             unpack_guid("87654321DCBA10FE32547698BADCFE10").as_deref(),
             Some("{12345678-ABCD-EF01-2345-6789ABCDEF01}")
         );
-        let upgrade = "ea97e4e5-4634-554b-8c91-822b0b369761";
+        let upgrade = "eb70ec6a-0ee7-4c68-ad50-3a8ff8ca9449";
         assert_eq!(unpack_guid(&pack_guid(upgrade).unwrap()), normalize_guid(upgrade));
         for bad in ["", "not-a-guid", "{12345678-ABCD-EF01-2345-6789ABCDEF0}", "12345678ABCDEF0123456789ABCDEF01x", "{1234-5678}"] {
             assert_eq!(normalize_guid(bad), None, "{bad}");
@@ -834,7 +834,7 @@ mod uninstall_app_tests {
     fn the_product_code_comes_from_the_upgrade_code_or_the_install_folder() {
         let a = "{11111111-1111-1111-1111-111111111111}".to_string();
         let b = "{22222222-2222-2222-2222-222222222222}".to_string();
-        let dir = r"C:\Users\x\AppData\Local\Programs\MultiAlt\";
+        let dir = r"C:\Users\x\AppData\Local\Programs\MultiGap\";
         assert_eq!(pick_product_code(&[a.clone()], &[], dir), Some(a.clone()));
         let entries = vec![(a.clone(), r"C:\Elsewhere".to_string()), (b.clone(), dir.to_string())];
         assert_eq!(pick_product_code(&[], &entries, dir), Some(b.clone()));
@@ -855,18 +855,18 @@ mod uninstall_app_tests {
 
     #[test]
     fn the_exe_must_be_the_installed_one() {
-        let dir = Path::new(r"C:\Users\x\AppData\Local\Programs\MultiAlt");
-        assert!(exe_is_in_install_dir(dir, r"C:\Users\x\AppData\Local\Programs\MultiAlt\"));
-        assert!(exe_is_in_install_dir(dir, r"c:\users\x\appdata\local\programs\multialt"));
-        assert!(!exe_is_in_install_dir(Path::new(r"C:\dev\target\release"), r"C:\Users\x\AppData\Local\Programs\MultiAlt\"));
+        let dir = Path::new(r"C:\Users\x\AppData\Local\Programs\MultiGap");
+        assert!(exe_is_in_install_dir(dir, r"C:\Users\x\AppData\Local\Programs\MultiGap\"));
+        assert!(exe_is_in_install_dir(dir, r"c:\users\x\appdata\local\programs\multigap"));
+        assert!(!exe_is_in_install_dir(Path::new(r"C:\dev\target\release"), r"C:\Users\x\AppData\Local\Programs\MultiGap\"));
         assert!(!exe_is_in_install_dir(dir, ""));
     }
 
     #[test]
     fn autostart_is_only_removed_when_it_starts_this_exe() {
-        let exe = Path::new(r"C:\Users\x\AppData\Local\Programs\MultiAlt\MultiAlt.exe");
-        assert!(autostart_points_here(r#""C:\Users\x\AppData\Local\Programs\MultiAlt\MultiAlt.exe" --minimized"#, exe));
-        assert!(autostart_points_here(r"c:\users\x\appdata\local\programs\multialt\multialt.exe", exe));
+        let exe = Path::new(r"C:\Users\x\AppData\Local\Programs\MultiGap\MultiGap.exe");
+        assert!(autostart_points_here(r#""C:\Users\x\AppData\Local\Programs\MultiGap\MultiGap.exe" --minimized"#, exe));
+        assert!(autostart_points_here(r"c:\users\x\appdata\local\programs\multigap\multigap.exe", exe));
         assert!(!autostart_points_here(r#""C:\Tools\Roblox Account Manager.exe""#, exe));
         assert!(!autostart_points_here("anything", Path::new("")));
     }

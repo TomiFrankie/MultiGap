@@ -5,7 +5,7 @@ import { createPageHistory, currentPage, pageHistoryReducer, type PageHistory } 
 /**
  * Botões laterais do mouse (Voltar = botão 3 / XButton1, Avançar = botão 4 /
  * XButton2) e Alt+Esquerda / Alt+Direita, como no navegador. Pedido do dono:
- * no MultiAlt eles não faziam nada.
+ * no MultiGap eles não faziam nada.
  *
  * - **Voltar:** se há algo aberto por cima (o topo da pilha de Escape: diálogo,
  *   Choose Game, menu, tutorial), fecha exatamente como o Escape fecharia; senão

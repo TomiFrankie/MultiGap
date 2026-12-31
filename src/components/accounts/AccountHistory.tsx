@@ -133,7 +133,7 @@ export function AccountHistory({ account }: { account: Account }) {
         <p className="acct-sec-hint">{t("Loading...")}</p>
       ) : sessions.length === 0 ? (
         <p className="acct-sec-hint" data-testid="history-empty">
-          {t("Nothing yet. Games this account plays while MultiAlt is open show up here.")}
+          {t("Nothing yet. Games this account plays while MultiGap is open show up here.")}
         </p>
       ) : (
         <div className="flex flex-col gap-3" data-testid="account-history">

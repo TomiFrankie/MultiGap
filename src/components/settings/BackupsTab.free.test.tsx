@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.mocked(openUpgradeDialog).mockClear();
   setInvokeMap({
     list_backups: [SAVED],
-    backups_info: { dir: "C:/Users/tester/AppData/Local/MultiAlt", portable: false, totalBytes: 1536 * 1024, count: 1 },
+    backups_info: { dir: "C:/Users/tester/AppData/Local/MultiGap", portable: false, totalBytes: 1536 * 1024, count: 1 },
   });
   setStore({});
 });
@@ -102,7 +102,7 @@ describe("Settings › Backups in the free build", () => {
  */
 describe("Settings › Backups › accounts in your backups (.txt, free)", () => {
   const EXPORTED: BackupAccountsExport = {
-    path: "C:/Users/tester/AppData/Local/MultiAlt/exports/MultiAlt-backup-accounts-unprotected-20261121-103000.txt",
+    path: "C:/Users/tester/AppData/Local/MultiGap/exports/MultiGap-backup-accounts-unprotected-20261121-103000.txt",
     accounts: 3,
     backups: [
       { fileName: SAVED.fileName, label: "Before the move", createdAt: SAVED.createdAt, status: "exported", accounts: 3 },

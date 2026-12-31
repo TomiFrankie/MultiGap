@@ -122,7 +122,7 @@ export function MemoryChip({
   const usage = reading
     ? over
       ? memory?.trimmedAtMs !== null
-        ? t("Over its limit of {{limit}}: MultiAlt asked Windows to free this client's memory.", { limit: measuredLimit })
+        ? t("Over its limit of {{limit}}: MultiGap asked Windows to free this client's memory.", { limit: measuredLimit })
         : t("Over its limit of {{limit}}.", { limit: measuredLimit })
       : t("Private memory now: {{memory}} (the Memory column in Task Manager).", { memory: reading })
     : null;
@@ -130,9 +130,9 @@ export function MemoryChip({
   // de novo, e isso é normal (não é a leitura que parou).
   const afterTrim =
     reading && !over && memory?.trimmedAtMs != null
-      ? t("MultiAlt freed this client's memory: it stays lower until the game needs it again, which is expected.")
+      ? t("MultiGap freed this client's memory: it stays lower until the game needs it again, which is expected.")
       : null;
-  const title = [usage, afterTrim, limitSource, t("Above the limit, MultiAlt first asks Windows to free the client's memory.")]
+  const title = [usage, afterTrim, limitSource, t("Above the limit, MultiGap first asks Windows to free the client's memory.")]
     .filter(Boolean)
     .join(" ");
   return (
@@ -204,7 +204,7 @@ export function MemoryBulkChip({
   return (
     <ChipMenu
       ariaLabel={label}
-      title={t("Above the limit, MultiAlt first asks Windows to free the client's memory.")}
+      title={t("Above the limit, MultiGap first asks Windows to free the client's memory.")}
       menuLabel={label}
       options={limitOptions(defaultMb, null, undefined, t, lang)}
       onSelect={(raw) =>

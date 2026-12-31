@@ -198,7 +198,7 @@ describe("Choose Game › Webview", () => {
     expect(calls("update_setting")).toEqual([{ section: "Webview", key: "Preload", value: "false" }]);
   });
 
-  it("launches Play through MultiAlt for the webview's account only", async () => {
+  it("launches Play through MultiGap for the webview's account only", async () => {
     const store = await openWebviewTab();
     notice({
       kind: "launch",
@@ -267,11 +267,11 @@ describe("Choose Game › Webview", () => {
     const store = await openWebviewTab();
     notice({ kind: "refused", userId: 1001, reason: "unreadable" });
     expect(
-      await screen.findByText("MultiAlt couldn't read which game this link opens, so nothing was opened.")
+      await screen.findByText("MultiGap couldn't read which game this link opens, so nothing was opened.")
     ).toBeInTheDocument();
     notice({ kind: "blocked", userId: 1001, what: "logout" });
     expect(
-      await screen.findByText("Logging out here would end this account's saved session in MultiAlt, so it was blocked.")
+      await screen.findByText("Logging out here would end this account's saved session in MultiGap, so it was blocked.")
     ).toBeInTheDocument();
     expect(store.joinServer).not.toHaveBeenCalled();
   });

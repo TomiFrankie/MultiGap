@@ -50,7 +50,7 @@ export function ShortcutsTab(_props: { s: UseSettingsReturn }) {
     if (combo !== "") {
       const conflict = findConflict(map, id, combo);
       if (conflict === "reserved") {
-        setProblem({ id, text: t("Windows or MultiAlt already use {{keys}}.", { keys: combo }) });
+        setProblem({ id, text: t("Windows or MultiGap already use {{keys}}.", { keys: combo }) });
         return;
       }
       if (conflict) {
@@ -85,7 +85,7 @@ export function ShortcutsTab(_props: { s: UseSettingsReturn }) {
       <SettingsGroup
         id="shortcuts-app"
         title={t("App shortcuts")}
-        description={t("They work while the MultiAlt window is in front and you're not typing in a box. Click a shortcut, then press the new keys; Esc cancels.")}
+        description={t("They work while the MultiGap window is in front and you're not typing in a box. Click a shortcut, then press the new keys; Esc cancels.")}
       >
         {SHORTCUT_IDS.map((id) => {
           const combo = map[id];

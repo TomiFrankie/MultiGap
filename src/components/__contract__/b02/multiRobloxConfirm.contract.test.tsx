@@ -1,6 +1,6 @@
 /**
  * B02 contract: "Open anyway?" (`multi-roblox-confirm`). When opening one
- * more account would close a window MultiAlt cannot unlock, the launch waits
+ * more account would close a window MultiGap cannot unlock, the launch waits
  * for this answer instead of failing (rule nº 1). See
  * docs/gpl-rewrite/specs/B02-launch-multiroblox-tracking.md, §4.5 and §11.1.
  */
@@ -17,7 +17,7 @@ import { emitTauriEvent, invokeMock, listenMock, resetTauriMocks, unlistenMock }
 import { confirmMock, promptAnswers, resetPromptMocks } from "../../../test-utils/promptMocks";
 
 const ADMIN =
-  "A Roblox window is running as administrator, so MultiAlt cannot unlock it. Opening another account will close that window.";
+  "A Roblox window is running as administrator, so MultiGap cannot unlock it. Opening another account will close that window.";
 
 beforeEach(() => {
   resetTauriMocks();
@@ -51,7 +51,7 @@ describe("MultiRobloxConfirm contract", () => {
     await act(async () => emitTauriEvent("multi-roblox-confirm", { kind: "program", programs: "RobloxCopy.exe" }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("answer_multi_roblox_confirm", { allow: false }));
     expect(confirmMock.mock.calls[0][0]).toBe(
-      "RobloxCopy.exe looks like a Roblox window that MultiAlt cannot unlock. Opening another account may close it."
+      "RobloxCopy.exe looks like a Roblox window that MultiGap cannot unlock. Opening another account may close it."
     );
   });
 

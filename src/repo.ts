@@ -1,4 +1,4 @@
-export const REPO_SLUG = "luanmacea/MultiAlt";
+export const REPO_SLUG = "TomiFrankie/MultiGap";
 
 export const REPO_URL = `https://github.com/${REPO_SLUG}`;
 

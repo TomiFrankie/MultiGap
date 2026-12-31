@@ -1,8 +1,8 @@
 // Linha de comando (ideia 52, docs/features/command-line.md):
 //
-//   MultiAlt.exe --launch "<conta>" [--place <id>]
-//   MultiAlt.exe --preset "<nome>"
-//   MultiAlt.exe --join "<link do Roblox>" [--launch "<conta>"]
+//   MultiGap.exe --launch "<conta>" [--place <id>]
+//   MultiGap.exe --preset "<nome>"
+//   MultiGap.exe --join "<link do Roblox>" [--launch "<conta>"]
 //
 // Funciona com o app fechado (ele abre e executa) e aberto (o plugin de
 // instância única entrega os argumentos à instância que já roda). Nada de
@@ -143,7 +143,7 @@ mod cli_tests {
     use super::*;
 
     fn args(list: &[&str]) -> Vec<String> {
-        std::iter::once("MultiAlt.exe").chain(list.iter().copied()).map(str::to_string).collect()
+        std::iter::once("MultiGap.exe").chain(list.iter().copied()).map(str::to_string).collect()
     }
 
     #[test]

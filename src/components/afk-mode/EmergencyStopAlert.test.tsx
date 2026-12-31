@@ -26,14 +26,14 @@ describe("EmergencyStopAlert", () => {
     setStore({ afkEmergencyStop: { reason: "shake", afk: true, recordings: true, atMs: 1 } });
     render(<EmergencyStopAlert />);
     const alert = screen.getByRole("alertdialog", { name: "Emergency stop" });
-    expect(alert).toHaveTextContent("You shook the mouse, so MultiAlt stopped AFK mode and the recording.");
+    expect(alert).toHaveTextContent("You shook the mouse, so MultiGap stopped AFK mode and the recording.");
     expect(alert).toHaveTextContent("No Roblox client was closed.");
   });
 
   it("diz só o que estava rodando", () => {
     setStore({ afkEmergencyStop: { reason: "shake", afk: false, recordings: true, atMs: 1 } });
     render(<EmergencyStopAlert />);
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("You shook the mouse, so MultiAlt stopped the recording.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("You shook the mouse, so MultiGap stopped the recording.");
   });
 
   it("OK fecha o alerta (e o aviso da tela junto)", async () => {

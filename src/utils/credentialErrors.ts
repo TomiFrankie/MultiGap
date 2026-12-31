@@ -64,13 +64,13 @@ export function credentialErrorText(raw: unknown, t: Translate): string {
     const password = cut < 0 ? rest : rest.slice(0, cut);
     const error = cut < 0 ? "" : rest.slice(cut + 1);
     return t(
-      "The password was changed on Roblox to {{password}}, but MultiAlt could not save it yet ({{error}}). Write it down now: it is the one that works. MultiAlt keeps trying to save it.",
+      "The password was changed on Roblox to {{password}}, but MultiGap could not save it yet ({{error}}). Write it down now: it is the one that works. MultiGap keeps trying to save it.",
       { password, error }
     );
   }
   if (text.startsWith(PASSWORD_SAVED_FAILED)) {
     return t(
-      "The password was changed on Roblox, but MultiAlt could not save the new one ({{error}}). Keep the new password: it is the one that works now.",
+      "The password was changed on Roblox, but MultiGap could not save the new one ({{error}}). Keep the new password: it is the one that works now.",
       { error: text.slice(PASSWORD_SAVED_FAILED.length) }
     );
   }

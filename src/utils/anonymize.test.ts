@@ -151,7 +151,7 @@ describe("anonymize: paths, servers, email and IP", () => {
   it("hides IPv4 (with port) and IPv6 but not version numbers or clock times", () => {
     expect(anonymize("server 128.116.4.20:56789 ok")).toBe("server [ip] ok");
     expect(anonymize("from 2001:db8::8a2e:370:7334")).toBe("from [ip]");
-    expect(anonymize("MultiAlt 1.6.0 at 12:34:56")).toBe("MultiAlt 1.6.0 at 12:34:56");
+    expect(anonymize("MultiGap 1.6.0 at 12:34:56")).toBe("MultiGap 1.6.0 at 12:34:56");
     expect(anonymize("build 10.0.26200.1234")).toBe("build 10.0.26200.1234");
     expect(anonymize("ip fe80:0:0:0:200:f8ff:fe21:67cf%12 x")).toBe("ip [ip] x");
     expect(anonymize("std::vector and a::b")).toBe("std::vector and a::b");

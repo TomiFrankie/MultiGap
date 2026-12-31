@@ -23,7 +23,7 @@ const TRAY_QUIT_ID: &str = "quit";
 /// (`src/locales/<idioma>/common.json`), e o menu sai no idioma do
 /// `General.Language` do INI. O contrato B18 conta esta lista como uso das
 /// chaves (o extrator do front não enxerga o Rust).
-const TRAY_TEXT_KEYS: [&str; 5] = ["Show", "Quit", "Launch preset", "No presets", "Unlock MultiAlt first"];
+const TRAY_TEXT_KEYS: [&str; 5] = ["Show", "Quit", "Launch preset", "No presets", "Unlock MultiGap first"];
 
 /// As frases da bandeja em cada idioma do app (`SUPPORTED_LANGUAGES` em
 /// `src/i18n/languages.ts`): `{ "<idioma>": { "<frase>": "<tradução>" } }`,

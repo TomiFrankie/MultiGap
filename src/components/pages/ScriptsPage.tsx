@@ -917,7 +917,7 @@ export function ScriptsPage({ active, onLeave }: { active: boolean; onLeave: () 
     ) : (
       <>
         <span className="block text-[var(--panel-fg)] opacity-80">
-          {t("JavaScript automation that runs inside MultiAlt. It automates the app and does not touch the Roblox client.")}
+          {t("JavaScript automation that runs inside MultiGap. It automates the app and does not touch the Roblox client.")}
         </span>
         <span className="block mt-0.5">
           {t(

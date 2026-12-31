@@ -32,31 +32,28 @@ describe("identidade do app no instalador", () => {
   });
 
   it("usa o identificador deste projeto", () => {
-    expect(config.identifier).toBe("com.luanmacea.roblox-account-manager");
+    expect(config.identifier).toBe("com.tomifrankie.multigap");
   });
 });
 
 /**
- * Troca de nome para MultiAlt (03/10/2026, docs/rebrand-multialt.md). O nome do
- * produto mudou, mas duas coisas que o Tauri deriva dele **não** podem mudar,
- * senão quem já instalou ganha uma segunda cópia em vez de uma atualização.
+ * MultiGap is a fork of MultiAlt (31/12/2026). It must install and run next to the
+ * original, so the installer code, the data folder and the startup entry are its own.
  */
-describe("troca de nome sem quebrar quem já instalou", () => {
-  it("o produto se chama MultiAlt", () => {
-    expect(config.productName).toBe("MultiAlt");
+describe("MultiGap is separate from MultiAlt", () => {
+  it("o produto se chama MultiGap", () => {
+    expect(config.productName).toBe("MultiGap");
   });
 
-  it("o MSI mantém o código de atualização das versões Roblox Account Manager", () => {
-    // Sem fixar, o Tauri calcula o código a partir do nome do produto — e um
-    // código novo faz o MSI instalar ao lado da versão antiga.
-    expect(config.bundle?.windows?.wix?.upgradeCode).toBe("ea97e4e5-4634-554b-8c91-822b0b369761");
+  it("the MSI has its own upgrade code, never the one of MultiAlt", () => {
+    // With MultiAlt's code, installing MultiGap would remove MultiAlt.
+    expect(config.bundle?.windows?.wix?.upgradeCode).not.toBe("ea97e4e5-4634-554b-8c91-822b0b369761");
+    expect(config.bundle?.windows?.wix?.upgradeCode).toBe("eb70ec6a-0ee7-4c68-ad50-3a8ff8ca9449");
   });
 
-  it("a entrada de iniciar com o Windows mantém o nome antigo", () => {
-    // O plugin de autostart usa o nome do produto como nome da entrada no
-    // registro; com o nome novo, quem tem a opção ligada ficaria com duas.
+  it("the start-with-Windows entry has its own name", () => {
     const lib = readFileSync(path.resolve(__dirname, "..", "src-tauri", "src", "lib.rs"), "utf8");
-    expect(lib).toMatch(/\.app_name\("Roblox Account Manager"\)/);
+    expect(lib).toMatch(/\.app_name\("MultiGap"\)/);
   });
 });
 
@@ -69,6 +66,18 @@ describe("troca de nome sem quebrar quem já instalou", () => {
  * ícone apagado, e a barra de tarefas (que usa o atalho com o mesmo AppUserModel.ID)
  * mostrava o ícone genérico. O atalho tem de tirar o ícone do próprio executável.
  */
+describe("MultiGap leaves the files of the original apps alone", () => {
+  it("keeps its data in its own folder", () => {
+    const paths = readFileSync(path.resolve(__dirname, "..", "src-tauri", "src", "data", "settings", "paths.rs"), "utf8");
+    expect(paths).toMatch(/APP_DIR_NAME: &str = "MultiGap"/);
+  });
+
+  it("the installer removes no shortcut or folder of Roblox Account Manager", () => {
+    const wxs = readFileSync(path.resolve(__dirname, "..", "src-tauri", "wix-peruser.wxs"), "utf8");
+    expect(wxs).not.toMatch(/Roblox Account Manager/);
+  });
+});
+
 describe("atalho do Menu Iniciar sobrevive à atualização", () => {
   const wxs = readFileSync(path.resolve(__dirname, "..", "src-tauri", "wix-peruser.wxs"), "utf8");
   const startMenu = wxs.slice(wxs.indexOf('<Shortcut Id="ApplicationStartMenuShortcut"'));

@@ -62,7 +62,7 @@ export function VersionUpdateCheck({
       {checks && installed.length === 0 && (
         <p className="max-w-[66ch] text-[12.5px] leading-relaxed text-[var(--ink-muted)]">
           {t(
-            "No versions installed from here, so nothing can be outdated. Launches use the current official Roblox build, which MultiAlt downloads on its own when it is missing."
+            "No versions installed from here, so nothing can be outdated. Launches use the current official Roblox build, which MultiGap downloads on its own when it is missing."
           )}
         </p>
       )}

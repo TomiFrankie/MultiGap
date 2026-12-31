@@ -41,7 +41,7 @@ function CrashWindowBar() {
         data-window-drag=""
         style={{ flex: 1, height: "100%", display: "flex", alignItems: "center", paddingLeft: 12, fontSize: 13, fontWeight: 800, color: "#a1a1aa", userSelect: "none" }}
       >
-        MultiAlt
+        MultiGap
       </div>
       <button type="button" aria-label={tr("Minimize")} title={tr("Minimize")} style={CRASH_BUTTON} onClick={() => withWindow((w) => w.minimize())}>
         &#x2013;

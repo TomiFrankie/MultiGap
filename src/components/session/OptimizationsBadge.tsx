@@ -50,13 +50,13 @@ export function OptimizationsBadge({ userId, variant = "icon" }: { userId: numbe
       false,
   });
   const lines = adopted
-    ? [t("Opened from the website: MultiAlt doesn't optimize this client.")]
+    ? [t("Opened from the website: MultiGap doesn't optimize this client.")]
     : tags.length === 0
       ? [t("No optimizations active")]
       : tags.map((tag) => tagText(tag, t));
   const active = tags.length > 0;
   const summary = adopted
-    ? t("Not optimized by MultiAlt")
+    ? t("Not optimized by MultiGap")
     : tags.length === 0
       ? t("No optimizations applied")
       : tags.length === 1

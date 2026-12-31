@@ -81,7 +81,7 @@ export function LaunchTab({ s }: { s: UseSettingsReturn }) {
         checked={multiRoblox}
         onChange={(on) => s.setBool("General", "EnableMultiRbx", on)}
         label={<>Multi Roblox<WarningBadge>your own risk</WarningBadge></>}
-        description="Keeps several accounts open at once, wherever you open them: the app, an account's browser or the Roblox website. Works while MultiAlt is open."
+        description="Keeps several accounts open at once, wherever you open them: the app, an account's browser or the Roblox website. Works while MultiGap is open."
       />
       {/* Ideia 3 (platform/windows/core.rs, `apply_singleton_reservation`):
           experimental e desligado; o método atual continua o padrão. */}

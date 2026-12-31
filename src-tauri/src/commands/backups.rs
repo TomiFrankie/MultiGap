@@ -527,7 +527,7 @@ pub fn backup_accounts_txt_in(
     let entries = list_backups_in(dir);
     let mut lines: Vec<String> = vec![
         format!(
-            "# MultiAlt: accounts saved in your backups (exported {})",
+            "# MultiGap: accounts saved in your backups (exported {})",
             now.format("%Y-%m-%d %H:%M UTC")
         ),
         "# Anyone who has this file can log in to these accounts. Keep it private and delete it after importing.".into(),
@@ -583,7 +583,7 @@ pub fn backup_accounts_txt_in(
 
 /// Nome do `.txt`: o aviso vai no nome, para quem achar o arquivo na pasta.
 fn backup_accounts_txt_file_name(now: chrono::DateTime<chrono::Local>) -> String {
-    format!("MultiAlt-backup-accounts-unprotected-{}.txt", now.format("%Y%m%d-%H%M%S"))
+    format!("MultiGap-backup-accounts-unprotected-{}.txt", now.format("%Y%m%d-%H%M%S"))
 }
 
 // ---- comandos ----------------------------------------------------------------------------

@@ -155,7 +155,7 @@ export const navSections = (): NavSectionDef[] => [
     id: "tools",
     title: "Tools",
     items: [
-      // A janela "MultiAlt Live" para transmitir as contas (docs/features/live.md).
+      // A janela "MultiGap Live" para transmitir as contas (docs/features/live.md).
       { page: "live", label: "Live", icon: Radio, proFeature: "live" },
       // Bloco de notas com abas, PIN de tela e .txt (docs/features/notes.md). Grátis.
       { page: "notes", label: "Notes", icon: StickyNote },

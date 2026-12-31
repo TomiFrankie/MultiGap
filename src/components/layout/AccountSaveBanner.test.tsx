@@ -37,7 +37,7 @@ describe("AccountSaveBanner", () => {
     render(<AccountSaveBanner />);
     const banner = await screen.findByRole("alert");
     expect(banner).toHaveAttribute("data-tone", "danger");
-    expect(banner).toHaveTextContent("Your accounts were not saved: the disk is full. MultiAlt keeps trying.");
+    expect(banner).toHaveTextContent("Your accounts were not saved: the disk is full. MultiGap keeps trying.");
     expect(banner).toHaveTextContent("C:\\data\\AccountData.json");
     expect(banner).toHaveTextContent("os error 112");
   });

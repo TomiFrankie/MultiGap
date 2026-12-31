@@ -210,7 +210,7 @@ function WebServerPageBody({ onLeave }: { onLeave: () => void }) {
                 checked={s.getBool("Developer", "EnableWebServer")}
                 onChange={(v) => s.setBool("Developer", "EnableWebServer", v)}
                 label="Start with the app"
-                description="Turns the Web Server on every time MultiAlt opens"
+                description="Turns the Web Server on every time MultiGap opens"
               />
             </SettingsPane>
             <WebServerTab s={s} standalone />
@@ -304,7 +304,7 @@ export function WebServerSetup({
     {
       id: "server",
       title: t("Turn on the Web Server"),
-      description: t("While it's on, your scripts reach MultiAlt at localhost, port {{port}}.", { port }),
+      description: t("While it's on, your scripts reach MultiGap at localhost, port {{port}}.", { port }),
       state: running ? "done" : "todo",
       summary: t("On, port {{port}}", { port }),
       children: (
@@ -413,7 +413,7 @@ export function WebServerSetup({
               checked={s.getBool("WebServer", "AllowAccountEditing")}
               onChange={(v) => s.setBool("WebServer", "AllowAccountEditing", v)}
               label="Edit accounts"
-              description="Changes the alias, description and fields MultiAlt keeps for an account."
+              description="Changes the alias, description and fields MultiGap keeps for an account."
             />
             {s.getBool("WebServer", "AllowAccountEditing") ? (
               <SettingsCallout tone="amber">
@@ -520,7 +520,7 @@ export function WebServerSetup({
       testId="webserver-setup"
       title={t("Set up the Web Server")}
       intro={t(
-        "Your own scripts and tools call MultiAlt over HTTP on this PC: list accounts, launch them into a game, edit their notes. Nothing outside this PC can reach it unless you allow it in Settings."
+        "Your own scripts and tools call MultiGap over HTTP on this PC: list accounts, launch them into a game, edit their notes. Nothing outside this PC can reach it unless you allow it in Settings."
       )}
       steps={steps}
       ready={
