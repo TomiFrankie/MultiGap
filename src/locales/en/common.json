@@ -5890,7 +5890,7 @@
   "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.": "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.",
   "Join together": "Join together",
   "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.": "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.",
-  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.": "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.",
+  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.": "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.",
   "Add accounts first.": "Add accounts first.",
   "Left out until you sign in again: {{names}}": "Left out until you sign in again: {{names}}",
   "Looking for a server with room": "Looking for a server with room",

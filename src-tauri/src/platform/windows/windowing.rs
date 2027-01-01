@@ -911,6 +911,60 @@ pub fn hold_window_rect(hwnd: HWND, rect: (i32, i32, i32, i32), allow_small: boo
     move_to_with(hwnd, current, rect, allow_small)
 }
 
+/// The DPI scale of the monitor the window is on (1.0 = 100%).
+pub fn window_scale(hwnd: HWND) -> f32 {
+    let dpi = unsafe { windows_sys::Win32::UI::HiDpi::GetDpiForWindow(hwnd) };
+    if dpi == 0 { 1.0 } else { dpi as f32 / 96.0 }
+}
+
+/// Grows a small window to at least `size` (at 100% scale), inside its monitor,
+/// so its text can be read. Returns where it was, to put it back with
+/// `hold_window_rect`; `None` when it was already large enough.
+pub fn enlarge_for_reading(hwnd: HWND, size: (i32, i32)) -> Option<(i32, i32, i32, i32)> {
+    let (current, _) = movable_window(hwnd)?;
+    let scale = window_scale(hwnd);
+    let want = ((size.0 as f32 * scale) as i32, (size.1 as f32 * scale) as i32);
+    let monitors: Vec<_> = list_monitors().into_iter().map(|m| (m.x, m.y, m.width, m.height)).collect();
+    let target = reading_rect(current, want, &monitors)?;
+    move_to(hwnd, current, target);
+    Some(current)
+}
+
+/// Where `enlarge_for_reading` puts the window: on the monitor that holds its
+/// center (the first one when none does), never larger than that monitor.
+fn reading_rect(
+    current: (i32, i32, i32, i32),
+    want: (i32, i32),
+    monitors: &[(i32, i32, i32, i32)],
+) -> Option<(i32, i32, i32, i32)> {
+    let (x, y, w, h) = current;
+    if w >= want.0 && h >= want.1 {
+        return None;
+    }
+    let (cx, cy) = (x + w / 2, y + h / 2);
+    let holds = |m: &&(i32, i32, i32, i32)| cx >= m.0 && cx < m.0 + m.2 && cy >= m.1 && cy < m.1 + m.3;
+    let monitor = monitors.iter().find(holds).or(monitors.first())?;
+    let (tw, th) = (w.max(want.0).min(monitor.2), h.max(want.1).min(monitor.3));
+    let tx = x.min(monitor.0 + monitor.2 - tw).max(monitor.0);
+    let ty = y.min(monitor.1 + monitor.3 - th).max(monitor.1);
+    let target = (tx, ty, tw, th);
+    (target != current).then_some(target)
+}
+
+#[cfg(test)]
+mod reading_rect_tests {
+    use super::*;
+
+    #[test]
+    fn a_small_window_grows_inside_its_own_monitor() {
+        let monitors = [(-1920, 0, 1920, 1040), (0, 0, 1920, 1040)];
+        assert_eq!(reading_rect((-1223, 20, 336, 279), (1200, 800), &monitors), Some((-1223, 20, 1200, 800)));
+        assert_eq!(reading_rect((-400, 700, 336, 279), (1200, 800), &monitors), Some((-1200, 240, 1200, 800)));
+        assert_eq!(reading_rect((-1928, -8, 1936, 1056), (1200, 800), &monitors), None);
+        assert_eq!(reading_rect((10, 10, 300, 300), (1200, 800), &[(0, 0, 1000, 700)]), Some((0, 0, 1000, 700)));
+    }
+}
+
 // ── Grid layout of Roblox windows across monitors ──────────────────────────
 //
 // Ported from the Robeats "calibração" grid feature: enumerate physical

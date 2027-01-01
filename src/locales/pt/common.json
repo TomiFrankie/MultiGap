@@ -5890,7 +5890,7 @@
   "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.": "Coloca cada time de até 3 contas no mesmo servidor e continua tentando até ficarem juntas.",
   "Join together": "Entrar juntas",
   "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.": "O Multi Roblox está desligado. Ligue em Configurações para abrir várias contas ao mesmo tempo.",
-  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.": "Cada grupo da sua lista de contas é um time. Um grupo com mais de 3 contas é dividido em times de 3. Uma conta que está em outro lugar é fechada e levada para o time dela.",
+  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.": "Cada grupo da sua lista de contas é um time. Um grupo com mais de 3 contas é dividido em times de 3. Uma conta que está em outro lugar troca de servidor na janela já aberta: o MultiGap usa seu mouse e teclado por alguns segundos. Se não funcionar, a conta é fechada e aberta de novo.",
   "Add accounts first.": "Adicione contas primeiro.",
   "Left out until you sign in again: {{names}}": "De fora até você entrar de novo: {{names}}",
   "Looking for a server with room": "Procurando um servidor com vaga",

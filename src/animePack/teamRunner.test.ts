@@ -9,12 +9,15 @@ function fakeGame(options: {
   start?: Record<number, string>;
   failWith?: (userId: number, nth: number) => string | null;
   onSleep?: (now: number) => void;
+  /** What a change of server in the open window answers; it works unless this says otherwise. */
+  onSwitch?: (userId: number, nth: number) => "clicked" | "interrupted" | "failed" | "lost";
 }) {
   let now = 0;
   const open = new Map<number, string | null>(Object.entries(options.start ?? {}).map(([id, job]) => [Number(id), job]));
   const queue = new Map<number, QueueEntry>();
   const launches: { userIds: number[]; jobId: string; follow: number | null }[] = [];
   const closed: number[] = [];
+  const switched: [number, number][] = [];
   const cancelled: number[] = [];
   const asked: string[][] = [];
   const nth = new Map<number, number>();
@@ -40,6 +43,12 @@ function fakeGame(options: {
       closed.push(userId);
       open.delete(userId);
     },
+    switchServer: async (userId, friendUserId) => {
+      switched.push([userId, friendUserId]);
+      const answer = options.onSwitch?.(userId, switched.length) ?? "clicked";
+      if (answer === "clicked") open.set(userId, open.get(friendUserId) ?? null);
+      return answer === "lost" ? "clicked" : answer;
+    },
     cancel: async (userId) => void cancelled.push(userId),
     now: () => now,
     sleep: async (ms) => {
@@ -48,7 +57,7 @@ function fakeGame(options: {
       options.onSleep?.(now);
     },
   };
-  return { deps, launches, closed, cancelled, asked, open, now: () => now };
+  return { deps, launches, closed, switched, cancelled, asked, open, now: () => now };
 }
 
 const team = (...userIds: number[]): Team => ({ id: userIds.join("-"), group: "G", userIds });
@@ -90,9 +99,50 @@ describe("TeamRunner", () => {
     expect(game.closed).toEqual([]);
   });
 
-  it("moves only the account that landed elsewhere, following a friend on the second try", async () => {
+  it("moves the account that landed elsewhere in its open window, closing nothing", async () => {
+    const game = fakeGame({ free: ["s1"], land: (id, job) => (id === 3 ? "other" : job) });
+    const runner = new TeamRunner();
+    await runner.run([team(1, 2, 3)], game.deps);
+    expect(game.switched).toEqual([[3, 1]]);
+    expect(game.launches).toHaveLength(1);
+    expect(game.closed).toEqual([]);
+    expect(runner.getState().teams[0].status).toBe("together");
+  });
+
+  it("with every account open outside the game, reopens one and moves the others in their windows", async () => {
+    const game = fakeGame({ free: ["s1"], start: { 1: null as never, 2: null as never, 3: null as never } });
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect(game.launches).toEqual([{ userIds: [1], jobId: "s1", follow: null }]);
+    expect(game.closed).toEqual([1]);
+    expect(game.switched).toEqual([[2, 1], [3, 1]]);
+  });
+
+  it("an account that is not open goes first, so no window closes", async () => {
+    const game = fakeGame({ free: ["s1"], start: { 1: null as never, 2: null as never } });
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect(game.launches).toEqual([{ userIds: [3], jobId: "s1", follow: null }]);
+    expect(game.closed).toEqual([]);
+  });
+
+  it("when the person uses the PC meanwhile, tries again later without closing the account", async () => {
+    const game = fakeGame({ start: { 1: "s", 2: "other" }, onSwitch: (_id, nth) => (nth === 1 ? "interrupted" : "clicked") });
+    await new TeamRunner().run([team(1, 2)], game.deps);
+    expect(game.switched).toEqual([[2, 1], [2, 1]]);
+    expect(game.closed).toEqual([]);
+    expect(game.launches).toEqual([]);
+  });
+
+  it("reopens an account that clicked Join but never arrived", async () => {
+    const game = fakeGame({ start: { 1: "s", 2: "other" }, onSwitch: () => "lost" });
+    await new TeamRunner().run([team(1, 2)], game.deps);
+    expect(game.closed).toEqual([2]);
+    expect(game.launches).toEqual([{ userIds: [2], jobId: "s", follow: null }]);
+  });
+
+  it("when the window cannot change server, reopens the account, following a friend on the second try", async () => {
     const game = fakeGame({
       free: ["s1"],
+      onSwitch: () => "failed",
       land: (id, job, follow, nth) => (id === 3 && nth === 1 ? "other" : follow ? "s1" : job),
     });
     await new TeamRunner().run([team(1, 2, 3)], game.deps);
@@ -101,9 +151,16 @@ describe("TeamRunner", () => {
   });
 
   it("leaves a full server after two tries and takes everyone to another", async () => {
-    const game = fakeGame({ free: ["full", "s2"], land: (id, job) => (id === 3 && job !== "s2" ? null : job) });
+    const game = fakeGame({
+      free: ["full", "s2"],
+      land: (id, job) => (id === 3 && job !== "s2" ? null : job),
+      onSwitch: (_id, nth) => (nth === 1 ? "lost" : "clicked"),
+    });
     await new TeamRunner().run([team(1, 2, 3)], game.deps);
-    expect(game.launches[game.launches.length - 1]).toEqual({ userIds: [1, 2, 3], jobId: "s2", follow: null });
+    // One goes ahead to the new server; the others follow in their open windows.
+    expect(game.launches[game.launches.length - 1]).toEqual({ userIds: [1], jobId: "s2", follow: null });
+    expect(game.switched).toEqual([[3, 1], [2, 1], [3, 1]]);
+    expect([1, 2, 3].map((id) => game.open.get(id))).toEqual(["s2", "s2", "s2"]);
     expect(game.asked[game.asked.length - 1]).toContain("full");
   });
 

@@ -213,6 +213,41 @@ pub fn tap_afk_key(
     Ok(())
 }
 
+/// The keys that leave a game from inside the client, and nothing else: Roblox's
+/// menu, its Leave page and the confirmation (commands/server_switch.rs).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LeaveGameKey {
+    Menu,
+    LeavePage,
+    Confirm,
+}
+
+/// One press of a leave-game key in the window the caller **already confirmed**
+/// to be in the foreground.
+pub fn press_leave_game_key(key: LeaveGameKey) -> Result<(), String> {
+    let vk: u16 = match key {
+        LeaveGameKey::Menu => 0x1B,
+        LeaveGameKey::LeavePage => 0x4C,
+        LeaveGameKey::Confirm => 0x0D,
+    };
+    let scan = scan_code_for(vk);
+    if !send_key_flags(vk, scan, false, false) {
+        return Err("Windows refused the synthetic key".into());
+    }
+    std::thread::sleep(std::time::Duration::from_millis(70));
+    if release_key(vk, scan, false) {
+        Ok(())
+    } else {
+        Err("Windows refused to release the key".into())
+    }
+}
+
+/// Puts the cursor back where the person had it. Moves nothing else.
+pub fn put_cursor_back(at: (i32, i32)) {
+    let _app_move = crate::app_cursor_move();
+    place_cursor(at.0, at.1);
+}
+
 /// Área interna (cliente) da janela, em coordenadas de tela. `None` para janela
 /// nula, fechada ou sem área.
 pub fn client_rect_on_screen(hwnd: HWND) -> Option<crate::AfkClientRect> {

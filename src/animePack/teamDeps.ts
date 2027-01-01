@@ -54,7 +54,16 @@ export const tauriTeamDeps: TeamDeps = {
   async close(userId) {
     await invoke("cmd_kill_roblox", { userId });
   },
+  async switchServer(userId, friendUserId) {
+    try {
+      await invoke("switch_server_in_window", { userId, friendUserId });
+      return "clicked";
+    } catch (e) {
+      return e === "focusLost" || e === "cancelled" ? "interrupted" : "failed";
+    }
+  },
   async cancel(userId) {
+    await invoke("cancel_server_switch").catch(() => {});
     await invoke("cancel_account_launch", { userId });
   },
   now: () => Date.now(),

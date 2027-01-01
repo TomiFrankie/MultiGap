@@ -12,6 +12,10 @@ export const TEAM_SIZE = 3;
 
 /** How long an opened client may take to enter the game. */
 const JOIN_WAIT_MS = 90_000;
+/** How long a client that clicked Join may take to show up in the friend's server. */
+const SWITCH_WAIT_MS = 45_000;
+/** Changes of server cut short by the person before the account is reopened instead. */
+const MAX_INTERRUPTED = 3;
 /** The same, while Roblox waits for the person to confirm they are human. */
 const CHALLENGE_WAIT_MS = 5 * 60_000;
 const POLL_MS = 2_000;
@@ -51,6 +55,11 @@ export interface TeamDeps {
   /** An empty `jobId` lets Roblox pick. With `followUserId` the accounts join that player. */
   launch(userIds: number[], jobId: string, followUserId: number | null): Promise<void>;
   close(userId: number): Promise<void>;
+  /**
+   * Moves an open client to the server of `friendUserId` without closing it.
+   * "clicked" = it asked to join; "interrupted" = the person used the PC meanwhile.
+   */
+  switchServer(userId: number, friendUserId: number): Promise<"clicked" | "interrupted" | "failed">;
   cancel(userId: number): Promise<void>;
   now(): number;
   sleep(ms: number): Promise<void>;
@@ -103,6 +112,9 @@ interface TeamMemory {
   avoid: Set<string>;
   failures: Map<string, number>;
   misses: number;
+  interrupted: number;
+  /** Accounts whose open window could not change server in this run. */
+  reopen: Set<number>;
   nextTryAt: number;
 }
 
@@ -154,7 +166,7 @@ export class TeamRunner {
       teams: teams.map((team) => ({ team, status: "waiting", attempt: 0, joined: [], error: null })),
     });
     const memory = new Map<string, TeamMemory>(
-      teams.map((team) => [team.id, { avoid: new Set(), failures: new Map(), misses: 0, nextTryAt: 0 }])
+      teams.map((team) => [team.id, { avoid: new Set(), failures: new Map(), misses: 0, interrupted: 0, reopen: new Set(), nextTryAt: 0 }])
     );
     try {
       while (!this.stopping) {
@@ -227,12 +239,22 @@ export class TeamRunner {
       const taken = new Set(own.avoid);
       for (const client of open) if (client.jobId) taken.add(client.jobId);
       jobId = (await deps.findServer(userIds.length, taken).catch(() => null)) ?? "";
-      // Roblox did not list a server: the first account goes in wherever, the rest join it on the next pass.
-      if (!jobId) movers = userIds.slice(0, 1);
+      // No server listed, or open windows to keep: one account goes in first and the rest join it there.
+      const isOpen = (id: number) => open.some((client) => client.userId === id);
+      if (!jobId || userIds.some(isOpen)) movers = [userIds.find((id) => !isOpen(id)) ?? userIds[0]];
       if (this.stopping) return null;
     }
 
     this.update(team.id, { status: "joining", joined: anchor?.joined ?? [] });
+    if (anchor) {
+      const moved = await this.changeServers(team, movers, anchor, open, own, deps);
+      if (this.stopping || moved === "interrupted") return null;
+      movers = movers.filter((id) => !moved.includes(id));
+      if (movers.length === 0) {
+        this.settle(team, await deps.clients());
+        return null;
+      }
+    }
     open = await deps.clients();
     for (const client of open) if (movers.includes(client.userId)) await deps.close(client.userId);
     if (this.stopping) return null;
@@ -243,14 +265,16 @@ export class TeamRunner {
     open = await deps.clients();
     if (this.stopping || this.settle(team, open)) return null;
     const servers = serversOf(open);
-    if (!jobId) {
+    if (!anchor && movers.length < userIds.length) {
       // The first account is in: no reason to wait before the others join it.
       const landed = servers.get(movers[0]);
-      if (!landed) return error;
-      own.avoid.delete(landed);
-      own.failures.delete(landed);
-      return this.attempt(team, own, deps);
+      if (landed) {
+        own.avoid.delete(landed);
+        own.failures.delete(landed);
+        return this.attempt(team, own, deps);
+      }
     }
+    if (!jobId) return error;
     if (!error) {
       const failures = (own.failures.get(jobId) ?? 0) + 1;
       own.failures.set(jobId, failures);
@@ -258,6 +282,51 @@ export class TeamRunner {
       if (empty || failures >= TRIES_PER_SERVER) own.avoid.add(jobId);
     }
     return error;
+  }
+
+  /** Changes the server of the open windows, one at a time. Returns who got there. */
+  private async changeServers(
+    team: Team,
+    movers: number[],
+    anchor: { jobId: string; memberId: number },
+    open: OpenClient[],
+    own: TeamMemory,
+    deps: TeamDeps
+  ): Promise<number[] | "interrupted"> {
+    const moved: number[] = [];
+    for (const userId of movers) {
+      if (own.reopen.has(userId) || !open.some((client) => client.userId === userId)) continue;
+      const result = await deps.switchServer(userId, anchor.memberId);
+      if (this.stopping) return moved;
+      if (result === "interrupted") {
+        own.interrupted += 1;
+        if (own.interrupted < MAX_INTERRUPTED) return "interrupted";
+      }
+      if (result !== "clicked") {
+        own.reopen.add(userId);
+        continue;
+      }
+      if (await this.waitForSwitch(team, userId, anchor.jobId, deps)) moved.push(userId);
+    }
+    return moved;
+  }
+
+  private async waitForSwitch(team: Team, userId: number, jobId: string, deps: TeamDeps): Promise<boolean> {
+    const startedAt = deps.now();
+    let deadline = startedAt + SWITCH_WAIT_MS;
+    while (!this.stopping && deps.now() < deadline) {
+      const open = await deps.clients();
+      const client = open.find((row) => row.userId === userId);
+      if (!client) return false;
+      if (client.jobId === jobId) {
+        this.settle(team, open);
+        return true;
+      }
+      if (client.challenge && deps.now() - startedAt < CHALLENGE_WAIT_MS) deadline = deps.now() + SWITCH_WAIT_MS;
+      this.update(team.id, { status: client.challenge ? "challenge" : "joining" });
+      await deps.sleep(POLL_MS);
+    }
+    return false;
   }
 
   /** Publishes who is in the team's server; `true` = everyone. */

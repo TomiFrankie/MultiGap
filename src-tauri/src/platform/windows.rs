@@ -108,6 +108,9 @@ include!("windows/roblox_client_card.rs");
 // automação Python (docs/features/python-automation.md).
 #[cfg(feature = "window-snapshot")]
 include!("windows/capture.rs");
+// Text on a client window, for the server change in the same window.
+#[cfg(feature = "server-switch")]
+include!("windows/screen_text.rs");
 
 /// O argumento do Explorer que abre a pasta com o arquivo marcado. Vai **cru** (`raw_arg`): passado por `arg`, o Rust
 /// põe o `/select,...` inteiro entre aspas quando o caminho tem espaço (a pasta de dados tem), o Explorer não entende

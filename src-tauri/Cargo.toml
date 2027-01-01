@@ -1,6 +1,6 @@
 [package]
 name = "roblox-account-manager"
-version = "3.2.0"
+version = "3.2.1"
 edition = "2021"
 
 [lib]
@@ -21,7 +21,7 @@ tauri-build = { version = "2", features = [] }
 # resolvida (decisão do dono). O release-workflow.test.mjs falha se alguma
 # feature publicável ficar fora do `standard`.
 default = ["standard"]
-standard = ["avatar-batch", "window-snapshot", "roblox-web", "memory-trim", "rich-presence", "webserver"]
+standard = ["avatar-batch", "window-snapshot", "server-switch", "roblox-web", "memory-trim", "rich-presence", "webserver"]
 # Fallback de TLS (08/12/2026, ticket da Turquia): quando o handshake do
 # SChannel com o Roblox falha, o pedido é repetido pelo rustls + aws-lc-rs
 # (ClientHello com a chave híbrida X25519MLKEM768) e, dando certo, o rustls
@@ -50,6 +50,13 @@ memory-trim = []
 # Python. A cópia da tela (BitBlt) e a memória compartilhada continuam só no
 # `python-scripts`: a build grátis leva só o PrintWindow e o GetDIBits.
 window-snapshot = ["dep:png", "windows-sys/Win32_Storage_Xps"]
+# Change server without closing the client (commands/server_switch.rs): finds
+# Roblox's buttons by their text, with the recognizer that ships with Windows.
+# The same `windows` crate as `roblox-web`, no new crate in Cargo.lock.
+server-switch = [
+    "window-snapshot", "dep:windows", "windows/Foundation_Collections", "windows/Globalization",
+    "windows/Graphics_Imaging", "windows/Media_Ocr", "windows/Storage_Streams",
+]
 # Aba Webview da Choose Game (docs/features/roblox-webview.md): as travas
 # nativas do WebView2 do roblox.com — cancelar todo protocolo externo
 # (`roblox-player:` nunca vai para o Windows), desligar o postMessage e recusar

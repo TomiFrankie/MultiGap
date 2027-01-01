@@ -108,7 +108,7 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
           </div>
         ) : null}
         <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
-          {t("Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.")}
+          {t("Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.")}
         </p>
         {groups.length === 0 ? <p className="text-[13px]">{t("Add accounts first.")}</p> : null}
         {groups.map((group) => {
