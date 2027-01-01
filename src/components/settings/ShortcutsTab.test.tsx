@@ -10,7 +10,6 @@ import { ShortcutsTab } from "./ShortcutsTab";
 import { setStore, storeRef } from "../../test-utils/renderWithStore";
 import { resetTauriMocks } from "../../test-utils/tauriMocks";
 import type { UseSettingsReturn } from "../../hooks/useSettings";
-import i18n from "../../i18n";
 
 // Settings › Shortcuts (06/12/2026).
 
@@ -29,7 +28,6 @@ function writes() {
 
 beforeEach(async () => {
   resetTauriMocks();
-  await i18n.changeLanguage("en");
   setStore({});
 });
 afterEach(cleanup);

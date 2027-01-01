@@ -7,8 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import type { Account, ParsedGroup, PlatformCapabilities, ThemeData, ThumbnailData, FriendLinkState, FollowUserState, LaunchOutcome, LaunchQueuePayload, ModerationStatus, AccountStanding, PendingAgreement, TermsState, TermsAcceptResult, TermsCheckEntry, ServerPreference, UnidentifiedClient, ClientDrop, ClientHealth, ClientMemory, ClientCpu, ProcessUsage, AutoReconnectEntry, AutoReconnectPayload, ClosedClient, VaultKeyWarning, LaunchPreset, LaunchPresetView } from "./types";
-import i18n, { normalizeLanguage } from "./i18n";
-import { applyFirstOpenLanguage } from "./i18n/firstOpenLanguage";
+import i18n from "./i18n";
 import { tr } from "./i18n/text";
 import { DEFAULT_THEME, applyThemeCssVariables, normalizeTheme } from "./theme";
 import { playAfkBeep, playAfkWarningBeep } from "./utils/afkBeep";
@@ -3372,7 +3371,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const s = await invoke<Record<string, Record<string, string>>>("get_all_settings");
       setSettings(s);
       publishShowProTagsFrom(s);
-      void i18n.changeLanguage(normalizeLanguage(s?.General?.Language));
       await refreshCapabilities();
     } catch {
       // Leitura de fundo: a tela segue com o que já tinha.
@@ -3587,15 +3585,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       let general: Record<string, string> = {};
       try {
         const s = await invoke<Record<string, Record<string, string>>>("get_all_settings");
-        // Primeira abertura: o idioma do sistema entra antes de a tela escolher o dela.
-        const firstOpenLanguage = await applyFirstOpenLanguage(s?.General, invoke);
-        if (firstOpenLanguage && s?.General) {
-          s.General = { ...s.General, Language: firstOpenLanguage, LanguageAutoDetect: "done" };
-        }
         setSettings(s);
         publishShowProTagsFrom(s);
         await refreshCapabilities();
-        void i18n.changeLanguage(normalizeLanguage(s?.General?.Language));
         general = s?.General ?? {};
         // Só o estado: ler do INI não grava de volta.
         setHideUsernamesValue(general.HideUsernames === "true");
@@ -3646,13 +3638,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     firstRunWalkthroughMode,
     settings?.General,
   ]);
-
-  // O idioma acompanha o INI (a Settings grava e o evento `settings-changed` relê).
-  const languageSetting = settings?.General?.Language;
-  useEffect(() => {
-    if (languageSetting === undefined) return;
-    void i18n.changeLanguage(normalizeLanguage(languageSetting));
-  }, [languageSetting]);
 
   // Linux: trocar o runner muda o que a plataforma consegue fazer.
   const linuxRunnerKey = ["PreferredRunner", "CustomLaunchCommand", "CustomProcessMatch", "CustomLogDir", "EnableExperimentalMultiRbx", "WindowControlBackend"]

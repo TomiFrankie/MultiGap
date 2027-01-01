@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import i18n, { normalizeLanguage } from "../i18n";
+import "../i18n";
 import { useTr } from "../i18n/text.ts";
 import { Button } from "../components/ui/Button";
 import { SettingsCallout, SettingsChoice, SettingsChoices } from "../components/settings/settingsLayout";
@@ -85,7 +85,6 @@ export function UninstallWindow() {
     try {
       const next = await invoke<UninstallOverview>("uninstall_overview");
       setOverview(next);
-      if (next.language) void i18n.changeLanguage(normalizeLanguage(next.language));
     } catch (e) {
       setError(errorText(tRef.current, e));
     }

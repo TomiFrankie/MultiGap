@@ -3,7 +3,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import type { UseSettingsReturn } from "../../hooks/useSettings.ts";
 import { announceUiScale, useAppliedUiScale } from "../../hooks/useUiScale";
-import i18n, { LANGUAGE_OPTIONS, normalizeLanguage } from "../../i18n";
 import { useTr } from "../../i18n/text.ts";
 import { useStore } from "../../store";
 import { UI_SCALE_FIXED_MAX, UI_SCALE_FIXED_MIN, UI_SCALE_SETTINGS, clampUiScalePercent, normalizeUiScaleSetting } from "../../uiScale";
@@ -21,7 +20,7 @@ import { SettingsGroup } from "./SettingsGroup";
 const REGION_TEMPLATE = "<city>, <countryCode>";
 
 /**
- * Settings › App: language, interface size, the app window, the overlay, the
+ * Settings › App: interface size, the app window, the overlay, the
  * recent lists, the walkthrough and the open-source licenses.
  */
 export function AppTab({ s }: { s: UseSettingsReturn }) {
@@ -56,26 +55,9 @@ export function AppTab({ s }: { s: UseSettingsReturn }) {
     announceUiScale(normalized);
   }
 
-  function changeLanguage(value: string) {
-    const lang = normalizeLanguage(value);
-    s.set("General", "Language", lang);
-    void i18n.changeLanguage(lang);
-  }
-
   return (
     <SettingsPane>
-      <SettingsGroup id="app-language" title={t("Language and size")}>
-      <SettingRow
-        label={t("Language")}
-        control={
-          <Select
-            ariaLabel="Language"
-            value={normalizeLanguage(s.get("General", "Language", "en"))}
-            {...{ options: LANGUAGE_OPTIONS }}
-            onChange={changeLanguage}
-          />
-        }
-      />
+      <SettingsGroup id="app-size" title={t("Interface size")}>
       <SettingRow
         label={t("Interface size")}
         description={t(

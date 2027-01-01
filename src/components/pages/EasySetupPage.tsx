@@ -22,7 +22,7 @@ import {
 import { ChangeList } from "../easy-setup/ChangeList";
 import { PlanUsage } from "../easy-setup/PlanUsage";
 import { LimitBadge, WhyDisclosure } from "../easy-setup/VerdictParts";
-import { driveLabel, freeUpSentence, windowsChanges } from "../easy-setup/setupChanges";
+import { driveLabel, freeUpSentence, otherDriveSentence, windowsChanges } from "../easy-setup/setupChanges";
 import { EasySetupProApply } from "../easy-setup/EasySetupProApply";
 import { useEasySetupApply, type EasySetupApply } from "../easy-setup/useEasySetupApply";
 import type { Account } from "../../types";
@@ -99,7 +99,7 @@ interface EasySetupPageState {
 }
 
 function emptyPageState(): EasySetupPageState {
-  return { count: null, mode: "count", preference: "balanced", mainUserId: undefined, extremeMainId: null, fastFlags: false, ignoreReserve: false, result: null, proPlanner: null };
+  return { count: null, mode: "count", preference: "most", mainUserId: undefined, extremeMainId: null, fastFlags: true, ignoreReserve: false, result: null, proPlanner: null };
 }
 
 let pageState: EasySetupPageState = emptyPageState();
@@ -669,6 +669,8 @@ function ReserveCauseNote({ plan, lang, t }: { plan: SetupPlan; lang: string; t:
       drive,
       free: formatMemoryMb(cause.freeMb, lang),
     })} ${freeUpSentence(drive, cause.freeUpMb, cause.moreAccounts, t, lang)}`;
+  } else if (cause.kind === "otherDrive") {
+    text = `${t("The limit is the page file: Windows can't set aside memory for more windows.")} ${otherDriveSentence(driveLabel(cause.drive, t), cause.sizeMb, cause.moreAccounts, t, lang)} ${t("See In Windows below.")}`;
   } else {
     text = t("The limit is the page file's fixed size of {{size}}, set in Windows. A bigger size fits more: see In Windows below.", {
       size: formatMemoryMb(cause.sizeMb, lang),

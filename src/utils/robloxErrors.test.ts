@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import ptCommon from "../locales/pt/common.json";
-import esCommon from "../locales/es/common.json";
+import enCommon from "../locales/en/common.json";
 import {
   ACCOUNT_MODERATED_CODE,
   isAccountModeratedError,
@@ -70,9 +69,9 @@ describe("launchErrorText", () => {
   const backendErrors = [...source.matchAll(/pub const MULTI_ROBLOX_EVENT_HELD\w*: &str =\s*"([^"]+)";/g)].map(
     (m) => m[1]
   );
-  const pt = ptCommon as Record<string, string>;
-  const es = esCommon as Record<string, string>;
-  const ptT = (text: string) => pt[text] ?? text;
+  const en = enCommon as Record<string, string>;
+  /** Marks what went through the catalog, so a raw text shows. */
+  const markT = (text: string) => (text in en ? `[${en[text]}]` : text);
 
   it("lists the messages the backend writes", () => {
     expect(backendErrors).toHaveLength(3);
@@ -81,29 +80,26 @@ describe("launchErrorText", () => {
 
   it("translates every message the backend writes, alone or inside a longer error", () => {
     for (const message of backendErrors) {
-      expect(pt[message], message).toBeTruthy();
-      expect(es[message], message).toBeTruthy();
-      expect(pt[message], message).not.toBe(message);
-      expect(launchErrorText(message, ptT)).toBe(pt[message]);
-      expect(launchErrorText(`Launch failed: ${message}`, ptT)).toBe(`Launch failed: ${pt[message]}`);
+      expect(en[message], message).toBeTruthy();
+      expect(launchErrorText(message, markT)).toBe(`[${message}]`);
+      expect(launchErrorText(`Launch failed: ${message}`, markT)).toBe(`Launch failed: [${message}]`);
     }
   });
 
   it("keeps the program name after a lock held by another program", () => {
     const message = backendErrors.find((m) => m.startsWith("Another program"))!;
-    expect(launchErrorText(`${message} Fishtrap.exe`, ptT)).toBe(`${pt[message]} Fishtrap.exe`);
+    expect(launchErrorText(`${message} Fishtrap.exe`, markT)).toBe(`[${message}] Fishtrap.exe`);
   });
 
   it("translates a queue error that is a catalog key, like the stopped launch (B18 §8, item 7)", () => {
     const message = "The launch stopped before it finished";
-    expect(pt[message], message).toBeTruthy();
-    expect(pt[message]).not.toBe(message);
-    expect(launchErrorText(message, ptT)).toBe(pt[message]);
+    expect(en[message], message).toBeTruthy();
+    expect(launchErrorText(message, markT)).toBe(`[${message}]`);
   });
 
   it("leaves any other error as it came", () => {
-    expect(launchErrorText("Falha no auth ticket: 401", ptT)).toBe("Falha no auth ticket: 401");
-    expect(launchErrorText(new Error("x"), ptT)).toBe("Error: x");
+    expect(launchErrorText("Falha no auth ticket: 401", markT)).toBe("Falha no auth ticket: 401");
+    expect(launchErrorText(new Error("x"), markT)).toBe("Error: x");
   });
 });
 
@@ -115,11 +111,6 @@ describe("launchErrorText", () => {
 describe("account moderated launch error", () => {
   const raw = 'Failed to get authentication ticket (status 403): {"errors":[{"code":0,"message":"User is moderated"}]}';
   const coded = `${ACCOUNT_MODERATED_CODE}: ${raw}`;
-  const pt = ptCommon as Record<string, string>;
-  const es = esCommon as Record<string, string>;
-  const ptT = (text: string, options?: Record<string, unknown>) =>
-    (pt[text] ?? text).replace(/\{\{(\w+)\}\}/g, (_, name) => String(options?.[name] ?? ""));
-
   it("uses the same marker as the backend", () => {
     const source = readFileSync(resolve(__dirname, "../../src-tauri/src/api/auth.rs"), "utf8");
     expect(source).toContain(`pub const ACCOUNT_MODERATED_CODE: &str = "${ACCOUNT_MODERATED_CODE}";`);
@@ -155,20 +146,6 @@ describe("account moderated launch error", () => {
     );
     expect(moderatedHintText(1, (s) => s)).toContain("see the reason");
     expect(moderatedHintText(2, (s) => s)).toContain("Open each one");
-  });
-
-  it("is translated to Portuguese and Spanish", () => {
-    for (const key of [
-      "This account is banned or restricted by Roblox, so it can't join games.",
-      "{{name}} is banned or restricted by Roblox, so it can't join games.",
-      "{{count}} accounts are banned or restricted by Roblox, so they can't join games: {{names}}",
-      "Open it in the browser to see the reason and whether it can be fixed or appealed.",
-      "Open each one in the browser to see the reason and whether it can be fixed or appealed.",
-    ]) {
-      expect(pt[key], key).toBeTruthy();
-      expect(es[key], key).toBeTruthy();
-    }
-    expect(moderatedNoticeText(["Ana"], ptT)).toContain("Ana");
   });
 });
 

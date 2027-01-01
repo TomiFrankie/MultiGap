@@ -43,6 +43,15 @@ export interface PcSpecs {
    * `null`/ausente = fixo, desligado ou disco não lido.
    */
   pageFileDisk?: { drive: string | null; freeMb: number; keepFreeMb: number; capWithoutDiskMb: number } | null;
+  /**
+   * Outra unidade fixa onde cabe mais um arquivo de paginação (o Windows soma
+   * os de todas): até que tamanho, e se é SSD. Ausente = nenhuma com espaço.
+   */
+  pageFileOtherDrive?: { drive: string; maxMb: number; ssd: boolean | null } | null;
+  /** Quanto do limite de confirmação está livre agora (MB). */
+  commitFreeMb?: number | null;
+  /** O que as janelas do Roblox abertas reservam agora: a soma e a média das que estão num jogo. */
+  robloxCommit?: { totalMb: number; perClientMb: number | null } | null;
   gpuName: string | null;
   /** Memória de vídeo própria da placa; `null` = integrada ou não lida. */
   vramMb: number | null;
@@ -260,9 +269,10 @@ export type LimitingResource = "memory" | "cpu" | "pageFile";
  * Por que o arquivo de paginação é pequeno: `custom` = tamanho fixo que a
  * pessoa escolheu; `off` = desligado; `diskFull` = o Windows o gerencia, mas o
  * disco está quase cheio e ele não tem para onde crescer; `small` = não deu
- * para saber quem o gerencia, e o tamanho atual é pequeno.
+ * para saber quem o gerencia, e o tamanho atual é pequeno; `otherDrive` = cabe
+ * mais um arquivo em outra unidade, sem mexer no que já existe.
  */
-export type PageFileTipReason = "custom" | "off" | "diskFull" | "small" | "limit" | "diskSpace";
+export type PageFileTipReason = "custom" | "off" | "diskFull" | "small" | "limit" | "diskSpace" | "otherDrive";
 
 /**
  * Por que a reserva do Windows acaba onde acaba, quando é ela que limita:
@@ -272,7 +282,8 @@ export type PageFileTipReason = "custom" | "off" | "diskFull" | "small" | "limit
  */
 export type ReserveCause =
   | { kind: "disk"; drive: string | null; freeMb: number; freeUpMb: number; moreAccounts: number }
-  | { kind: "fixed"; sizeMb: number };
+  | { kind: "fixed"; sizeMb: number }
+  | { kind: "otherDrive"; currentDrive: string | null; drive: string; sizeMb: number; moreAccounts: number };
 
 export type WindowsTip =
   | {
@@ -292,6 +303,10 @@ export type WindowsTip =
       diskFreeMb?: number;
       freeUpMb?: number;
       moreAccounts?: number;
+      /** `otherDrive`: a unidade é SSD? */
+      ssd?: boolean | null;
+      /** `otherDrive`: com as contas a mais, a memória de vídeo também não chega. */
+      pastVideo?: boolean;
     }
   /** Só informação: o Windows vai crescer o arquivo de `fromMb` até ~`toMb` (usa disco). */
   | { id: "pageFileGrows"; fromMb: number; toMb: number }
@@ -724,7 +739,17 @@ export function buildSetupPlan(input: SetupInput, profile: PlanProfile): SetupPl
   // A reserva do Windows sai dele também.
   const pageFile = pcKnown ? pageFileView(pc, ramTotal) : null;
   const commitLimit = pageFile === null ? null : ramTotal + pageFile.maxMb;
-  const usableCommit = commitLimit === null ? null : Math.max(0, commitLimit - reserveMb);
+  // O que os outros programas **reservam** agora passa bem do que eles mostram em
+  // RAM (16 GB contra 11 GB no PC do dono, 01/01/2027): contar só a RAM deles
+  // prometia contas que não abriam.
+  const otherCommitMb =
+    validNumber(pc.commitLimitMb) && validNumber(pc.commitFreeMb)
+      ? Math.max(0, (pc.commitLimitMb as number) - (pc.commitFreeMb as number) - (pc.robloxCommit?.totalMb ?? 0))
+      : 0;
+  const commitReserveMb = Math.max(reserveMb, otherCommitMb);
+  // Uma janela reserva o que as abertas agora reservam neste jogo, nunca menos que a medição.
+  const clientCommitNowMb = pc.robloxCommit?.perClientMb ?? 0;
+  const usableCommit = commitLimit === null ? null : Math.max(0, commitLimit - commitReserveMb);
   // "Ignore the reserve limit" (PRO): a reserva sai da conta de quantas cabem,
   // mas continua calculada para o aviso e para o tamanho de arquivo sugerido.
   const ignoresReserve = input.ignoreCommitLimit === true;
@@ -745,7 +770,7 @@ export function buildSetupPlan(input: SetupInput, profile: PlanProfile): SetupPl
   const costOf = (tier: SetupTier, accountsCount: number): ClientCost => {
     const model = tierCost(tier, clientMb, { trimmed: trimsAt(tier, accountsCount), commitClientMb });
     const measuredCost = measuredOf(tier, accountsCount);
-    if (!measuredCost) return model;
+    if (!measuredCost) return { ...model, commitMb: Math.max(model.commitMb, clientCommitNowMb) };
     return {
       ramMb: Math.round(measuredCost.ramMb),
       commitMb: Math.round(measuredCost.commitMb),
@@ -870,9 +895,9 @@ export function buildSetupPlan(input: SetupInput, profile: PlanProfile): SetupPl
   const commitPerAlt = lightest.commitMb * margins.ram;
   const mainCommit = mainCost?.commitMb ?? 0;
   /** O arquivo de paginação com que `alts` contas cabem (MB, sem arredondar). */
-  const pageFileFor = (alts: number) => alts * commitPerAlt + mainCommit + reserveMb - ramTotal;
+  const pageFileFor = (alts: number) => alts * commitPerAlt + mainCommit + commitReserveMb - ramTotal;
   /** Quantas alts cabem com o arquivo de paginação deste tamanho. */
-  const altsWith = (pageFileMb: number) => Math.max(0, Math.floor((ramTotal + pageFileMb - reserveMb - mainCommit) / commitPerAlt));
+  const altsWith = (pageFileMb: number) => Math.max(0, Math.floor((ramTotal + pageFileMb - commitReserveMb - mainCommit) / commitPerAlt));
   // As contas que valem a pena: as pedidas (ou, no "Find my maximum", o que a
   // RAM e a CPU deixam), nunca mais do que a RAM e a CPU deixam.
   const wantedAlts = safety === null ? Math.min(altAccounts, withoutReserve) : withoutReserve;
@@ -882,7 +907,15 @@ export function buildSetupPlan(input: SetupInput, profile: PlanProfile): SetupPl
   let diskTip: WindowsTip | null = null;
   if (pageFile !== null && reserveShort) {
     const disk = pc.pageFileDisk;
-    if (pageFile.managed === true && disk && pageFile.maxMb < disk.capWithoutDiskMb) {
+    const other = pc.pageFileOtherDrive;
+    const addMb = other ? Math.min(Math.floor(other.maxMb / 1024) * 1024, Math.ceil((pageFileFor(wantedAlts) - pageFile.maxMb) / 1024) * 1024) : 0;
+    const addedAccounts = Math.min(wantedAlts, altsWith(pageFile.maxMb + addMb)) - withReserve.count;
+    if (other && addMb > 0 && addedAccounts > 0) {
+      // Há espaço em outra unidade: mais um arquivo lá, sem apagar nada.
+      reserveCause = { kind: "otherDrive", currentDrive: disk?.drive ?? null, drive: other.drive, sizeMb: addMb, moreAccounts: addedAccounts };
+      diskTip = { id: "pageFile", pageFileMb: pageFile.maxMb, reason: "otherDrive", drive: other.drive, suggestedMb: addMb, moreAccounts: addedAccounts, ssd: other.ssd };
+      if (usableVram !== null && (withReserve.count + addedAccounts) * lightest.vramMb > usableVram) diskTip.pastVideo = true;
+    } else if (pageFile.managed === true && disk && pageFile.maxMb < disk.capWithoutDiskMb) {
       // Gerenciado, e quem o segura é o espaço livre da unidade: liberar mais
       // deixa ele crescer até o teto do próprio Windows.
       const targetMb = Math.min(pageFileFor(wantedAlts), disk.capWithoutDiskMb);
@@ -947,7 +980,7 @@ export function buildSetupPlan(input: SetupInput, profile: PlanProfile): SetupPl
     // O quanto ele cresce para o plano: o que as janelas reservam passa da RAM
     // e vai para o disco. Só informação (o Windows faz sozinho).
     if (pageFile.managed !== null) {
-      const neededMb = totals.commitMb + reserveMb - ramTotal;
+      const neededMb = totals.commitMb + commitReserveMb - ramTotal;
       const toMb = Math.min(pageFile.maxMb, neededMb);
       if (toMb - pageFile.currentMb >= PAGE_FILE_GROWTH_NOTE_MB) windowsTips.push({ id: "pageFileGrows", fromMb: pageFile.currentMb, toMb });
     }

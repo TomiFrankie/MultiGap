@@ -35,17 +35,12 @@ pub fn get_setting(state: SettingsState<'_>, section: String, key: String) -> Re
 
 #[tauri::command]
 pub fn update_setting(
-    app: tauri::AppHandle,
     state: SettingsState<'_>,
     section: String,
     key: String,
     value: String,
 ) -> Result<(), String> {
     state.set(&section, &key, &value)?;
-    // O menu da bandeja segue o idioma do INI (B18 D5).
-    if section == "General" && key == "Language" {
-        crate::refresh_tray_menu(&app);
-    }
     // DNS seguro vale na hora, para as próximas conexões (api/secure_dns.rs).
     if section == crate::api::secure_dns::SETTING_SECTION && key == crate::api::secure_dns::SETTING_KEY {
         crate::api::secure_dns::apply_setting(&value);

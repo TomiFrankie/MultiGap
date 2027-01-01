@@ -11,7 +11,6 @@ vi.mock("@tauri-apps/api/app", () => ({ getVersion: () => getVersionMock() }));
 import { ChangelogPage } from "./ChangelogPage";
 import { setStore } from "../../test-utils/renderWithStore";
 import { resetReleaseHistoryCache } from "../../releaseNotes";
-import i18n, { DEFAULT_LANGUAGE } from "../../i18n/index";
 import type { StoreValue } from "../../store";
 import { walkTour } from "../../test-utils/tourHelpers";
 import { invokeMock } from "../../test-utils/tauriMocks";
@@ -52,7 +51,6 @@ function entries(listName = "Versions"): HTMLElement[] {
 }
 
 beforeEach(async () => {
-  await i18n.changeLanguage(DEFAULT_LANGUAGE);
   resetReleaseHistoryCache();
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(ok(RELEASES));
@@ -64,7 +62,6 @@ beforeEach(async () => {
 afterEach(async () => {
   cleanup();
   vi.unstubAllGlobals();
-  await i18n.changeLanguage(DEFAULT_LANGUAGE);
 });
 
 describe("ChangelogPage", () => {
@@ -239,15 +236,6 @@ describe("ChangelogPage", () => {
     const { onLeave } = renderPage();
     await userEvent.keyboard("{Escape}");
     expect(onLeave).toHaveBeenCalled();
-  });
-
-  it("speaks Portuguese, dates included", async () => {
-    await i18n.changeLanguage("pt");
-    renderPage();
-    expect(screen.getByRole("heading", { level: 1, name: "Novidades" })).toBeInTheDocument();
-    await waitFor(() => expect(entries("Versões")).toHaveLength(3));
-    expect(screen.getByText("Sua versão")).toBeInTheDocument();
-    expect(screen.getByText("3 de outubro de 2026")).toBeInTheDocument();
   });
 });
 

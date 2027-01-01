@@ -15,7 +15,6 @@ vi.mock("../../upgrade/compiledEdition", () => ({
 }));
 
 import { UpdateDialog } from "./UpdateDialog";
-import i18n, { DEFAULT_LANGUAGE } from "../../i18n/index";
 import { setStore } from "../../test-utils/renderWithStore";
 import { resetTauriMocks } from "../../test-utils/tauriMocks";
 
@@ -61,7 +60,6 @@ function publicGithub() {
 
 describe("UpdateDialog — notas da build PRO", () => {
   beforeEach(async () => {
-    await i18n.changeLanguage(DEFAULT_LANGUAGE);
     resetTauriMocks();
     localStorage.clear();
     edition.pro = true;

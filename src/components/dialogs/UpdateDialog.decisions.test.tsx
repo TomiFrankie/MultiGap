@@ -15,7 +15,6 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 
 import { UpdateDialog } from "./UpdateDialog";
 import { UpdateBanner } from "../layout/UpdateBanner";
-import i18n, { DEFAULT_LANGUAGE } from "../../i18n/index";
 import { setStore } from "../../test-utils/renderWithStore";
 import { emitTauriEvent, listenMock, resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
 
@@ -33,7 +32,6 @@ function hang() {
 }
 
 beforeEach(async () => {
-  await i18n.changeLanguage(DEFAULT_LANGUAGE);
   resetTauriMocks();
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) }) as Response));

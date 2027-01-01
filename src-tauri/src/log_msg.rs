@@ -2,7 +2,7 @@
 //!
 //! O backend **nunca** escreve a frase já num idioma: manda a frase em inglês
 //! com `{{parametros}}` (a `key`, que é também a chave do catálogo
-//! `src/locales/<idioma>/common.json`) e os valores (`params`). A tela faz
+//! `src/locales/en/common.json`) e os valores (`params`). A tela faz
 //! `t(key, params)`; `message` leva a mesma frase em inglês já montada, para
 //! quem não traduz (relatório de problema, ouvintes antigos do evento).
 //!
@@ -921,8 +921,7 @@ mod log_msg_tests {
 
 /// A trava da língua do Console: nenhuma linha que o backend manda ao Console
 /// (`emit_launch_log` / `emit_session_log`) pode ter português, e toda frase
-/// precisa estar traduzida nos quatro idiomas do catálogo
-/// (`src/locales/<idioma>/common.json`). Lê o próprio fonte (como
+/// precisa estar no catálogo (`src/locales/en/common.json`). Lê o próprio fonte (como
 /// `watcher_console_tests`), então cobre também o ramo de macOS, que nem
 /// compila nesta plataforma. Ver `docs/features/console.md`.
 #[cfg(test)]
@@ -1265,12 +1264,12 @@ mod console_language_tests {
         out
     }
 
-    fn catalog(lang: &str) -> serde_json::Map<String, serde_json::Value> {
+    fn catalog() -> serde_json::Map<String, serde_json::Value> {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join("src")
             .join("locales")
-            .join(lang)
+            .join("en")
             .join("common.json");
         let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         serde_json::from_str::<serde_json::Value>(&text)
@@ -1332,24 +1331,18 @@ mod console_language_tests {
     }
 
     #[test]
-    fn every_console_phrase_is_translated_in_all_four_languages() {
+    fn every_console_phrase_is_in_the_catalog() {
         let (phrases, _) = scan();
-        let en = catalog("en");
-        let others = [("pt", catalog("pt")), ("es", catalog("es")), ("de", catalog("de"))];
+        let en = catalog();
         let mut missing = Vec::new();
         for p in &phrases {
             if en.get(&p.key).and_then(|v| v.as_str()) != Some(p.key.as_str()) {
                 missing.push(format!("en: {:?}", p.key));
             }
-            for (lang, dict) in &others {
-                if !dict.get(&p.key).and_then(|v| v.as_str()).is_some_and(|v| !v.trim().is_empty()) {
-                    missing.push(format!("{lang}: {:?}", p.key));
-                }
-            }
         }
         assert!(
             missing.is_empty(),
-            "frase do Console fora do catálogo (src/locales/<idioma>/common.json):\n{}",
+            "frase do Console fora do catálogo (src/locales/en/common.json):\n{}",
             missing.join("\n")
         );
     }

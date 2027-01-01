@@ -206,7 +206,8 @@ fn upgraded_values_read_back_as_the_user_left_them() {
     // An upgrade never shows the onboarding again.
     assert_eq!(get("General", "EncryptionOnboardingState").as_deref(), Some("completed"));
     assert_eq!(get("General", "FirstRunWalkthroughState").as_deref(), Some("completed"));
-    assert_eq!(get("General", "LanguageAutoDetect").as_deref(), Some("done"));
+    // English is the only language since 3.4.0: the saved one is dropped.
+    assert!(get("General", "Language").is_none() && get("General", "LanguageAutoDetect").is_none());
     // Lines outside a section, without `=` or without a key are dropped.
     assert!(get("General", "OrphanKey").is_none());
     assert!(get("General", "this line has no equals sign").is_none());
@@ -303,7 +304,6 @@ fn a_new_install_starts_the_onboarding() {
     let s = SettingsStore::new(dir.join("RAMSettings.ini"));
     assert_eq!(s.get("General", "EncryptionOnboardingState").unwrap().as_deref(), Some("pending"));
     assert_eq!(s.get("General", "FirstRunWalkthroughState").unwrap().as_deref(), Some("pending"));
-    assert_eq!(s.get("General", "LanguageAutoDetect").unwrap().as_deref(), Some("pending"));
 }
 
 #[test]
@@ -414,7 +414,6 @@ fn reset_backs_up_resets_only_the_listed_keys_and_undo_puts_them_back() {
     // Keys without a backend default go back to "absent".
     assert_eq!(s.get("General", "InterfaceScale").unwrap(), None);
     // `kept` and unlisted keys are untouched.
-    assert_eq!(s.get("General", "Language").unwrap().as_deref(), Some("pt-BR"));
     assert_eq!(s.get("General", "LockOnInactivity").unwrap().as_deref(), Some("true"));
     assert_eq!(s.get("WebServer", "Password").unwrap().as_deref(), Some("p@ss=word with spaces"));
     assert_eq!(s.get("General", "SomeKeyFromAnOlderVersion").unwrap().as_deref(), Some("keep me"));

@@ -21,7 +21,6 @@ import { useSettings, type UseSettingsReturn } from "../../../hooks/useSettings"
 import { setStore } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler, type InvokeArgs } from "../../../test-utils/tauriMocks";
 import { ENABLE_WEBSERVER } from "../../../featureFlags";
-import i18n from "../../../i18n";
 
 function Harness({ children }: { children: (s: UseSettingsReturn) => ReactNode }) {
   const s = useSettings();
@@ -47,7 +46,6 @@ async function expectSaved(section: string, key: string, value: string) {
 
 beforeEach(async () => {
   resetTauriMocks();
-  await i18n.changeLanguage("en");
   stored = {};
   server = { running: false, port: 0 };
   overrides = {};

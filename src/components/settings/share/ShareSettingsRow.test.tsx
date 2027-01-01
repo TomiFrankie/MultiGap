@@ -9,7 +9,6 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../../test-utils/t
 import { ShareSettingsRow } from "./ShareSettingsRow";
 import { setStore, storeRef } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../../test-utils/tauriMocks";
-import i18n from "../../../i18n";
 
 // Código de configurações (06/12/2026): o backend é o único que lê o código.
 
@@ -46,7 +45,6 @@ async function pasteAndCheck(text: string) {
 
 beforeEach(async () => {
   resetTauriMocks();
-  await i18n.changeLanguage("en");
   setStore({});
   Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn(async () => {}) }, configurable: true });
   backend();

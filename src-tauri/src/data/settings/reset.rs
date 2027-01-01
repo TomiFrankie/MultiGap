@@ -214,7 +214,6 @@ mod settings_reset_tests {
         InterfaceScale=150\n\
         HiddenNameLetters=3\n\
         StartOnPCStartup=true\n\
-        Language=pt\n\
         LockOnInactivity=true\n\
         LockAfterMinutes=7\n\
         UpdaterReleaseChannel=stable\n\
@@ -272,7 +271,6 @@ mod settings_reset_tests {
             .map(|(s, k)| format!("{s}.{k}"))
             .collect();
         for protected in [
-            "General.Language",
             "General.LockOnInactivity",
             "General.LockAfterMinutes",
             "General.UpdaterReleaseChannel",
@@ -341,7 +339,6 @@ mod settings_reset_tests {
 
         // Guardado.
         for (section, key, value) in [
-            ("General", "Language", "pt"),
             ("General", "LockOnInactivity", "true"),
             ("General", "LockAfterMinutes", "7"),
             ("General", "UpdaterReleaseChannel", "stable"),
@@ -364,7 +361,6 @@ mod settings_reset_tests {
 
         assert!(report.changed.contains(&"General.AccountJoinDelay".to_string()));
         assert!(report.changed.contains(&"General.InterfaceScale".to_string()));
-        assert!(!report.changed.contains(&"General.Language".to_string()));
         assert!(report.restart_needed, "web server port changed");
 
         // Gravou no arquivo, não só na memória.

@@ -77,21 +77,9 @@ struct PointPickerSpec {
     focused: bool,
 }
 
-/// O endereço da tela do seletor. O idioma vai na URL (a janela tem raiz
-/// própria e não lê as opções); só letras, `-` e `_` passam.
+/// O endereço da tela do seletor.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
-fn point_picker_url(language: &str) -> String {
-    let lang: String = language
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
-        .take(16)
-        .collect();
-    if lang.is_empty() {
-        "index.html?view=point-picker".to_string()
-    } else {
-        format!("index.html?view=point-picker&lang={lang}")
-    }
-}
+const POINT_PICKER_URL: &str = "index.html?view=point-picker";
 
 /// Onde a dica nasce antes de o ponteiro se mexer: o centro do monitor da
 /// janela do app, em pixels físicos relativos ao canto da camada. Sem isso ela
@@ -109,9 +97,9 @@ fn point_picker_url_with_hint(url: &str, picker: &PickerRect, monitor: Option<&P
 }
 
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
-fn point_picker_spec(monitors: &[PickerRect], language: &str) -> Option<PointPickerSpec> {
+fn point_picker_spec(monitors: &[PickerRect]) -> Option<PointPickerSpec> {
     Some(PointPickerSpec {
-        url: point_picker_url(language),
+        url: POINT_PICKER_URL.to_string(),
         rect: virtual_screen(monitors)?,
         // O fundo é CSS quase transparente: a pessoa vê o jogo por baixo.
         transparent: true,
@@ -234,8 +222,7 @@ async fn afk_pick_screen_point(app: &tauri::AppHandle) -> Result<(i32, i32), Str
                 .collect()
         })
         .unwrap_or_default();
-    let language = app.state::<SettingsStore>().get_string("General", "Language");
-    let Some(mut spec) = point_picker_spec(&monitors, &language) else {
+    let Some(mut spec) = point_picker_spec(&monitors) else {
         finish_point_picker(PickerOutcome::Cancelled);
         return Err("noCursor".into());
     };
@@ -375,7 +362,7 @@ mod afk_point_picker_tests {
     #[test]
     fn the_picker_window_is_transparent_borderless_on_top_and_covers_the_virtual_screen() {
         let monitors = [rect(0, 0, 2560, 1440), rect(2560, 0, 1920, 1080)];
-        let spec = point_picker_spec(&monitors, "pt").expect("spec");
+        let spec = point_picker_spec(&monitors).expect("spec");
         assert!(spec.transparent);
         assert!(!spec.decorations);
         assert!(spec.always_on_top);
@@ -384,8 +371,8 @@ mod afk_point_picker_tests {
         assert!(!spec.resizable);
         assert!(!spec.shadow);
         assert_eq!(spec.rect, rect(0, 0, 4480, 1440));
-        assert_eq!(spec.url, "index.html?view=point-picker&lang=pt");
-        assert_eq!(point_picker_spec(&[], "en"), None);
+        assert_eq!(spec.url, "index.html?view=point-picker");
+        assert_eq!(point_picker_spec(&[]), None);
     }
 
     #[test]
@@ -400,13 +387,6 @@ mod afk_point_picker_tests {
         assert_eq!(point_picker_url_with_hint("u", &picker, None), "u");
         // Monitor fora da camada (dado estranho): sem dica posicionada.
         assert_eq!(point_picker_url_with_hint("u", &picker, Some(&rect(9000, 0, 100, 100))), "u");
-    }
-
-    #[test]
-    fn the_language_in_the_url_is_only_a_code() {
-        assert_eq!(point_picker_url("zh-TW"), "index.html?view=point-picker&lang=zh-TW");
-        assert_eq!(point_picker_url(""), "index.html?view=point-picker");
-        assert_eq!(point_picker_url("pt&view=main#x"), "index.html?view=point-picker&lang=ptviewmainx");
     }
 
     #[test]

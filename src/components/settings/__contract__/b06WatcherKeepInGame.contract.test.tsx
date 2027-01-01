@@ -21,7 +21,6 @@ import { useSettings, type UseSettingsReturn } from "../../../hooks/useSettings"
 import { setStore } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../../test-utils/tauriMocks";
 import type { PlatformCapabilities } from "../../../types";
-import i18n from "../../../i18n";
 
 function Harness({ children }: { children: (s: UseSettingsReturn) => ReactNode }) {
   const s = useSettings();
@@ -48,7 +47,6 @@ function renderWatcher(os = "windows", initial: Record<string, Record<string, st
 
 beforeEach(async () => {
   resetTauriMocks();
-  await i18n.changeLanguage("en");
   stored = {};
   setInvokeHandler((cmd) => (cmd === "get_all_settings" ? stored : undefined));
 });

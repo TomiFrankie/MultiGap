@@ -37,6 +37,13 @@ struct PcSpecs {
     /// O disco do arquivo gerenciado, para a tela dizer quando o espaço livre
     /// é o que o segura. `None` = fixo, desligado ou disco não lido.
     page_file_disk: Option<PageFileDisk>,
+    /// Outra unidade onde cabe um arquivo de paginação a mais (o Windows soma
+    /// os de todas as unidades). `None` = não há unidade com espaço.
+    page_file_other_drive: Option<PageFileOtherDrive>,
+    /// Quanto do limite de confirmação está livre agora.
+    commit_free_mb: Option<u64>,
+    /// O que os clientes do Roblox abertos reservam, somados e por cliente.
+    roblox_commit: Option<RobloxCommit>,
     gpu_name: Option<String>,
     vram_mb: Option<u64>,
 }
@@ -52,6 +59,54 @@ struct PageFileDisk {
     keep_free_mb: u64,
     /// Até onde o arquivo iria sem o limite do espaço livre (3 × RAM, disco ÷ 8).
     cap_without_disk_mb: u64,
+}
+
+/// Uma unidade que pode receber mais um arquivo de paginação.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PageFileOtherDrive {
+    drive: String,
+    /// O maior arquivo que cabe nela com a folga de sempre.
+    max_mb: u64,
+    /// `None` = o disco não disse.
+    ssd: Option<bool>,
+}
+
+/// A memória confirmada dos clientes abertos.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RobloxCommit {
+    total_mb: u64,
+    /// Média dos que estão num jogo; `None` = nenhum (só a cópia da bandeja).
+    per_client_mb: Option<u64>,
+}
+
+/// Abaixo disto o processo não está num jogo: é a cópia que o Roblox deixa na
+/// bandeja, ou um cliente ainda abrindo.
+const IN_GAME_COMMIT_MB: u64 = 1_200;
+/// Um arquivo de paginação menor que isto não muda quantas contas cabem.
+const OTHER_DRIVE_MIN_MB: u64 = 4_096;
+
+fn roblox_commit(readings: &[u64]) -> Option<RobloxCommit> {
+    let in_game: Vec<u64> = readings.iter().copied().filter(|mb| *mb >= IN_GAME_COMMIT_MB).collect();
+    (!readings.is_empty()).then(|| RobloxCommit {
+        total_mb: readings.iter().sum(),
+        per_client_mb: (!in_game.is_empty()).then(|| in_game.iter().sum::<u64>() / in_game.len() as u64),
+    })
+}
+
+/// A melhor unidade para mais um arquivo de paginação: SSD antes de HD, e a
+/// que aceita o maior. `drives`: (letra, (livre, total) em MB, SSD?).
+fn pick_other_drive(ram_mb: u64, drives: &[(char, (u64, u64), Option<bool>)]) -> Option<PageFileOtherDrive> {
+    drives
+        .iter()
+        .map(|(drive, (free_mb, total_mb), ssd)| PageFileOtherDrive {
+            drive: drive.to_string(),
+            max_mb: managed_cap_without_disk_mb(ram_mb, *total_mb).min(free_mb.saturating_sub(page_file_keep_free_mb(*total_mb))),
+            ssd: *ssd,
+        })
+        .filter(|d| d.max_mb >= OTHER_DRIVE_MIN_MB)
+        .max_by_key(|d| (d.ssd == Some(true), d.max_mb))
 }
 
 /// A folga que fica livre no disco: o menor entre 15 GB e 5% dele.
@@ -249,6 +304,9 @@ fn build_pc_specs(
         page_file_current_mb,
         page_file_max_mb,
         page_file_disk,
+        page_file_other_drive: None,
+        commit_free_mb: memory.map(|(_, (free, _))| free),
+        roblox_commit: None,
         gpu_name: adapter.and_then(|a| clean_hardware_name(&a.name)),
         vram_mb: real_adapter.and_then(|a| a.vram_bytes).map(|bytes| bytes / MB).filter(|mb| *mb > 0),
     }
@@ -286,13 +344,28 @@ fn get_pc_specs() -> PcSpecs {
             let disk = drive.and_then(platform::windows::volume_space_mb);
             (config, drive, disk)
         });
-        build_pc_specs(
+        let page_file_on = page_file.as_ref().and_then(|(_, drive, _)| *drive);
+        let mut specs = build_pc_specs(
             platform::windows::cpu_name(),
             threads,
             platform::windows::system_memory_detail(),
             &adapters,
             page_file,
-        )
+        );
+        if let Some(ram_mb) = specs.ram_total_mb {
+            let drives: Vec<_> = platform::windows::fixed_drives(page_file_on)
+                .into_iter()
+                .filter_map(|d| platform::windows::volume_space_mb(d).map(|space| (d, space, platform::windows::drive_is_ssd(d))))
+                .collect();
+            specs.page_file_other_drive = pick_other_drive(ram_mb, &drives);
+        }
+        let commits: Vec<u64> = platform::windows::get_roblox_pids()
+            .into_iter()
+            .filter_map(platform::windows::process_memory_detail_mb)
+            .map(|(_, commit)| commit)
+            .collect();
+        specs.roblox_commit = roblox_commit(&commits);
+        specs
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -308,6 +381,24 @@ mod pc_specs_tests {
 
     fn adapter(name: &str, vram_gb: Option<u64>) -> DisplayAdapter {
         DisplayAdapter { name: name.to_string(), vram_bytes: vram_gb.map(|g| g * GB) }
+    }
+
+    /// O PC do dono (01/01/2027): C: quase cheio, um HD enorme e um NVMe com 132 GB livres.
+    #[test]
+    fn the_other_drive_is_an_ssd_before_a_bigger_hard_disk() {
+        let drives = [('D', (1_050_000, 1_907_000), Some(false)), ('F', (135_270, 976_000), Some(true)), ('E', (0, 700), None)];
+        let picked = pick_other_drive(32_691, &drives).unwrap();
+        assert_eq!((picked.drive.as_str(), picked.ssd), ("F", Some(true)));
+        assert_eq!(picked.max_mb, 32_691 * 3, "three times the memory, as Windows itself allows");
+        assert_eq!(pick_other_drive(32_691, &drives[..1]).unwrap().drive, "D");
+        assert_eq!(pick_other_drive(32_691, &drives[2..]), None);
+    }
+
+    #[test]
+    fn the_tray_copy_counts_in_the_total_but_not_in_the_average() {
+        assert_eq!(roblox_commit(&[2_358, 2_206, 180]), Some(RobloxCommit { total_mb: 4_744, per_client_mb: Some(2_282) }));
+        assert_eq!(roblox_commit(&[180]), Some(RobloxCommit { total_mb: 180, per_client_mb: None }));
+        assert_eq!(roblox_commit(&[]), None);
     }
 
     #[test]
@@ -382,6 +473,9 @@ mod pc_specs_tests {
                 page_file_current_mb: Some(24_494 - 16_302),
                 page_file_max_mb: None,
                 page_file_disk: None,
+                page_file_other_drive: None,
+                commit_free_mb: Some(20_000),
+                roblox_commit: None,
                 gpu_name: Some("NVIDIA GeForce GTX 1660".into()),
                 vram_mb: Some(6 * 1024),
             }

@@ -32,10 +32,6 @@ export interface CardRailProps {
   as?: "section" | "div";
 }
 
-function isRtl(el: Element): boolean {
-  return getComputedStyle(el).direction === "rtl";
-}
-
 export function CardRail({
   title,
   meta,
@@ -49,19 +45,13 @@ export function CardRail({
 }: CardRailProps) {
   const t = useTr();
   const scroller = useRef<HTMLDivElement | null>(null);
-  // "Para trás" é o começo da fileira e "para a frente" o fim: no árabe (tela
-  // espelhada) o começo fica à direita, e os botões trocam de lado com ele.
   const [canBack, setCanBack] = useState(false);
   const [canForward, setCanForward] = useState(false);
-  const [rtl, setRtl] = useState(false);
 
   const measure = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
-    const mirrored = isRtl(el);
-    setRtl(mirrored);
-    // No RTL o `scrollLeft` vai de 0 (começo, à direita) a negativo.
-    const fromStart = mirrored ? -el.scrollLeft : el.scrollLeft;
+    const fromStart = el.scrollLeft;
     setCanBack(fromStart > 2);
     setCanForward(fromStart + el.clientWidth < el.scrollWidth - 2);
   }, []);
@@ -81,8 +71,7 @@ export function CardRail({
   const page = (direction: 1 | -1) => {
     const el = scroller.current;
     if (!el) return;
-    const physical = isRtl(el) ? -direction : direction;
-    el.scrollBy({ left: physical * Math.max(160, el.clientWidth * 0.8), behavior: "smooth" });
+    el.scrollBy({ left: direction * Math.max(160, el.clientWidth * 0.8), behavior: "smooth" });
   };
 
   return (
@@ -99,7 +88,7 @@ export function CardRail({
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label={rtl ? t("Scroll right") : t("Scroll left")}
+                aria-label={t("Scroll left")}
                 disabled={!canBack}
                 onClick={() => page(-1)}
               >
@@ -109,7 +98,7 @@ export function CardRail({
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label={rtl ? t("Scroll left") : t("Scroll right")}
+                aria-label={t("Scroll right")}
                 disabled={!canForward}
                 onClick={() => page(1)}
               >

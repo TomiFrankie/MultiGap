@@ -184,7 +184,7 @@ describe("Easy setup in the free build: Find my maximum, Extreme efficiency and 
     await screen.findByText("Intel Core i7-7700");
     expect(screen.queryByTestId("easy-setup-fastflags-locked")).toBeNull();
     const box = screen.getByRole("checkbox", { name: /Also apply performance FastFlags/ });
-    await userEvent.click(box);
+    expect(box, "on from the start since 3.4.0").toBeChecked();
     await userEvent.click(screen.getByTestId("easy-setup-analyze"));
     const oneClick = await screen.findByTestId("easy-setup-one-click");
     expect(within(oneClick).getAllByText(/^FastFlag:/).length).toBeGreaterThan(0);
@@ -197,6 +197,7 @@ describe("Easy setup in the free build: Find my maximum, Extreme efficiency and 
     const list: Account[] = Array.from({ length: 13 }, (_, i) => makeAccount({ UserID: 100 + i, Username: `alt${i + 1}` }));
     renderWithStore(<EasySetupPage active onLeave={vi.fn()} analyzeMs={300} />, { accounts: list, settings: { General: {}, Optimization: {} } });
     await screen.findByText("Intel Core i7-7700");
+    await userEvent.click(screen.getByRole("checkbox", { name: /Also apply performance FastFlags/ }));
     await userEvent.click(screen.getByTestId("easy-setup-analyze"));
     const items = within(screen.getByTestId("easy-setup-thinking"))
       .getAllByRole("listitem")

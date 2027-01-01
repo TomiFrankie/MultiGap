@@ -12,7 +12,7 @@ Security problems go through the [security policy](SECURITY.md), not public issu
 
 ## Where to start
 
-- **No code needed:** answer questions in [Discussions](https://github.com/luanmacea/MultiAlt/discussions), confirm bugs other people reported, or improve the translations in `src/locales/` (English, Português, Español).
+- **No code needed:** answer questions in [Discussions](https://github.com/luanmacea/MultiAlt/discussions), confirm bugs other people reported, or improve the wording of the app's texts in `src/locales/en/`.
 - **First code contribution:** look for issues labeled [`good first issue`](https://github.com/luanmacea/MultiAlt/labels/good%20first%20issue) or [`documentation`](https://github.com/luanmacea/MultiAlt/labels/documentation). Comment on the issue before starting, so two people don't do the same thing.
 - **Bigger change?** Open an issue or a discussion first and describe the idea. It saves you from building something that doesn't fit the project.
 

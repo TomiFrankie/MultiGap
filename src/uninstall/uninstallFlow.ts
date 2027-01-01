@@ -35,7 +35,6 @@ export interface UninstallOverviewChoice {
 }
 
 export interface UninstallOverview {
-  language: string | null;
   dataDir: string;
   testMode: boolean;
   otherInstanceRunning: boolean;

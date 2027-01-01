@@ -13,7 +13,6 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 
 import { UpdateDialog } from "./UpdateDialog";
 import { UpdateBanner } from "../layout/UpdateBanner";
-import i18n, { DEFAULT_LANGUAGE } from "../../i18n/index";
 import { setStore } from "../../test-utils/renderWithStore";
 import { resetTauriMocks } from "../../test-utils/tauriMocks";
 
@@ -37,7 +36,6 @@ function show(currentVersion: string, version: string) {
 }
 
 beforeEach(async () => {
-  await i18n.changeLanguage(DEFAULT_LANGUAGE);
   resetTauriMocks();
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) }) as Response));
@@ -71,17 +69,5 @@ describe("update texts by track", () => {
     expect(screen.getByText("Stable version available")).toBeInTheDocument();
     expect(screen.getByText("The stable version of your build (3.1.0) has arrived. Switch to it?")).toBeInTheDocument();
     expect(screen.getByText("Stable version v3.1.0 available")).toBeInTheDocument();
-  });
-
-  it("speaks Portuguese and Spanish", async () => {
-    await i18n.changeLanguage("pt");
-    show("3.0.0", "3.1.0-beta.1");
-    expect(screen.getByText("Versão de teste 3.1.0-beta.1 disponível. Pode ter bugs. Atualizar?")).toBeInTheDocument();
-    cleanup();
-    await i18n.changeLanguage("es");
-    show("3.1.0-beta.2", "3.1.0");
-    expect(
-      screen.getByText("Llegó la versión estable de tu versión de prueba (3.1.0). ¿Cambiar a ella?"),
-    ).toBeInTheDocument();
   });
 });

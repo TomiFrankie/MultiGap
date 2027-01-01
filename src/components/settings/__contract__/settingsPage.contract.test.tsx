@@ -15,7 +15,6 @@ import { SettingsPage } from "../../pages/SettingsPage";
 import { SETTINGS_TABS, TAB_ORDER, type TabId } from "../tabs";
 import { setStore } from "../../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../../test-utils/tauriMocks";
-import i18n from "../../../i18n";
 import type { StoreValue } from "../../../store";
 
 /**
@@ -91,8 +90,7 @@ beforeEach(async () => {
   resetTauriMocks();
   autostart.enable.mockClear();
   autostart.disable.mockClear();
-  await i18n.changeLanguage("en");
-  stored = { General: { MinimizeToTray: "false", Language: "en", MaxRecentGames: "8" } };
+  stored = { General: { MinimizeToTray: "false", MaxRecentGames: "8" } };
   setInvokeHandler((cmd) => handler(cmd));
 });
 
@@ -151,7 +149,7 @@ describe("Settings page", () => {
 
   it("keeps every section mounted and shows only the current one", async () => {
     renderPage();
-    await screen.findByText("Language");
+    await screen.findByText("Region Format");
     for (const id of TAB_ORDER) {
       const pane = document.querySelector(`[data-settings-pane="${id}"]`) as HTMLElement;
       expect(pane, id).not.toBeNull();
@@ -234,14 +232,14 @@ describe("Settings › App", () => {
   async function openApp() {
     renderPage();
     await userEvent.click(within(nav()).getByRole("button", { name: "App" }));
-    await screen.findByText("Language");
+    await screen.findByText("Region Format");
     return document.querySelector('[data-settings-pane="app"]') as HTMLElement;
   }
 
   // Abrir com o Windows e a bandeja foram para Startup (06/12/2026): no lugar fica o caminho até lá.
   it("groups the options under Window, Recent games and servers and Help", async () => {
     const pane = await openApp();
-    for (const text of ["Language", "Interface size", "Window", "Open with Windows and the tray", "Recent games and servers", "Recent games to keep", "Max Recent Servers", "Region Format", "Help", "First-Time Walkthrough"]) {
+    for (const text of ["Interface size", "Window", "Open with Windows and the tray", "Recent games and servers", "Recent games to keep", "Max Recent Servers", "Region Format", "Help", "First-Time Walkthrough"]) {
       expect(within(pane).getAllByText(text).length, text).toBeGreaterThan(0);
     }
   });

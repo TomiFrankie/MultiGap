@@ -16,13 +16,11 @@ vi.mock("@tauri-apps/plugin-autostart", () => autostart);
 import { SettingsPage } from "../pages/SettingsPage";
 import { setStore } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
-import i18n from "../../i18n";
 
 
 describe("Settings › Reset to default in the free build", () => {
   beforeEach(async () => {
     resetTauriMocks();
-    await i18n.changeLanguage("en");
     setStore({});
     setInvokeHandler((cmd) => {
       switch (cmd) {

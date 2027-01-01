@@ -57,6 +57,19 @@ fn put_if_missing(section: &mut IniSection, key: &str, value: &str) -> bool {
     true
 }
 
+/// Até a 3.3.1 o JSON das FastFlags ia ao arquivo em várias linhas, e a leitura
+/// só ficava com a primeira (`{`): ao reabrir o app as flags sumiam. O que se
+/// perdeu não volta; o `{` solto sai, senão a tela acusaria JSON quebrado.
+fn drop_truncated_fast_flags(ini: &mut IniFile) {
+    let optimization = ini.section("Optimization");
+    for profile in ["Normal", "BottingPlayer", "BottingBot"] {
+        let key = format!("{profile}FastFlagsJson");
+        if optimization.get(&key) == Some("{") {
+            optimization.remove(&key);
+        }
+    }
+}
+
 fn run_one_time_migrations(ini: &mut IniFile, existed: bool) {
     let onboarding = if existed { "completed" } else { "pending" };
     let general = ini.section("General");
@@ -67,10 +80,10 @@ fn run_one_time_migrations(ini: &mut IniFile, existed: bool) {
     }
     put_if_missing(general, "EncryptionOnboardingState", onboarding);
     put_if_missing(general, "FirstRunWalkthroughState", onboarding);
-    // Idioma do sistema só na primeira abertura: instalação nova marca
-    // "pending" (o front grava o idioma detectado e vira "done"); quem já tinha
-    // o arquivo nunca é tocado.
-    put_if_missing(general, "LanguageAutoDetect", if existed { "done" } else { "pending" });
+    // O app só fala inglês desde a 3.4.0: o idioma gravado não é mais lido por nada.
+    general.remove("Language");
+    general.remove("LanguageAutoDetect");
+    drop_truncated_fast_flags(ini);
     // O gerador pago saiu do app: a chave de API que alguém digitou nele não é
     // mais lida por nada, então some do arquivo na primeira abertura (a seção
     // inteira, e nada do valor vai para log).
@@ -259,41 +272,33 @@ mod settings_store_tests {
 }
 
 #[cfg(test)]
-mod language_detection_tests {
+mod one_language_tests {
     use super::*;
 
-    fn run(existing: Option<&str>) -> IniFile {
+    #[test]
+    fn a_saved_language_is_dropped_and_the_rest_stays() {
         let mut ini = IniFile::new();
-        if let Some(text) = existing {
-            ini.parse(text);
-        }
-        fill_defaults(&mut ini, existing.is_some());
-        ini
-    }
-
-    #[test]
-    fn new_install_marks_language_detection_pending() {
-        let ini = run(None);
-        assert_eq!(ini.get_section("General").unwrap().get("LanguageAutoDetect"), Some("pending"));
-    }
-
-    #[test]
-    fn upgrade_marks_it_done() {
-        let ini = run(Some("[General]
-Language=de
-"));
+        ini.parse("[General]\nLanguage=de\nLanguageAutoDetect=done\nMaxRecentGames=9\n");
+        fill_defaults(&mut ini, true);
         let general = ini.get_section("General").unwrap();
-        assert_eq!(general.get("LanguageAutoDetect"), Some("done"));
-        assert_eq!(general.get("Language"), Some("de"));
+        assert!(!general.exists("Language") && !general.exists("LanguageAutoDetect"));
+        assert_eq!(general.get("MaxRecentGames"), Some("9"));
     }
 
     #[test]
-    fn a_pending_mark_survives_a_second_load() {
-        // A janela pode fechar entre abrir e o front gravar: continua pendente.
-        let ini = run(Some("[General]
-LanguageAutoDetect=pending
-"));
-        assert_eq!(ini.get_section("General").unwrap().get("LanguageAutoDetect"), Some("pending"));
+    fn fast_flags_survive_a_restart() {
+        let dir = std::env::temp_dir().join(format!("ram-flags-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("RAMSettings.ini");
+        let json = "{\n  // my flags\n  \"FFlagDebugSkyGray\": \"True\",\n  \"FIntDebugForceMSAASamples\": \"0\"\n}";
+        SettingsStore::new(path.clone()).set("Optimization", "NormalFastFlagsJson", json).unwrap();
+        let reopened = SettingsStore::new(path.clone()).get("Optimization", "NormalFastFlagsJson").unwrap();
+        fs::write(&path, "[Optimization]\nNormalFastFlagsJson={\n  \"FFlagDebugSkyGray\": \"True\"\n}\n").unwrap();
+        let truncated = SettingsStore::new(path.clone()).get("Optimization", "NormalFastFlagsJson").unwrap();
+        let _ = fs::remove_file(&path);
+        let _ = fs::remove_dir(&dir);
+        assert_eq!(reopened.as_deref(), Some(json));
+        assert_eq!(truncated, None, "a lone brace from an older version is not kept");
     }
 }
 

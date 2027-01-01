@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
-import i18n, { normalizeLanguage } from "../i18n";
+import "../i18n";
 import { useTr } from "../i18n/text.ts";
 
 /**
@@ -54,9 +54,6 @@ export function PointPickerWindow() {
   const start = hintStart();
 
   useEffect(() => {
-    // O idioma vem na URL: a janela tem raiz própria e não lê as opções.
-    const lang = new URLSearchParams(window.location.search).get("lang");
-    if (lang) void i18n.changeLanguage(normalizeLanguage(lang));
     // Janela transparente: a página e o corpo não pintam nada por baixo.
     const html = document.documentElement;
     const body = document.body;

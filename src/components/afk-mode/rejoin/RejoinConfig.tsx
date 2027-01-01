@@ -296,7 +296,7 @@ function GamePicker({ ctl }: { ctl: RejoinController }) {
       )}
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-1 text-[11px] theme-muted hover:text-[var(--panel-fg)] [&::-webkit-details-marker]:hidden">
-          <ChevronRight size={12} strokeWidth={2} className="transition-transform group-open:rotate-90 rtl:group-open:-rotate-90" aria-hidden />
+          <ChevronRight size={12} strokeWidth={2} className="transition-transform group-open:rotate-90" aria-hidden />
           {t("Type a Place ID")}
         </summary>
         <div className="mt-1.5 grid grid-cols-1 gap-1.5">

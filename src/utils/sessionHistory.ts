@@ -66,7 +66,7 @@ export function formatDuration(ms: number): string {
   return hours > 0 ? `${hours}h ${String(minutes).padStart(2, "0")}m` : `${minutes}m`;
 }
 
-const DATE_LOCALES: Record<string, string> = { en: "en-US", pt: "pt-BR", es: "es-419", de: "de-DE" };
+const DATE_LOCALES: Record<string, string> = { en: "en-US" };
 
 /** "Today 14:02", "Yesterday 14:02", "Oct 3, 14:02". */
 export function formatWhen(

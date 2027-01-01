@@ -186,11 +186,31 @@ export function freeUpSentence(drive: string, freeUpMb: number, moreAccounts: nu
     : t("Free about {{size}} on {{drive}} for about {{count}} more accounts.", { size, drive, count: moreAccounts });
 }
 
+/** "Add a 24 GB page file on F: for about 9 more accounts." */
+export function otherDriveSentence(drive: string, sizeMb: number, moreAccounts: number, t: Translate, lang: string): string {
+  const size = formatMemoryMb(sizeMb, lang);
+  return moreAccounts === 1
+    ? t("Add a {{size}} page file on {{drive}} for about 1 more account.", { size, drive })
+    : t("Add a {{size}} page file on {{drive}} for about {{count}} more accounts.", { size, drive, count: moreAccounts });
+}
+
 /** O que só a pessoa muda no Windows. O MultiGap nunca mexe nisto. */
 export function windowsChanges(plan: SetupPlan, t: Translate, lang: string): SetupChange[] {
   return plan.windowsTips.map((tip): SetupChange => {
     switch (tip.id) {
       case "pageFile":
+        // Outra unidade tem espaço: mais um arquivo lá, e o de agora fica.
+        if (tip.reason === "otherDrive" && tip.drive && tip.suggestedMb !== undefined && tip.moreAccounts !== undefined) {
+          const drive = driveLabel(tip.drive, t);
+          const slow = tip.ssd === false ? ` ${t("It is a hard disk, so a window that sat idle may take longer to respond.")}` : "";
+          const video = tip.pastVideo ? ` ${t("That many windows also need more video memory than this graphics card has, so they may run slower: open them a few at a time.")}` : "";
+          return {
+            id: "pageFile",
+            title: t("Page file"),
+            value: t("Add {{size}} on {{drive}}", { size: formatMemoryMb(tip.suggestedMb, lang), drive }),
+            why: `${otherDriveSentence(drive, tip.suggestedMb, tip.moreAccounts, t, lang)} ${t("Keep the one you have and set a custom size on {{drive}} (initial and maximum): System › About › Advanced system settings › Performance › Advanced › Virtual memory, then restart Windows. It only costs disk space.", { drive })}${slow}${video}`,
+          };
+        }
         // O espaço livre da unidade segura o arquivo gerenciado (16/11/2026):
         // a unidade, quanto está livre e quantas contas liberar mais dá.
         if (tip.reason === "diskSpace" && tip.freeUpMb !== undefined && tip.moreAccounts !== undefined) {

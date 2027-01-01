@@ -64,9 +64,8 @@ describe("walkthrough anchors", () => {
     expect(missing).toEqual([]);
   });
 
-  it("every_step_has_at_least_one_target_except_language", () => {
+  it("every_step_has_at_least_one_target", () => {
     for (const step of WALKTHROUGH_STEPS) {
-      if (step.id === "language") continue;
       expect(step.targets.length, step.id).toBeGreaterThan(0);
       // Sem nenhum alvo na tela, o passo nunca fica no meio sem explicação.
       expect(step.missingTargetHint, step.id).toBeTruthy();

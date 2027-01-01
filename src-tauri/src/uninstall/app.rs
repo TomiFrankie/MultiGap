@@ -225,29 +225,6 @@ fn roblox_running() -> bool {
     false
 }
 
-/// `General.Language` do INI, sem gravar nada (o `SettingsStore` regrava o
-/// arquivo ao abrir). Puro.
-fn language_from_ini(text: &str) -> Option<String> {
-    let mut in_general = false;
-    for line in text.lines() {
-        let line = line.trim();
-        if line.starts_with('[') && line.ends_with(']') {
-            in_general = line[1..line.len() - 1].trim().eq_ignore_ascii_case("General");
-            continue;
-        }
-        if !in_general {
-            continue;
-        }
-        if let Some((key, value)) = line.split_once('=') {
-            if key.trim() == "Language" {
-                let value = value.trim();
-                return (!value.is_empty()).then(|| value.to_string());
-            }
-        }
-    }
-    None
-}
-
 // ── programa instalado (Windows Installer) ──────────────────────────────────
 
 /// GUID no formato `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}` (maiúsculas), ou nada.
@@ -572,7 +549,6 @@ pub struct OverviewChoice {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UninstallOverview {
-    pub language: Option<String>,
     pub data_dir: String,
     pub test_mode: bool,
     pub other_instance_running: bool,
@@ -625,11 +601,7 @@ fn uninstall_overview(app: AppHandle<Wry>) -> Result<UninstallOverview, String> 
             OverviewChoice { choice, bytes: items.iter().map(|i| i.bytes).sum(), items }
         })
         .collect();
-    let language = std::fs::read(paths.data_dir.join("RAMSettings.ini"))
-        .ok()
-        .and_then(|bytes| language_from_ini(&String::from_utf8_lossy(&bytes)));
     Ok(UninstallOverview {
-        language,
         data_dir: paths.data_dir.display().to_string(),
         test_mode: paths.data_dir_forced,
         other_instance_running: other,
@@ -806,14 +778,6 @@ mod uninstall_app_tests {
     }
 
     #[test]
-    fn the_language_is_read_from_the_general_section_only() {
-        assert_eq!(language_from_ini("[General]\nLanguage=pt\n").as_deref(), Some("pt"));
-        assert_eq!(language_from_ini("[Other]\nLanguage=de\n[General]\nLanguage = es \n").as_deref(), Some("es"));
-        assert_eq!(language_from_ini("[General]\nLanguage=\n"), None);
-        assert_eq!(language_from_ini(""), None);
-    }
-
-    #[test]
     fn guids_are_packed_like_the_windows_installer_does() {
         assert_eq!(
             pack_guid("{12345678-ABCD-EF01-2345-6789ABCDEF01}").as_deref(),
@@ -969,7 +933,6 @@ mod uninstall_app_tests {
     #[test]
     fn the_overview_reaches_the_screen_in_camel_case() {
         let overview = UninstallOverview {
-            language: Some("pt".into()),
             data_dir: "d".into(),
             test_mode: false,
             other_instance_running: true,

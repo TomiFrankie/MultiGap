@@ -12,7 +12,6 @@ import { HomeTab } from "./HomeTab";
 import { useSettings } from "../../hooks/useSettings";
 import { setStore, storeRef } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
-import i18n from "../../i18n";
 
 // Itens 4 e 5 do lote de referência (06/12/2026): a Home de Settings
 // mostra o essencial — configuração pronta e as FastFlags de desempenho.
@@ -32,7 +31,6 @@ function Harness({ onRequestReset }: { onRequestReset?: () => void }) {
 beforeEach(async () => {
   resetTauriMocks();
   window.localStorage.clear();
-  await i18n.changeLanguage("en");
   stored = { Optimization: { NormalEnableFastFlags: "false", NormalFastFlagsJson: "" } };
   setStore({});
   setInvokeHandler((cmd) => (cmd === "get_all_settings" ? stored : undefined));

@@ -14,7 +14,6 @@ import { promptMock, resetPromptMocks } from "../../test-utils/promptMocks";
 import { walkTour } from "../../test-utils/tourHelpers";
 import { ScreenTourHost } from "../tour/ScreenTour";
 import { DEFAULT_THEME, DEFAULT_FONT_SANS, THEME_PRESETS, normalizeTheme } from "../../theme";
-import i18n from "../../i18n";
 
 /**
  * Importar fonte/preset pedia um caminho de arquivo absoluto digitado de
@@ -43,24 +42,6 @@ afterEach(cleanup);
 async function openFontsTab() {
   expect(screen.getByRole("heading", { name: "Fonts" })).toBeInTheDocument();
 }
-
-describe("ThemePage — font texts go through the catalog (B13 D8)", () => {
-  afterEach(async () => {
-    await i18n.changeLanguage("en");
-  });
-
-  it("names the system and local fonts and the import toast in the screen language", async () => {
-    await i18n.changeLanguage("pt");
-    setInvokeMap({
-      get_theme_presets: [],
-      import_theme_font_bytes: { file: "abc123.ttf", suggested_family: "My Font" },
-    });
-    const { store } = renderDialog();
-    await userEvent.upload(screen.getByTestId("import-font-file-input"), new File([new Uint8Array([1])], "My Font.ttf"));
-    await waitFor(() => expect(store.addToast).toHaveBeenCalledWith("Fonte importada: My Font"));
-    expect(screen.getAllByText("Local: My Font").length).toBeGreaterThan(0);
-  });
-});
 
 describe("ThemePage — importing a local font", () => {
   it("sends the chosen sans file's bytes instead of prompting for a path", async () => {

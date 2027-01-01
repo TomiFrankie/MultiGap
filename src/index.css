@@ -28,7 +28,7 @@
  * Fontes do sistema para as escritas que as fontes latinas do app não têm
  * (árabe, chinês, japonês, coreano, tailandês, devanágari). Entram no fim de toda pilha de fonte
  * (`--font-sans`, `--font-mono` e as do tema, via `fontStack` em theme.ts),
- * antes da família genérica. O `<html lang>` (i18n/languages.ts) escolhe a
+ * antes da família genérica. O `<html lang>` escolhe a
  * ordem: o mesmo ideograma tem desenho chinês ou japonês conforme a fonte.
  * Nada de arquivo de fonte novo: só fontes que o Windows (e o macOS) já têm.
  */
@@ -1001,11 +1001,6 @@ body {
 
   .ui-switch[data-on="true"]::after {
     transform: translateX(14px);
-  }
-
-  /* Árabe (tela espelhada): o botão parte da direita e anda para a esquerda. */
-  [dir="rtl"] .ui-switch[data-on="true"]::after {
-    transform: translateX(-14px);
   }
 
   /* ---- Segmentado (Grid | List) ---- */
@@ -10883,14 +10878,6 @@ button.dlg-list-item:focus-visible {
   transform: translateX(2px);
 }
 
-[dir="rtl"] .gl-chart-title > svg {
-  transform: scaleX(-1);
-}
-
-[dir="rtl"] .gl-chart-title:hover > svg {
-  transform: scaleX(-1) translateX(2px);
-}
-
 .gl-chart-title:focus-visible {
   outline: 0;
   box-shadow: var(--focus-ring);
@@ -16608,10 +16595,6 @@ div.fr-card:focus-visible {
   transform: rotate(90deg);
 }
 
-[dir="rtl"] .afk-disclosure[open] .afk-disclosure-chevron {
-  transform: rotate(-90deg);
-}
-
 .afk-disclosure-body {
   display: flex;
   flex-direction: column;
@@ -18280,72 +18263,6 @@ div.fr-card:focus-visible {
   }
 }
 
-/*
- * ---- Árabe: tela espelhada (`<html dir="rtl">`, i18n/languages.ts) ----
- *
- * O grosso do espelhamento vem de graça: flex e grid seguem a direção, e as
- * margens, recuos, bordas e âncoras usam propriedades lógicas (`ms-`/`ps-`/
- * `start-` no Tailwind, `margin-inline-start`/`inset-inline-start` aqui). O que
- * sobra está abaixo. Ver "Idiomas da direita para a esquerda" em
- * docs/development.md.
- */
-
-/* Ícone que aponta uma direção (seta, chevron) vira para o outro lado. O giro é
-   no desenho de dentro do SVG, para não brigar com o `rotate`/`transform` que o
-   próprio ícone usa ao abrir e fechar. */
-[dir="rtl"]
-  :is(
-    .lucide-chevron-right,
-    .lucide-chevron-left,
-    .lucide-chevrons-right,
-    .lucide-chevrons-left,
-    .lucide-chevron-first,
-    .lucide-chevron-last,
-    .lucide-arrow-right,
-    .lucide-arrow-left,
-    .lucide-arrow-big-right,
-    .lucide-arrow-big-left,
-    .lucide-move-right,
-    .lucide-move-left
-  )
-  > * {
-  transform: scaleX(-1);
-  transform-box: view-box;
-  transform-origin: center;
-}
-
-/* Chevron "para a frente" que gira 90° para abrir (frente → baixo): com o
-   desenho espelhado, o giro é o contrário para continuar apontando para baixo. */
-[dir="rtl"] :is(.lucide-chevron-right, .lucide-chevrons-right).rotate-90,
-[dir="rtl"] .set-disclosure-button[aria-expanded="true"] .set-disclosure-chevron,
-[dir="rtl"] .set-details[open] > summary .set-disclosure-chevron,
-[dir="rtl"] .prv-toggle[aria-expanded="true"] .prv-chevron {
-  rotate: -90deg;
-  transform: none;
-}
-
-/* Chevron "para baixo" que gira -90° quando fechado (aponta para a frente): no
-   árabe a frente é a esquerda. */
-[dir="rtl"] .lucide-chevron-down.-rotate-90 {
-  rotate: 90deg;
-}
-
-/* O painel lateral da Choose Game entra pelo outro lado. */
-@keyframes cg-slide-in-rtl {
-  from {
-    transform: translateX(-24px);
-    opacity: 0;
-  }
-}
-[dir="rtl"] .cg-panel {
-  animation-name: cg-slide-in-rtl;
-}
-
-/* O chevron da opção do menu Add entra deslizando do lado de dentro. */
-[dir="rtl"] .add-opt-chevron {
-  transform: translateX(3px);
-}
-
 /* wave8-visual:start */
 /*
  * Onda 8 do lote RAM+ (visual). Os atributos vêm de src/hooks/useVisualEffects.ts
@@ -18747,11 +18664,7 @@ div.fr-card:focus-visible {
 }
 .tb-strip-switch[data-on="true"]::after {
   transform: translateX(12px);
-}
-[dir="rtl"] .tb-strip-switch[data-on="true"]::after {
-  transform: translateX(-12px);
-}
-/* Botão de verdade: caixa fina e fundo leve, mais visível que o texto solto. */
+}/* Botão de verdade: caixa fina e fundo leve, mais visível que o texto solto. */
 .tb-strip-action {
   border: 1px solid color-mix(in srgb, var(--titlebar-ink) 18%, transparent);
   background: color-mix(in srgb, var(--titlebar-ink) 7%, transparent);
@@ -19074,11 +18987,7 @@ div.fr-card:focus-visible {
   border-radius: inherit;
   transform: scaleX(var(--f, 0));
   transform-origin: left center;
-}
-[dir="rtl"] .ud-bar-fill {
-  transform-origin: right center;
-}
-/* Todas as barras por conta são Roblox: o verde da legenda; a RAM um tom abaixo. */
+}/* Todas as barras por conta são Roblox: o verde da legenda; a RAM um tom abaixo. */
 .ud-bar-fill {
   background: var(--ud-roblox);
 }
@@ -19126,11 +19035,7 @@ div.fr-card:focus-visible {
 .ud-open:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent-color) 85%, transparent);
   outline-offset: -2px;
-}
-[dir="rtl"] .ud-open-arrow {
-  transform: scaleX(-1);
-}
-/* Movimento barato só (a regra do bloco: opacity/transform): o painel entra,
+}/* Movimento barato só (a regra do bloco: opacity/transform): o painel entra,
    as barras por conta deslizam a cada leitura; linhas e a divisão da RAM trocam direto. */
 @media (prefers-reduced-motion: no-preference) {
   .ud {
@@ -19144,11 +19049,7 @@ div.fr-card:focus-visible {
   }
   .ud-open:hover .ud-open-arrow {
     transform: translateX(2px);
-  }
-  [dir="rtl"] .ud-open:hover .ud-open-arrow {
-    transform: scaleX(-1) translateX(2px);
-  }
-}
+  }}
 @keyframes ud-in {
   from {
     opacity: 0;
@@ -19833,10 +19734,6 @@ button.sx-count:disabled .sx-count-num {
   transform: rotate(90deg);
 }
 
-[dir="rtl"] .set-group-toggle[aria-expanded="false"] .set-group-chevron {
-  transform: rotate(180deg);
-}
-
 .set-group-count {
   font-size: 11px;
   font-weight: 600;
@@ -20367,17 +20264,13 @@ button.sx-count:disabled .sx-count-num {
  * `:root[data-motion="off"]` (onda 8). Fora daqui de propósito: o preview da Sessão, a janela Live e o overlay.
  */
 @media (prefers-reduced-motion: no-preference) {
-  /* Barra lateral: o ícone anda 2px na direção do texto no hover (espelhado em árabe). */
+  /* Barra lateral: o ícone anda 2px na direção do texto no hover. */
   .nav-item > svg {
     transition: transform var(--motion-fast) var(--motion-ease);
   }
 
   .nav-item:hover > svg {
     transform: translateX(2px);
-  }
-
-  [dir="rtl"] .nav-item:hover > svg {
-    transform: translateX(-2px);
   }
 
   /* Botões: apertam até 0,97 e voltam com a curva do app. */
@@ -20402,23 +20295,12 @@ button.sx-count:disabled .sx-count-num {
   .app-toast {
     animation: fx-toast-in 0.18s var(--motion-ease) both;
   }
-
-  [dir="rtl"] .app-toast {
-    animation-name: fx-toast-in-rtl;
-  }
 }
 
 @keyframes fx-toast-in {
   from {
     opacity: 0;
     transform: translateX(12px);
-  }
-}
-
-@keyframes fx-toast-in-rtl {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
   }
 }
 /* front-f-motion:end */

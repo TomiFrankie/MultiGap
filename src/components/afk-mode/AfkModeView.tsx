@@ -84,9 +84,7 @@ export function AfkModeView({
     if (e.key === "Home") next = order[0];
     else if (e.key === "End") next = order[order.length - 1];
     else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      // No árabe a tela espelha: a seta da direita anda para trás.
-      const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-      const forward = (e.key === "ArrowRight") !== rtl;
+      const forward = e.key === "ArrowRight";
       next = order[(at + (forward ? 1 : order.length - 1)) % order.length];
     }
     if (!next) return;

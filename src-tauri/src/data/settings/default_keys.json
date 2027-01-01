@@ -24,7 +24,6 @@
         ["MaxRecentGames", "8"],
         ["MaxRecentJobs", "12"],
         ["GroupOrder", "[]", "Manual order of the account groups, as a JSON array of group names"],
-        ["Language", "en"],
         ["AutoCookieRefresh", "true"],
         ["AutoCloseLastProcess", "false"],
         ["AutoCloseRobloxForMultiRbx", "false"],

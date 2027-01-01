@@ -21,7 +21,6 @@ import type { StoreValue } from "../../store";
 export type WalkthroughCorner = "bottom-right" | "bottom-left" | "top-left";
 
 export type WalkthroughStepId =
-  | "language"
   | "add-account"
   | "join-select"
   | "join-play"
@@ -64,14 +63,6 @@ export interface WalkthroughStep {
 const NO_ACCOUNTS_JOIN = "Once you add an account, select it here, then Play";
 
 export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
-  {
-    id: "language",
-    title: "Select language",
-    summary: "Pick your language, then the setup goes on from there.",
-    points: ["The tour switches to the language you pick", "Settings can change it again whenever you want"],
-    targets: [],
-    corner: "bottom-right",
-  },
   {
     id: "add-account",
     title: "Start with one account",

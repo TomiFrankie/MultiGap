@@ -21,7 +21,6 @@ vi.mock("../../../upgrade/compiledEdition", () => ({ PRO_COMPILED: false }));
 
 import { INSTALL_HANDOFF_DELAY_MS, UpdateDialog, notesForUpdateDialog } from "../../dialogs/UpdateDialog";
 import { notesForUpdateDialog as sharedNotes } from "../../../releaseNotes";
-import i18n, { DEFAULT_LANGUAGE } from "../../../i18n/index";
 import { setStore } from "../../../test-utils/renderWithStore";
 import { emitTauriEvent, invokeMock, listenMock, resetTauriMocks, setInvokeMap } from "../../../test-utils/tauriMocks";
 import { UPDATE_HANDOFF_KEY } from "../../../updateHandoff";
@@ -78,7 +77,6 @@ function notesBox(): HTMLElement {
 }
 
 beforeEach(async () => {
-  await i18n.changeLanguage(DEFAULT_LANGUAGE);
   resetTauriMocks();
   localStorage.clear();
   fetchMock.mockClear();
@@ -124,16 +122,6 @@ describe("UpdateDialog — surface", () => {
     open({ version: "0.1.6", featureChannel: "standard", autoInstall: true });
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Updating MultiGap");
     expect(document.body.textContent ?? "").not.toMatch(/edition/i);
-  });
-
-  it("speaks Portuguese", async () => {
-    await i18n.changeLanguage("pt");
-    open();
-    expect(screen.getByRole("dialog")).toHaveAccessibleName("Atualização disponível");
-    expect(screen.getByRole("button", { name: "Pular esta versão" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Lembrar depois" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Baixar atualização" })).toBeInTheDocument();
-    expect(screen.getByText("Não foi possível carregar as notas da versão")).toBeInTheDocument();
   });
 });
 

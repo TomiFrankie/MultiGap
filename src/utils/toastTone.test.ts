@@ -2,56 +2,31 @@ import { describe, expect, it } from "vitest";
 import { TONE_STYLES, toneFromMessage, type ToastTone } from "./toastTone";
 
 describe("toneFromMessage", () => {
-  it("reconhece falha em inglês e em português", () => {
+  it("reconhece falha", () => {
     expect(toneFromMessage("Something failed")).toBe("error");
     expect(toneFromMessage("Launch failed: access denied")).toBe("error");
     expect(toneFromMessage("Error: boom")).toBe("error");
-    expect(toneFromMessage("Não foi possível fechar o Roblox: acesso negado")).toBe("error");
-    expect(toneFromMessage("Nao foi possivel copiar")).toBe("error");
-    expect(toneFromMessage("A busca falhou: tempo esgotado")).toBe("error");
-    expect(toneFromMessage("Erro: {{error}}")).toBe("error");
   });
 
-  it("reconhece falha em espanhol", () => {
-    expect(toneFromMessage("No se pudo cerrar Roblox: acceso denegado")).toBe("error");
-    expect(toneFromMessage("La búsqueda falló: tiempo agotado")).toBe("error");
-    expect(toneFromMessage("Inicio de sesión fallido")).toBe("error");
-    expect(toneFromMessage("Error: {{error}}")).toBe("error");
-  });
-
-  it("reconhece sucesso e aviso em espanhol", () => {
-    expect(toneFromMessage("Cuentas guardadas")).toBe("success");
-    expect(toneFromMessage("Apodo actualizado")).toBe("success");
-    expect(toneFromMessage("Auto Rejoin iniciado (3 cuentas)")).toBe("success");
-    expect(toneFromMessage("Advertencia de optimización: poca memoria")).toBe("warn");
-    expect(toneFromMessage("Iniciando el juego...")).toBe("info");
-    expect(toneFromMessage("No se pudo guardar la configuración")).toBe("error");
-  });
-
-  it("reconhece sucesso em inglês e em português", () => {
+  it("reconhece sucesso", () => {
     expect(toneFromMessage("Accounts saved")).toBe("success");
     expect(toneFromMessage("Alias updated")).toBe("success");
     expect(toneFromMessage("Launched by MultiGap")).toBe("success");
-    expect(toneFromMessage("Contas salvas")).toBe("success");
-    expect(toneFromMessage("Apelido atualizado")).toBe("success");
-    expect(toneFromMessage("Auto Rejoin iniciado (3 contas)")).toBe("success");
   });
 
-  it("reconhece aviso em inglês e em português", () => {
+  it("reconhece aviso", () => {
     expect(toneFromMessage("Some warning here")).toBe("warn");
-    expect(toneFromMessage("Aviso de otimização: memória baixa")).toBe("warn");
   });
 
   it("cai em info quando nada indica desfecho", () => {
     expect(toneFromMessage("Neutral message")).toBe("info");
     expect(toneFromMessage("Launching game...")).toBe("info");
-    expect(toneFromMessage("Iniciando o jogo...")).toBe("info");
     expect(toneFromMessage("")).toBe("info");
   });
 
   it("falha vence sucesso na mesma frase", () => {
-    // "Não foi possível salvar" tem marcador dos dois lados: erro manda.
-    expect(toneFromMessage("Não foi possível salvar as configurações")).toBe("error");
+    // "could not be ... saved, failed" has both markers: the error wins.
+    expect(toneFromMessage("Settings saved, but the backup failed")).toBe("error");
     expect(toneFromMessage("Failed to save settings")).toBe("error");
   });
 
@@ -64,9 +39,6 @@ describe("toneFromMessage", () => {
   it("trata o login que não devolveu cookie como erro", () => {
     expect(
       toneFromMessage("Login failed: no .ROBLOSECURITY cookie found. Please try again.")
-    ).toBe("error");
-    expect(
-      toneFromMessage("Falha no login: nenhum cookie .ROBLOSECURITY foi encontrado. Tente de novo.")
     ).toBe("error");
   });
 });

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { autoReconnectLabel, autoReconnectTag, fieldsWithReconnect, nextTryClock, reconnectChoice, reconnectErrorText } from "./autoReconnect";
-import ptCommon from "../locales/pt/common.json";
+import enCommon from "../locales/en/common.json";
 import type { AutoReconnectEntry } from "../types";
 import { reconnectWord } from "../components/accounts/AccountStatusLine";
 
@@ -131,8 +131,8 @@ describe("the countdown", () => {
 describe("the error of an attempt", () => {
   const source = readFileSync(resolve(__dirname, "../../src-tauri/src/commands/reconnect.rs"), "utf8");
   const backendErrors = [...source.matchAll(/pub const RECONNECT_ERROR_\w+: &str = "([^"]+)";/g)].map((m) => m[1]);
-  const pt = ptCommon as Record<string, string>;
-  const ptT = (text: string, options?: Record<string, unknown>) => t(pt[text] ?? text, options);
+  const en = enCommon as Record<string, string>;
+  const enT = (text: string, options?: Record<string, unknown>) => t(en[text] ?? text, options);
 
   it("lists the messages the backend writes", () => {
     expect(backendErrors).toEqual(
@@ -140,12 +140,11 @@ describe("the error of an attempt", () => {
     );
   });
 
-  it("is translated for every message the backend writes", () => {
+  it("is in the catalog for every message the backend writes", () => {
     for (const message of backendErrors) {
-      const text = reconnectErrorText(message, ptT);
-      expect(pt[message], message).toBeTruthy();
-      expect(text, message).toBe(pt[message]);
-      expect(text, message).not.toBe(message);
+      const text = reconnectErrorText(message, enT);
+      expect(en[message], message).toBeTruthy();
+      expect(text, message).toBe(en[message]);
     }
   });
 
@@ -153,21 +152,21 @@ describe("the error of an attempt", () => {
     const info = autoReconnectLabel(
       entry({ phase: "gaveUp", attempt: 5, error: "It did not get into the game in 2 minutes" }),
       NOW,
-      ptT
+      enT
     );
-    expect(info.detail).toBe(pt["It did not get into the game in 2 minutes"]);
+    expect(info.detail).toBe(en["It did not get into the game in 2 minutes"]);
   });
 
   it("translates the launch queue's 429 note (commands/launch_rate_limit.rs)", () => {
     const queueSource = readFileSync(resolve(__dirname, "../../src-tauri/src/commands/launch_rate_limit.rs"), "utf8");
     const note = queueSource.match(/const RATE_LIMIT_QUEUE_NOTE: &str = "([^"]+)";/)?.[1];
     expect(note).toBeTruthy();
-    expect(pt[note!]).toBeTruthy();
-    expect(reconnectErrorText(note!, ptT)).toBe(pt[note!]);
+    expect(en[note!]).toBeTruthy();
+    expect(reconnectErrorText(note!, enT)).toBe(en[note!]);
   });
 
   it("keeps an unknown message as it came", () => {
-    expect(reconnectErrorText("PID não detectado", ptT)).toBe("PID não detectado");
+    expect(reconnectErrorText("PID não detectado", enT)).toBe("PID não detectado");
   });
 });
 

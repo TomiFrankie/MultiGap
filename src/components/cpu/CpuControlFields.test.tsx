@@ -16,14 +16,12 @@ import { useSettings } from "../../hooks/useSettings";
 import { setStore, storeRef } from "../../test-utils/renderWithStore";
 import { resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 import type { PlatformCapabilities } from "../../types";
-import i18n from "../../i18n";
 
 // Controle de CPU em Settings › Performance (06/12/2026): um componente só,
 // o mesmo do cartão da Session, com as mesmas chaves.
 
 beforeEach(async () => {
   resetTauriMocks();
-  await i18n.changeLanguage("en");
   setInvokeHandler((cmd) =>
     cmd === "get_cpu_control_info" ? { logicalThreads: 8, hybrid: true, performanceThreads: 4, efficiencyThreads: 4 } : cmd === "get_all_settings" ? {} : undefined
   );

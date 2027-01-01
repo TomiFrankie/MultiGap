@@ -10,7 +10,6 @@ vi.mock("../../hooks/usePrompt", async () => (await import("../../test-utils/pro
 
 import { AvatarsPage } from "./AvatarsPage";
 import { ENABLE_AVATAR_BATCH } from "../../featureFlags";
-import i18n, { DEFAULT_LANGUAGE } from "../../i18n/index";
 import type { StoreValue } from "../../store";
 import type { FreeCatalogItem, SavedAvatar } from "../../avatarBuilder";
 import { makeAccount, setStore } from "../../test-utils/renderWithStore";
@@ -338,27 +337,6 @@ describe("AvatarsPage — distribuir", () => {
     expect(store.addToast).toHaveBeenCalledWith("An avatar batch is already running", "error");
     expect(store.addToast).not.toHaveBeenCalledWith(expect.stringMatching(/Avatar batch finished/));
     expect(store.refreshAvatarHeadshots).not.toHaveBeenCalled();
-  });
-
-  it("a recusa do backend chega traduzida", async () => {
-    wire({
-      avatar_list_saved: [SAVED],
-      avatar_apply_batch: () => {
-        throw "No saved avatar selected";
-      },
-    });
-    await i18n.changeLanguage("pt");
-    try {
-      const store = renderDialog({ selectedAccounts: ACCOUNTS });
-      await userEvent.click(screen.getByRole("tab", { name: "Distribuir" }));
-      await screen.findByRole("checkbox", { name: "Ninja" });
-      await userEvent.click(screen.getByRole("button", { name: "Aplicar avatares" }));
-      await waitFor(() =>
-        expect(store.addToast).toHaveBeenCalledWith("Nenhum avatar salvo selecionado", "error")
-      );
-    } finally {
-      await i18n.changeLanguage(DEFAULT_LANGUAGE);
-    }
   });
 });
 

@@ -17,7 +17,6 @@ import { SettingsPage } from "../pages/SettingsPage";
 import { setStore } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 import type { PlatformCapabilities } from "../../types";
-import i18n from "../../i18n";
 
 // Item 15 do lote de referência (06/12/2026): Settings › Startup.
 // As linhas foram movidas (mesmo componente, mesma chave): cada uma aparece
@@ -26,7 +25,6 @@ import i18n from "../../i18n";
 beforeEach(async () => {
   resetTauriMocks();
   window.localStorage.clear();
-  await i18n.changeLanguage("en");
   setStore({ platformCapabilities: { os: "windows" } as PlatformCapabilities });
   setInvokeHandler((cmd) => {
     switch (cmd) {

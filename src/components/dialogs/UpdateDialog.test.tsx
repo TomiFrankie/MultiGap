@@ -13,7 +13,6 @@ vi.mock("@tauri-apps/api/event", async () => (await import("../../test-utils/tau
 vi.mock("../../upgrade/compiledEdition", () => ({ PRO_COMPILED: false }));
 
 import { UpdateDialog, notesForUpdateDialog } from "./UpdateDialog";
-import i18n, { DEFAULT_LANGUAGE } from "../../i18n/index";
 import { setStore } from "../../test-utils/renderWithStore";
 import { emitTauriEvent, invokeMock, resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
 import { UPDATE_HANDOFF_KEY } from "../../updateHandoff";
@@ -35,7 +34,6 @@ function deferred() {
 
 describe("UpdateDialog", () => {
   beforeEach(async () => {
-    await i18n.changeLanguage(DEFAULT_LANGUAGE);
     resetTauriMocks();
     localStorage.clear();
     // As notas vêm do GitHub; aqui não importam.
@@ -166,7 +164,6 @@ describe("notas da atualização dentro do app", () => {
  */
 describe("notas da atualização — como aparecem na janela", () => {
   beforeEach(async () => {
-    await i18n.changeLanguage(DEFAULT_LANGUAGE);
     resetTauriMocks();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) })));
   });
@@ -225,7 +222,6 @@ describe("tipo da atualização", () => {
     );
 
   beforeEach(async () => {
-    await i18n.changeLanguage(DEFAULT_LANGUAGE);
     resetTauriMocks();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) })));
   });
@@ -233,7 +229,6 @@ describe("tipo da atualização", () => {
   afterEach(async () => {
     cleanup();
     vi.unstubAllGlobals();
-    await i18n.changeLanguage(DEFAULT_LANGUAGE);
   });
 
   it("mostra a versão e o selo de correção, sem a marca nem o selo do GitHub no texto", async () => {
@@ -275,13 +270,6 @@ describe("tipo da atualização", () => {
     expect(screen.getByText("v0.1.7")).toBeInTheDocument();
     expect(document.querySelector("[data-release-kind]")).toBeNull();
   });
-
-  it("fala português", async () => {
-    await i18n.changeLanguage("pt");
-    setStore({ updateDialogOpen: true, updateInfo: { ...INFO, body: body("fix", "**🩹 Hotfix**") } });
-    render(<UpdateDialog />);
-    expect(screen.getByText("Correção")).toBeInTheDocument();
-  });
 });
 
 describe("notas da atualização — detalhes técnicos", () => {
@@ -317,7 +305,6 @@ describe("UpdateDialog — the free edition over a keyless PRO build", () => {
   const FREE = { ...INFO, featureChannel: "standard" as const, toFreeEdition: true };
 
   beforeEach(async () => {
-    await i18n.changeLanguage(DEFAULT_LANGUAGE);
     resetTauriMocks();
     localStorage.clear();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) })));

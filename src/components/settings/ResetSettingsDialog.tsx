@@ -16,7 +16,6 @@ export const RESET_GOES_BACK = [
 ] as const;
 
 export const RESET_KEPT = [
-  "Language",
   "App lock, password and encryption",
   "Update channel and edition",
   "Web server password and other keys you typed",

@@ -16,13 +16,6 @@ const RESIZING_CLASS = "acct-panel-resizing";
  * A largura do painel da conta: a escolhida (gravada) e a que cabe agora na área
  * de contas, medida no pai do painel (grade + painel). Ver accountPanelWidth.ts.
  */
-const MIRRORED_KEY: Record<string, string> = { ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" };
-
-/** A tela está espelhada (`<html dir="rtl">`, árabe)? */
-function isRtl(el: Element): boolean {
-  return getComputedStyle(el).direction === "rtl";
-}
-
 export function useAccountPanelWidth(panelRef: RefObject<HTMLElement | null>) {
   const [preferred, setPreferred] = useState(loadPanelWidth);
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
@@ -121,9 +114,9 @@ export function AccountPanelResizeHandle({
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const state = drag.current;
     if (!state) return;
-    // A borda é a de dentro (esquerda; direita no árabe, com a tela espelhada):
+    // A borda é a de dentro (esquerda):
     // puxar para fora do painel alarga.
-    const pulled = isRtl(event.currentTarget) ? event.clientX - state.startX : state.startX - event.clientX;
+    const pulled = state.startX - event.clientX;
     const next = clampPanelWidth(state.startWidth + pulled, containerWidth);
     if (next === state.current) return;
     state.current = next;
@@ -142,9 +135,7 @@ export function AccountPanelResizeHandle({
       onReset();
       return;
     }
-    // Com a tela espelhada (árabe) as setas também se invertem.
-    const key = isRtl(event.currentTarget) ? MIRRORED_KEY[event.key] ?? event.key : event.key;
-    const next = panelWidthForKey(key, width, containerWidth, event.shiftKey);
+    const next = panelWidthForKey(event.key, width, containerWidth, event.shiftKey);
     if (next === null) return;
     event.preventDefault();
     if (next !== width) onCommit(next);

@@ -34,7 +34,7 @@ type LoadState =
 const RELEASES_URL = `${REPO_URL}/releases`;
 
 /** Locale de data por idioma do app: "October 3, 2026", "3 de outubro de 2026". */
-const DATE_LOCALES: Record<string, string> = { en: "en-US", pt: "pt-BR", es: "es-419", de: "de-DE" };
+const DATE_LOCALES: Record<string, string> = { en: "en-US" };
 
 function formatDate(iso: string, language: string): string {
   const time = Date.parse(iso);

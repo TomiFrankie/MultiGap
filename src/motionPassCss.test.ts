@@ -149,11 +149,9 @@ describe("front F motion pass stylesheet", () => {
   const inNoPreference = (selector: string) =>
     mine.rules.filter((r) => r.selector.split(",").some((x) => x.trim() === selector) && r.media && NO_PREF.test(r.media));
 
-  it("the sidebar item reacts on hover and mirrors in RTL", () => {
+  it("the sidebar item reacts on hover", () => {
     const ltr = inNoPreference(".nav-item:hover > svg")[0];
-    const rtl = inNoPreference('[dir="rtl"] .nav-item:hover > svg')[0];
     expect(ltr?.body).toMatch(/translateX\(2px\)/);
-    expect(rtl?.body).toMatch(/translateX\(-2px\)/);
     expect(inNoPreference(".nav-item > svg")[0]?.body).toMatch(/transition:[^;]*transform/);
   });
 
@@ -162,11 +160,9 @@ describe("front F motion pass stylesheet", () => {
     expect(inNoPreference(".ui-btn")[0]?.body).toMatch(/transition-timing-function:\s*var\(--motion-ease\)/);
   });
 
-  it("toasts slide in from the inline end in both directions", () => {
+  it("toasts slide in from the inline end", () => {
     expect(mine.keyframes.get("fx-toast-in")).toMatch(/translateX\(12px\)/);
-    expect(mine.keyframes.get("fx-toast-in-rtl")).toMatch(/translateX\(-12px\)/);
     expect(inNoPreference(".app-toast")[0]?.body).toMatch(/animation:\s*fx-toast-in\b/);
-    expect(inNoPreference('[dir="rtl"] .app-toast')[0]?.body).toMatch(/animation-name:\s*fx-toast-in-rtl/);
   });
 
   it("entrances keep a finite duration so animationend fires", () => {

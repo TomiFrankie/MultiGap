@@ -1,13 +1,9 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import i18n from "./index";
 import { tr, trNode, useTr } from "./text";
 
-afterEach(async () => {
-  cleanup();
-  await i18n.changeLanguage("en");
-});
+afterEach(cleanup);
 
 function childrenOf(node: ReactNode): ReactNode {
   return isValidElement(node)
@@ -18,11 +14,6 @@ function childrenOf(node: ReactNode): ReactNode {
 describe("tr", () => {
   it("returns the English phrase itself when there is no translation", () => {
     expect(tr("Totally unknown phrase")).toBe("Totally unknown phrase");
-  });
-
-  it("returns the translation for a known key", async () => {
-    await i18n.changeLanguage("de");
-    expect(tr("Settings")).toBe("Einstellungen");
   });
 
   it("interpolates options", () => {

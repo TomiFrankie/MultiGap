@@ -231,7 +231,6 @@
   },
   "kept": {
     "General": [
-      "Language",
       "LockOnInactivity",
       "LockAfterMinutes",
       "HideFromCapture",

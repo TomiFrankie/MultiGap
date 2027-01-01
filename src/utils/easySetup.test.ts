@@ -630,6 +630,36 @@ describe("recommendSetup: what holds the page file back", () => {
     expect(tip && "suggestedMb" in tip ? tip.suggestedMb : undefined).toBeUndefined();
   });
 
+  it("room on another drive: adds a page file there, and the accounts it promises fit", () => {
+    const other = { drive: "F", maxMb: 90 * GB, ssd: true };
+    const plan = recommendSetup({ pc: pc({ ...tight, pageFileOtherDrive: other }), accounts: 30, preference: "most", memoryLimitRuns: true });
+    if (plan.reserveCause?.kind !== "otherDrive") throw new Error("no other-drive cause");
+    const { drive, sizeMb, moreAccounts } = plan.reserveCause;
+    expect([drive, sizeMb, moreAccounts]).toEqual(["F", 13 * GB, 7]);
+    expect(plan.windowsTips.find((t) => t.id === "pageFile")).toMatchObject({ reason: "otherDrive", drive: "F", suggestedMb: sizeMb, ssd: true });
+    const added = pc({ ...tight, pageFileMaxMb: 4096 + 5 * GB + sizeMb });
+    expect(recommendSetup({ pc: added, accounts: 30, preference: "most", memoryLimitRuns: true }).fits).toBe(true);
+    const withCard = (vramMb: number) =>
+      recommendSetup({ pc: pc({ ...tight, vramMb, pageFileOtherDrive: other }), accounts: 30, preference: "most", memoryLimitRuns: true }).windowsTips.find((t) => t.id === "pageFile");
+    expect(withCard(8 * GB)).toMatchObject({ pastVideo: true });
+    expect(withCard(24 * GB)).not.toHaveProperty("pastVideo");
+    // Uma unidade menor promete só o que cabe nela.
+    const small = recommendSetup({ pc: pc({ ...tight, pageFileOtherDrive: { ...other, maxMb: 5 * GB } }), accounts: 30, preference: "most", memoryLimitRuns: true });
+    expect(small.reserveCause).toMatchObject({ kind: "otherDrive", sizeMb: 5 * GB });
+    expect(small.reserveCause?.kind === "otherDrive" && small.reserveCause.moreAccounts).toBeLessThan(7);
+  });
+
+  it("counts what the open clients and the other programs really reserve, never less than the measured model", () => {
+    const capacity = (extra: Partial<PcSpecs>) =>
+      recommendSetup({ pc: pc({ ...tight, ...extra }), accounts: 30, preference: "most", memoryLimitRuns: true }).comfortableCapacity;
+    const before = capacity({});
+    expect(capacity({ robloxCommit: { totalMb: 7000, perClientMb: 2350 } })).toBeLessThan(before);
+    expect(capacity({ robloxCommit: { totalMb: 3000, perClientMb: 1500 } })).toBe(before);
+    // 69316 − 30000 = 39 GB reservados, 7 GB deles do Roblox: 32 GB dos outros, mais que os 24 GB de RAM.
+    expect(capacity({ commitFreeMb: 30_000, robloxCommit: { totalMb: 7000, perClientMb: null } })).toBeLessThan(before);
+    expect(capacity({ commitFreeMb: 60_000 })).toBe(before);
+  });
+
   it("a fixed page file: the configured size is the limit", () => {
     const fixed = pc({ ...tight, pageFileManaged: false, pageFileMaxMb: 4096, pageFileDisk: null });
     const plan = recommendSetup({ pc: fixed, accounts: 30, preference: "most" });

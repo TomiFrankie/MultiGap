@@ -11,7 +11,6 @@ import { openSettingsGroup } from "../settings/SettingsGroup";
 import { collectSettingsEntries, searchSettings, type SettingsSearchResult } from "../settings/settingsSearch";
 import { SETTINGS_RESULTS_ID, SettingsSearchResults, settingsResultId } from "../settings/SettingsSearchResults";
 import { useTr } from "../../i18n/text";
-import i18n from "../../i18n";
 import { useStore } from "../../store";
 import { PageShell } from "./PageShell";
 
@@ -32,24 +31,6 @@ const FOUND_HIGHLIGHT_MS = 1_800;
 
 /** Teto da lista de resultados (o resto não ajuda a achar nada). */
 const MAX_RESULTS = 60;
-
-/** Frase da tela → chave em inglês, por idioma (o catálogo do i18n ao contrário). */
-const englishByLanguage = new Map<string, Map<string, string>>();
-
-function toEnglish(text: string): string {
-  const language = i18n.language ?? "en";
-  if (language.startsWith("en")) return "";
-  let map = englishByLanguage.get(language);
-  if (!map) {
-    map = new Map();
-    const bundle = (i18n.getResourceBundle?.(language, "translation") ?? {}) as Record<string, unknown>;
-    for (const [key, value] of Object.entries(bundle)) {
-      if (typeof value === "string") map.set(value, key);
-    }
-    englishByLanguage.set(language, map);
-  }
-  return map.get(text) ?? "";
-}
 
 /** O que recebe o foco numa linha achada: o controle dela, ou a própria linha. */
 function focusTargetOf(row: HTMLElement): HTMLElement {
@@ -217,18 +198,17 @@ export function SettingsPage({
     };
   }, [foundRow]);
 
-  // As opções são lidas da tela uma vez quando a busca começa (e de novo se o
-  // idioma mudar), não a cada tecla.
+  // As opções são lidas da tela uma vez quando a busca começa,
+  // não a cada tecla.
   const entries = useMemo(() => {
     if (!active || !searching || !scrollRef.current) return [];
     return collectSettingsEntries(
       scrollRef.current,
-      (id) => t(SETTINGS_TABS.find((tab) => tab.id === id)?.label ?? id),
-      toEnglish
+      (id) => t(SETTINGS_TABS.find((tab) => tab.id === id)?.label ?? id)
     );
-    // `t` muda junto com o idioma; as seções já estão montadas.
+    // As seções já estão montadas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, searching, i18n.language, s.loaded]);
+  }, [active, searching, s.loaded]);
 
   const results = useMemo<SettingsSearchResult[]>(
     () => (searching ? searchSettings(entries, query).slice(0, MAX_RESULTS) : []),

@@ -7,78 +7,32 @@
 // ícone da bandeja que o app já tem (`show_tray_notification`, um balão que o
 // Windows 10/11 vira notificação). Com o "Não incomodar" do Windows ligado,
 // ela não aparece. As frases do motivo são as mesmas do aviso do Discord
-// (api/discord_webhook.rs, que só existe na PRO), no idioma do app.
-
-/// O idioma da notificação: o do app (`General.Language`), inglês no resto.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ToastLang {
-    En,
-    Pt,
-    Es,
-}
-
-impl ToastLang {
-    fn from_setting(value: &str) -> Self {
-        let v = value.trim().to_ascii_lowercase();
-        if v.starts_with("pt") {
-            Self::Pt
-        } else if v.starts_with("es") {
-            Self::Es
-        } else {
-            Self::En
-        }
-    }
-
-    fn pick<'a>(self, en: &'a str, pt: &'a str, es: &'a str) -> &'a str {
-        match self {
-            Self::En => en,
-            Self::Pt => pt,
-            Self::Es => es,
-        }
-    }
-}
+// (api/discord_webhook.rs, que só existe na PRO).
 
 /// O motivo da queda em uma frase, com o código do Roblox. O texto cru do
 /// kick pode citar o nome real de outro jogador: com os nomes ocultos, só a
 /// categoria.
-fn drop_toast_reason(drop: &ClientDrop, mask_names: bool, lang: ToastLang) -> String {
+fn drop_toast_reason(drop: &ClientDrop, mask_names: bool) -> String {
     let with_code = |text: &str| match drop.code {
-        Some(c) => format!("{text} ({} {c})", lang.pick("code", "código", "código")),
+        Some(c) => format!("{text} (code {c})"),
         None => text.to_string(),
     };
     match drop.kind {
         DropKind::Disconnected => match drop.reason {
             Some(DropReason::ConnectionLost) => {
-                with_code(lang.pick("Lost the connection", "Perdeu a conexão", "Perdió la conexión"))
+                with_code("Lost the connection")
             }
-            Some(DropReason::JoinedElsewhere) => with_code(lang.pick(
-                "The account joined from somewhere else",
-                "A conta entrou por outro lugar",
-                "La cuenta entró desde otro lugar",
-            )),
-            Some(DropReason::Idle) => with_code(lang.pick(
-                "Idle for too long",
-                "Ficou parada tempo demais",
-                "Inactiva demasiado tiempo",
-            )),
-            Some(DropReason::NoAccess) => with_code(lang.pick(
-                "Roblox won't let this account back in",
-                "O Roblox não deixa esta conta voltar",
-                "Roblox no deja volver a esta cuenta",
-            )),
-            _ => with_code(lang.pick("Disconnected", "Desconectada", "Desconectada")),
+            Some(DropReason::JoinedElsewhere) => with_code("The account joined from somewhere else"),
+            Some(DropReason::Idle) => with_code("Idle for too long"),
+            Some(DropReason::NoAccess) => with_code("Roblox won't let this account back in"),
+            _ => with_code("Disconnected"),
         },
         DropKind::Kicked => match drop.message.as_deref().filter(|m| !mask_names && !m.trim().is_empty()) {
-            Some(message) => format!("{}: {message}", lang.pick("Kicked", "Expulsa", "Expulsada")),
-            None => with_code(lang.pick("Kicked from the game", "Expulsa do jogo", "Expulsada del juego")),
+            Some(message) => format!("Kicked: {message}"),
+            None => with_code("Kicked from the game"),
         },
-        DropKind::ServerShutdown => with_code(lang.pick("The server shut down", "O servidor fechou", "El servidor se cerró")),
-        DropKind::Crashed => lang
-            .pick(
-                "The Roblox client closed without leaving the game",
-                "O Roblox fechou sem sair do jogo",
-                "Roblox se cerró sin salir del juego",
-            )
+        DropKind::ServerShutdown => with_code("The server shut down"),
+        DropKind::Crashed => "The Roblox client closed without leaving the game"
             .to_string(),
     }
 }
@@ -86,13 +40,9 @@ fn drop_toast_reason(drop: &ClientDrop, mask_names: bool, lang: ToastLang) -> St
 /// Título e texto da notificação. O título leva o nome da conta como a tela
 /// mostra (mascarado com os nomes ocultos). Os tetos são os do Windows (64 e
 /// 256 caracteres, com o fim). Puro.
-fn drop_toast_text(account: &str, drop: &ClientDrop, mask_names: bool, lang: ToastLang) -> (String, String) {
-    let title = match lang {
-        ToastLang::En => format!("{account} dropped"),
-        ToastLang::Pt => format!("{account} caiu"),
-        ToastLang::Es => format!("{account} se cayó"),
-    };
-    let body = drop_toast_reason(drop, mask_names, lang);
+fn drop_toast_text(account: &str, drop: &ClientDrop, mask_names: bool) -> (String, String) {
+    let title = format!("{account} dropped");
+    let body = drop_toast_reason(drop, mask_names);
     (title.chars().take(63).collect(), body.chars().take(255).collect())
 }
 
@@ -136,7 +86,6 @@ pub(crate) fn drop_toast_after_health_tick(app: &tauri::AppHandle, notices: &[He
     }
     let hidden = settings.get_bool("General", "HideUsernames");
     let letters = settings.get_int("General", "HiddenNameLetters").unwrap_or(0);
-    let lang = ToastLang::from_setting(&settings.get_string("General", "Language"));
     let accounts = app.state::<AccountStore>().get_all().unwrap_or_default();
     let Some(tray) = tray_window(app) else {
         return;
@@ -147,7 +96,7 @@ pub(crate) fn drop_toast_after_health_tick(app: &tauri::AppHandle, notices: &[He
             .find(|a| a.user_id == *user_id)
             .map(|a| window_account_label(&a.alias, &a.username, hidden, letters))
             .unwrap_or_else(|| "MultiGap".to_string());
-        let (title, body) = drop_toast_text(&account, drop, hidden, lang);
+        let (title, body) = drop_toast_text(&account, drop, hidden);
         platform::windows::show_tray_notification(tray, &title, &body);
     }
 }
@@ -167,33 +116,26 @@ mod drop_toast_tests {
     }
 
     #[test]
-    fn the_notification_names_the_account_and_says_why_in_the_app_language() {
+    fn the_notification_names_the_account_and_says_why() {
         let lost = drop(DropKind::Disconnected, Some(DropReason::ConnectionLost), Some(277), None);
         assert_eq!(
-            drop_toast_text("Farm 1", &lost, false, ToastLang::En),
+            drop_toast_text("Farm 1", &lost, false),
             ("Farm 1 dropped".to_string(), "Lost the connection (code 277)".to_string())
         );
-        assert_eq!(
-            drop_toast_text("Farm 1", &lost, false, ToastLang::Pt),
-            ("Farm 1 caiu".to_string(), "Perdeu a conexão (código 277)".to_string())
-        );
-        assert_eq!(drop_toast_text("Farm 1", &lost, false, ToastLang::Es).0, "Farm 1 se cayó");
         let crash = drop(DropKind::Crashed, None, None, None);
         assert_eq!(
-            drop_toast_text("Farm 1", &crash, false, ToastLang::En).1,
+            drop_toast_text("Farm 1", &crash, false).1,
             "The Roblox client closed without leaving the game"
         );
-        assert_eq!(ToastLang::from_setting("pt-BR"), ToastLang::Pt);
-        assert_eq!(ToastLang::from_setting("de"), ToastLang::En);
     }
 
     #[test]
     fn with_names_hidden_the_kick_text_stays_out_and_long_texts_are_cut() {
         let kick = drop(DropKind::Kicked, None, Some(267), Some("Kicked by SomeRealPlayer42"));
-        assert_eq!(drop_toast_text("Fa******", &kick, true, ToastLang::En).1, "Kicked from the game (code 267)");
-        assert_eq!(drop_toast_text("Farm", &kick, false, ToastLang::En).1, "Kicked: Kicked by SomeRealPlayer42");
+        assert_eq!(drop_toast_text("Fa******", &kick, true).1, "Kicked from the game (code 267)");
+        assert_eq!(drop_toast_text("Farm", &kick, false).1, "Kicked: Kicked by SomeRealPlayer42");
         let long = "x".repeat(400);
-        let (title, body) = drop_toast_text(&long, &drop(DropKind::Kicked, None, None, Some(&long)), false, ToastLang::En);
+        let (title, body) = drop_toast_text(&long, &drop(DropKind::Kicked, None, None, Some(&long)), false);
         assert_eq!(title.chars().count(), 63);
         assert_eq!(body.chars().count(), 255);
     }

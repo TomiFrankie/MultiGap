@@ -24,8 +24,6 @@ export interface SettingsSearchEntry {
   group: string;
   label: string;
   hint: string;
-  /** O rótulo e a ajuda em inglês, quando o idioma da tela é outro. */
-  english: string;
   /** Opção exclusiva do PRO (a linha tem o selo). */
   pro: boolean;
   /** A própria linha, para levar o foco até ela. */
@@ -125,7 +123,6 @@ export function searchSettings(entries: SettingsSearchEntry[], query: string): S
       prepare(entry.label, 4),
       prepare(`${entry.group} ${entry.tab}`, 2),
       prepare(entry.hint, 1),
-      prepare(entry.english, 1),
     ];
     let score = 0;
     let misses = 0;
@@ -159,13 +156,11 @@ function visibleText(node: Element | null): string {
 }
 
 /**
- * Lê as opções das seções montadas em `root`. `tabLabel` traduz o id da seção;
- * `toEnglish` devolve o texto em inglês de uma frase da tela (ou "" se não souber).
+ * Lê as opções das seções montadas em `root`. `tabLabel` traduz o id da seção.
  */
 export function collectSettingsEntries(
   root: ParentNode,
-  tabLabel: (tab: string) => string,
-  toEnglish: (text: string) => string = () => ""
+  tabLabel: (tab: string) => string
 ): SettingsSearchEntry[] {
   const entries: SettingsSearchEntry[] = [];
   root.querySelectorAll<HTMLElement>("[data-settings-pane]").forEach((pane) => {
@@ -182,9 +177,8 @@ export function collectSettingsEntries(
           group = visibleText(heading.querySelector(".set-heading-text") ?? heading);
         }
       }
-      const english = [toEnglish(label), hint ? toEnglish(hint) : ""].filter(Boolean).join(" ");
       const pro = row.querySelector('[data-testid="pro-badge"]') !== null;
-      entries.push({ tabId: tab, tab: tabLabel(tab), group, label, hint, english, pro, element: row });
+      entries.push({ tabId: tab, tab: tabLabel(tab), group, label, hint, pro, element: row });
     });
   });
   return entries;

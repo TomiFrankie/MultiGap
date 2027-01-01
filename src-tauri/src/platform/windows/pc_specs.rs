@@ -137,3 +137,62 @@ pub fn volume_space_mb(drive: char) -> Option<(u64, u64)> {
     let ok = unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut available, &mut total, &mut free) };
     (ok != 0 && total > 0).then_some((free / MB, total / MB))
 }
+
+/// As outras unidades fixas do PC (discos internos), sem a `except`.
+pub fn fixed_drives(except: Option<char>) -> Vec<char> {
+    use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
+    const FIXED: u32 = 3;
+    ('A'..='Z')
+        .filter(|drive| Some(*drive) != except)
+        // SAFETY: caminho terminado em NUL.
+        .filter(|drive| unsafe { GetDriveTypeW(encode_wide(&format!("{drive}:\\")).as_ptr()) } == FIXED)
+        .collect()
+}
+
+/// A unidade fica num SSD? Pergunta ao Windows se o disco tem custo de busca
+/// (o dado que o desfragmentador usa). Só leitura, aberto sem acesso nenhum ao
+/// conteúdo; `None` = o disco não respondeu.
+pub fn drive_is_ssd(drive: char) -> Option<bool> {
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::Storage::FileSystem::{CreateFileW, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING};
+    const IOCTL_STORAGE_QUERY_PROPERTY: u32 = 0x002D_1400;
+    /// `STORAGE_PROPERTY_QUERY`: a propriedade 7 (SeekPenalty), consulta padrão.
+    const QUERY: [u32; 3] = [7, 0, 0];
+    extern "system" {
+        fn DeviceIoControl(
+            device: HANDLE,
+            code: u32,
+            input: *const core::ffi::c_void,
+            input_size: u32,
+            output: *mut core::ffi::c_void,
+            output_size: u32,
+            returned: *mut u32,
+            overlapped: *mut core::ffi::c_void,
+        ) -> i32;
+    }
+    let path = encode_wide(&format!(r"\\.\{drive}:"));
+    // SAFETY: caminho terminado em NUL; os buffers são locais e do tamanho
+    // informado; o handle é fechado aqui.
+    unsafe {
+        let share = FILE_SHARE_READ | FILE_SHARE_WRITE;
+        let device = CreateFileW(path.as_ptr(), 0, share, std::ptr::null(), OPEN_EXISTING, 0, std::ptr::null_mut());
+        if device == INVALID_HANDLE_VALUE {
+            return None;
+        }
+        // `DEVICE_SEEK_PENALTY_DESCRIPTOR`: versão, tamanho, tem custo de busca (1 byte).
+        let mut answer = [0u32; 3];
+        let mut returned = 0u32;
+        let ok = DeviceIoControl(
+            device,
+            IOCTL_STORAGE_QUERY_PROPERTY,
+            QUERY.as_ptr().cast(),
+            std::mem::size_of_val(&QUERY) as u32,
+            answer.as_mut_ptr().cast(),
+            std::mem::size_of_val(&answer) as u32,
+            &mut returned,
+            std::ptr::null_mut(),
+        );
+        CloseHandle(device);
+        (ok != 0 && returned >= 9).then(|| answer[2] & 0xFF == 0)
+    }
+}

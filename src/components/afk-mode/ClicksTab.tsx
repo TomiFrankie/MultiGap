@@ -193,8 +193,7 @@ function SendKindPicker({ ctl }: { ctl: ClicksController }) {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     const at = options.findIndex((o) => o.value === ctl.effectiveMode);
-    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-    const forward = e.key === "ArrowDown" || (e.key === "ArrowRight" && !rtl) || (e.key === "ArrowLeft" && rtl);
+    const forward = e.key === "ArrowDown" || e.key === "ArrowRight";
     const next = options[(at + (forward ? 1 : options.length - 1)) % options.length];
     pick(next.value);
     refs.current[next.value]?.focus();

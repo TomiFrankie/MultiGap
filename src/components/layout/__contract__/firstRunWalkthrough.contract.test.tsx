@@ -1,7 +1,7 @@
 /**
  * B15 contract: the first-run / replay walkthrough (`FirstRunWalkthrough`) —
  * docs/gpl-rewrite/specs/B15-app-shell.md §5.5. Step list and order, the
- * language gate, navigation (buttons and arrow keys), the per-step actions
+ * navigation (buttons and arrow keys), the per-step actions
  * and side effects, and how it ends.
  */
 import "@testing-library/jest-dom/vitest";
@@ -14,7 +14,7 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../../test-utils/t
 
 import { FirstRunWalkthrough } from "../FirstRunWalkthrough";
 import { makeAccount, setStore } from "../../../test-utils/renderWithStore";
-import { invokeMock, resetTauriMocks, setInvokeHandler } from "../../../test-utils/tauriMocks";
+import { resetTauriMocks } from "../../../test-utils/tauriMocks";
 import type { StoreValue } from "../../../store";
 
 const ANN = makeAccount({ UserID: 11, Username: "ann" });
@@ -25,7 +25,6 @@ const BOB = makeAccount({ UserID: 22, Username: "bob" });
 // tells you", "Launching from the panel" (texto velho: o painel lateral nunca
 // foi o jeito de jogar) e "Advanced settings, with care".
 const TITLES_WITH_ACCOUNTS = [
-  "Select language",
   "Start with one account",
   "Pick the accounts to play",
   "Play opens Choose Game",
@@ -52,12 +51,6 @@ function open(overrides: Partial<StoreValue> = {}) {
 const title = () => screen.getByRole("heading", { level: 2 });
 const next = () => screen.getByRole("button", { name: /^(Next|Finish)/ });
 
-/** The language picker is the shared `Select` (B14): found by its label, options by text. */
-async function pickLanguage(option: RegExp) {
-  await userEvent.click(screen.getByLabelText("Language"));
-  await userEvent.click(await screen.findByText(option));
-}
-
 async function goTo(stepTitle: string) {
   for (let i = 0; i < 10 && title().textContent !== stepTitle; i++) {
     fireEvent.keyDown(window, { key: "ArrowRight" });
@@ -79,7 +72,7 @@ describe("FirstRunWalkthrough — steps", () => {
     expect(screen.getByRole("dialog", { name: "First-Time Walkthrough" })).toHaveAttribute("aria-modal", "false");
   });
 
-  it("walks the ten steps in order when there are accounts", async () => {
+  it("walks the nine steps in order when there are accounts", async () => {
     open();
     const seen: string[] = [];
     for (let i = 0; i < TITLES_WITH_ACCOUNTS.length; i++) {
@@ -102,30 +95,30 @@ describe("FirstRunWalkthrough — steps", () => {
 
   it("counts the steps in its header", () => {
     open();
-    expect(screen.getByRole("dialog")).toHaveTextContent(/1\s*\/\s*10|1 of 10/);
+    expect(screen.getByRole("dialog")).toHaveTextContent(/1\s*\/\s*9|1 of 9/);
   });
 
   it("Back is disabled on the first step and goes back elsewhere", async () => {
     open();
     expect(screen.getByRole("button", { name: /Back/ })).toBeDisabled();
     await userEvent.click(next());
-    expect(title()).toHaveTextContent("Start with one account");
+    expect(title()).toHaveTextContent("Pick the accounts to play");
     await userEvent.click(screen.getByRole("button", { name: /Back/ }));
-    expect(title()).toHaveTextContent("Select language");
+    expect(title()).toHaveTextContent("Start with one account");
   });
 
   it("ArrowRight / ArrowLeft move between steps, but not from inside a text field", () => {
     open();
     fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(title()).toHaveTextContent("Pick the accounts to play");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(title()).toHaveTextContent("Start with one account");
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(title()).toHaveTextContent("Select language");
-    fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(title()).toHaveTextContent("Select language");
+    expect(title()).toHaveTextContent("Start with one account");
     const field = document.createElement("input");
     document.body.appendChild(field);
     fireEvent.keyDown(field, { key: "ArrowRight" });
-    expect(title()).toHaveTextContent("Select language");
+    expect(title()).toHaveTextContent("Start with one account");
     field.remove();
   });
 
@@ -133,43 +126,6 @@ describe("FirstRunWalkthrough — steps", () => {
     open();
     for (let i = 0; i < 12; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(title()).toHaveTextContent("All set");
-  });
-});
-
-describe("FirstRunWalkthrough — language gate (first run)", () => {
-  it("blocks Next and ArrowRight until a language is chosen", () => {
-    open({ firstRunWalkthroughMode: "firstRun" });
-    expect(next()).toBeDisabled();
-    expect(screen.getByText("Pick a language to go on")).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(title()).toHaveTextContent("Select language");
-  });
-
-  it("the replay starts with the language already accepted", () => {
-    open();
-    expect(next()).toBeEnabled();
-    expect(screen.queryByText("Pick a language to go on")).not.toBeInTheDocument();
-  });
-
-  it("choosing a language saves General.Language, reloads the settings and unlocks Next", async () => {
-    const store = open({ firstRunWalkthroughMode: "firstRun" });
-    await pickLanguage(/Português/);
-    await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("update_setting", { section: "General", key: "Language", value: "pt" })
-    );
-    await waitFor(() => expect(store.reloadSettings).toHaveBeenCalled());
-    await waitFor(() => expect(next()).toBeEnabled());
-  });
-
-  it("a failed save keeps Next locked and says so", async () => {
-    setInvokeHandler((cmd) => {
-      if (cmd === "update_setting") throw new Error("disk full");
-      return undefined;
-    });
-    const store = open({ firstRunWalkthroughMode: "firstRun" });
-    await pickLanguage(/Español/);
-    await waitFor(() => expect(store.addToast).toHaveBeenCalledWith("Changing the language failed"));
-    expect(next()).toBeDisabled();
   });
 });
 

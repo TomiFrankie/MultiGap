@@ -11,7 +11,7 @@ import { WALKTHROUGH_STEPS } from "./walkthroughSteps";
 import { makeAccount, setStore } from "../../test-utils/renderWithStore";
 import { invokeMock, resetTauriMocks } from "../../test-utils/tauriMocks";
 
-/** Abre o tour em modo "manual" (o passo de idioma ja vem liberado). */
+/** Abre o tour em modo "manual" . */
 function openTour(overrides: Record<string, unknown> = {}) {
   const store = setStore({
     accounts: [makeAccount({ UserID: 1, Username: "ann" })],
@@ -50,7 +50,6 @@ describe("FirstRunWalkthrough — item 22 (06/12/2026)", () => {
       await userEvent.keyboard("{ArrowRight}");
     }
     expect(WALKTHROUGH_STEPS.map((s) => s.id)).toEqual([
-      "language",
       "add-account",
       "join-select",
       "join-play",
@@ -95,10 +94,8 @@ describe("FirstRunWalkthrough — item 22 (06/12/2026)", () => {
     openTour({ accounts: [], orderedUserIds: [] });
     for (const step of WALKTHROUGH_STEPS) {
       expect(title()).toBe(step.title);
-      if (step.id !== "language") {
         // Nada na tela (teste isolado): cada passo explica onde olhar.
         expect(screen.getByTestId("walkthrough-hint"), step.id).toBeInTheDocument();
-      }
       await userEvent.keyboard("{ArrowRight}");
     }
   });
@@ -159,24 +156,5 @@ describe("FirstRunWalkthrough — final step", () => {
     const store = openTour({ activePage: "session" });
     await gotoStep(/All set/);
     expect(store.setActivePage).toHaveBeenLastCalledWith("accounts");
-  });
-});
-
-describe("FirstRunWalkthrough — passo de idioma", () => {
-  it("oferece os mesmos idiomas que o app suporta", async () => {
-    openTour({ firstRunWalkthroughMode: "firstRun" });
-    await userEvent.click(screen.getByText("English"));
-    for (const name of ["Deutsch", "Português (Brasil)", "Español", "Français", "Русский", "Türkçe", "Bahasa Indonesia", "العربية", "简体中文", "日本語", "한국어"]) {
-      expect(screen.getByText(name)).toBeInTheDocument();
-    }
-  });
-
-  it("mostra o idioma salvo em vez do codigo cru quando ele e portugues", async () => {
-    openTour({
-      firstRunWalkthroughMode: "firstRun",
-      settings: { General: { Language: "pt" } },
-    });
-    expect(screen.getByText("Português (Brasil)")).toBeInTheDocument();
-    expect(screen.queryByText("pt")).not.toBeInTheDocument();
   });
 });

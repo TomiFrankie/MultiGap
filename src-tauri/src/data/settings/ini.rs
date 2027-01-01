@@ -6,6 +6,11 @@
 const LEGACY_SECTION_NAME: &str = "RBX Alt Manager";
 const CURRENT_SECTION_NAME: &str = "Roblox Account Manager";
 
+/// Uma quebra de linha dentro de um valor (o JSON das FastFlags tem) vira este
+/// caractere no arquivo, que é uma linha por chave, e volta a ser quebra na
+/// leitura. Sem isso, só a primeira linha do valor sobrevivia ao reabrir.
+const SAVED_LINE_BREAK: char = '\u{2028}';
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IniProperty {
     pub name: String,
@@ -104,7 +109,7 @@ impl IniSection {
             }
             out.push_str(&p.name);
             out.push('=');
-            out.push_str(&p.value);
+            out.push_str(&p.value.replace("\r\n", "\n").replace(['\n', '\r'], &SAVED_LINE_BREAK.to_string()));
             out.push('\n');
         }
         out.push('\n');
@@ -184,7 +189,7 @@ impl IniFile {
             if key.is_empty() || value.is_empty() {
                 continue;
             }
-            self.section(section).set(key, value, None);
+            self.section(section).set(key, &value.replace(SAVED_LINE_BREAK, "\n"), None);
         }
     }
 
@@ -277,6 +282,18 @@ mod ini_structure_tests {
         assert_eq!(ini.render(), "[S]\n# first\na=3\nb=2\n\n");
         ini.section("S").set("a", "4", Some("second"));
         assert_eq!(ini.render(), "[S]\n# second\na=4\nb=2\n\n");
+    }
+
+    #[test]
+    fn a_value_with_line_breaks_stays_one_line_and_cannot_add_keys() {
+        let mut ini = IniFile::new();
+        ini.section("S").set("json", "{\r\n  \"a\": 1\n}", None);
+        ini.section("S").set("evil", "x\n[T]\nk=v", None);
+        let text = ini.render();
+        assert_eq!(text.lines().count(), 4, "{text:?}");
+        let back = parsed_text(&text);
+        assert_eq!(back.get_section("S").and_then(|s| s.get("json")), Some("{\n  \"a\": 1\n}"));
+        assert!(back.get_section("T").is_none());
     }
 
     #[test]

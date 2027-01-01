@@ -13,7 +13,6 @@ import { useSettings, type UseSettingsReturn } from "../../hooks/useSettings";
 import { setStore } from "../../test-utils/renderWithStore";
 import { resetTauriMocks, setInvokeHandler } from "../../test-utils/tauriMocks";
 import type { PlatformCapabilities } from "../../types";
-import i18n from "../../i18n";
 
 /**
  * P2 "esta na tela e nao se explica": as duas abas expoem capacidades caras
@@ -38,7 +37,6 @@ function renderTab(children: (s: UseSettingsReturn) => ReactNode) {
 
 beforeEach(async () => {
   resetTauriMocks();
-  await i18n.changeLanguage("en");
   stored = {};
   setStore({});
   setInvokeHandler((cmd) => {

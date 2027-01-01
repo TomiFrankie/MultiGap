@@ -5,14 +5,12 @@ import userEvent from "@testing-library/user-event";
 
 vi.mock("@tauri-apps/api/core", async () => (await import("../test-utils/tauriMocks")).tauriCoreMock());
 
-import i18n from "../i18n";
 import { UninstallWindow } from "./UninstallWindow";
 import { invokeMock, resetTauriMocks, setInvokeHandler } from "../test-utils/tauriMocks";
 import type { UninstallOverview, UninstallReport } from "./uninstallFlow";
 
 function overview(partial: Partial<UninstallOverview> = {}): UninstallOverview {
   return {
-    language: null,
     dataDir: "C:\\Users\\me\\AppData\\Local\\MultiGap",
     testMode: false,
     otherInstanceRunning: false,
@@ -49,10 +47,7 @@ beforeEach(() => {
     return undefined;
   });
 });
-afterEach(async () => {
-  cleanup();
-  await i18n.changeLanguage("en");
-});
+afterEach(cleanup);
 
 describe("Uninstall screen", () => {
   it("opens with Keep my data selected and keeps it without asking for a confirmation", async () => {
@@ -120,15 +115,5 @@ describe("Uninstall screen", () => {
     await screen.findByText(/open Windows Settings › Apps/);
     expect(screen.queryByRole("button", { name: "Remove the program" })).toBeNull();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
-  });
-
-  it("follows the app language and has the texts in Portuguese and Spanish", async () => {
-    current = overview({ language: "pt" });
-    render(<UninstallWindow />);
-    expect(await screen.findByRole("radio", { name: /Manter meus dados/ })).toBeInTheDocument();
-    cleanup();
-    current = overview({ language: "es" });
-    render(<UninstallWindow />);
-    expect(await screen.findByRole("radio", { name: /Conservar mis datos/ })).toBeInTheDocument();
   });
 });
