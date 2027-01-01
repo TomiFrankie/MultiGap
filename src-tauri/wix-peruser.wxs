@@ -81,18 +81,23 @@
         {{/if}}
 
         <!--
-          per-user: o diretorio e FIXO em %LOCALAPPDATA%\Programs\<produto>.
+          Keep the folder of the installed copy. Without this search an update
+          always went to %LOCALAPPDATA%\Programs\<product>, leaving the old exe
+          (and the shortcuts that open it) in the folder the user had chosen,
+          and an uninstall left that exe behind.
 
-          O template oficial procura aqui o `InstallDir` de uma instalacao
-          anterior e o reusa. Num instalador per-user isso quebra: uma
-          instalacao per-machine anterior deixa `C:\Program Files\...` nessa
-          chave, o MSI tenta escrever la e falha com "Error writing to file /
-          Verify that you have access to that directory", porque per-user nao
-          eleva. Medido em 28/09/2026 com a v0.1.2 per-machine instalada.
+          MultiAlt left the search out because an older per-machine install put
+          C:\Program Files in this key, where a per-user installer cannot write.
+          MultiGap has its own key and has only ever been installed per user.
 
-          Sem a busca, o INSTALLDIR resolve pela arvore de diretorios
-          (LocalAppDataFolder\Programs\<produto>), que e o que queremos sempre.
+          Type="directory": a folder that no longer exists is ignored, and the
+          default one is used. An INSTALLDIR given on the command line or picked
+          in the installer window wins.
         -->
+        <Property Id="PREVIOUSINSTALLDIR" Secure="yes">
+            <RegistrySearch Id="PreviousInstallDir" Root="HKCU" Key="Software\\{{manufacturer}}\\{{product_name}}" Name="InstallDir" Type="directory" />
+        </Property>
+        <SetProperty Id="INSTALLDIR" Value="[PREVIOUSINSTALLDIR]" After="AppSearch" Sequence="both">PREVIOUSINSTALLDIR AND NOT INSTALLDIR</SetProperty>
 
         <!-- launch app checkbox -->
         <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.LaunchApp)" />

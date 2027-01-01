@@ -129,6 +129,22 @@ describe("o instalador não aceita uma versão mais velha", () => {
  * desligada até ser medida numa instalação de verdade
  * (docs/features/uninstall.md).
  */
+describe("the installer keeps the folder of the installed copy", () => {
+  const wxs = readFileSync(path.resolve(__dirname, "..", "src-tauri", "wix-peruser.wxs"), "utf8");
+
+  it("reads the folder the installer itself saved, and only if it still exists", () => {
+    const search = /<RegistrySearch Id="PreviousInstallDir"[^>]*>/.exec(wxs)?.[0] ?? "";
+    expect(search).toContain('Root="HKCU"');
+    expect(search).toContain('Name="InstallDir"');
+    expect(search).toContain('Type="directory"');
+    expect(wxs).toMatch(/<RegistryValue Name="InstallDir" Type="string" Value="\[INSTALLDIR\]"/);
+  });
+
+  it("never replaces a folder chosen for this install", () => {
+    expect(wxs).toMatch(/<SetProperty Id="INSTALLDIR"[^>]*>PREVIOUSINSTALLDIR AND NOT INSTALLDIR<\/SetProperty>/);
+  });
+});
+
 describe("o instalador não abre a tela de desinstalação", () => {
   const wxs = readFileSync(path.resolve(__dirname, "..", "src-tauri", "wix-peruser.wxs"), "utf8");
 
