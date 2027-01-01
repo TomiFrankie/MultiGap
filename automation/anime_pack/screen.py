@@ -299,6 +299,51 @@ def find_claim(texts, image):
     return (x, y) if g > 180 and g > r and b < 90 else None
 
 
+class Button:
+    """A button known by its place and color: the recognizer sometimes leaves its word out."""
+
+    def __init__(self, text, x, y):
+        self.text, self.x, self.y = text, x, y
+
+
+def _button_color(image, x, y, test):
+    """Most of the button around (x, y) has the color; the rest is its word."""
+    scale = image.height / BASE_HEIGHT
+    spots = [(x + dx * scale, y + dy * scale) for dx in range(-100, 101, 10) for dy in (-20, -12, 0, 12, 20)]
+    inside = [image.pixel(px, py) for px, py in spots if 0 <= px < image.width and 0 <= py < image.height]
+    return len(inside) == len(spots) and sum(map(test, inside)) >= 0.5 * len(spots)
+
+
+def _green(pixel):
+    r, g, b = pixel
+    return g > 120 and g > 1.3 * r and g > 1.25 * b
+
+
+def _red(pixel):
+    r, g, b = pixel
+    return r > 140 and r > 1.5 * g and r > 1.5 * b
+
+
+def find_main_button(image, text):
+    """The green button low on the right of the team's and the party's window (Continue, Start)."""
+    scale = image.height / BASE_HEIGHT
+    x, y = image.width / 2 + 396 * scale, 768 * scale
+
+    def green(dx, dy):
+        px, py = x + dx * scale, y + dy * scale
+        return 0 <= px < image.width and 0 <= py < image.height and _green(image.pixel(px, py))
+
+    # Its two ends, where no word is, and nothing green beyond them: grass is green everywhere.
+    ends = [green(side * dx, dy) for side in (-1, 1) for dx in (150, 170, 190, 205) for dy in (-15, 0, 15)]
+    beyond = [green(side * 262, dy) for side in (-1, 1) for dy in (-15, 0, 15)]
+    return Button(text, x, y) if sum(ends) >= 0.9 * len(ends) and not any(beyond) else None
+
+
+def find_continue(texts, image):
+    """Continue of "Your Team"."""
+    return find(texts, "Continue") or (find_main_button(image, "Continue") if image and containing(texts, "YOUR TEAM") else None)
+
+
 def find_trade_decline(texts):
     """The Decline button of another player's trade request."""
     if containing(texts, "TRADE REQUEST") or containing(texts, "trade with you"):
@@ -306,11 +351,23 @@ def find_trade_decline(texts):
     return None
 
 
-def find_invite_accept(texts, leaders):
+def find_invite_accept(texts, leaders, image=None):
     """The Accept button of the dungeon invite from `leader`; never that of a trade or of anyone else."""
-    if find_trade_decline(texts) or not any(starts_with_name(text.text, name) for text in texts for name in readable(leaders)):
+    if containing(texts, "TRADE REQUEST") or containing(texts, "trade with you"):
         return None
-    return find(texts, "Accept") if containing(texts, "with you") else None
+    if not any(starts_with_name(text.text, name) for text in texts for name in readable(leaders)):
+        return None
+    line = containing(texts, "with you")
+    if line is None:
+        return None
+    accept = find(texts, "Accept")
+    if accept or image is None:
+        return accept
+    # The word was not read: the green button under that line, with the red one next to it.
+    scale = image.height / BASE_HEIGHT
+    x, y = line.x - 228 * scale, line.y + 131 * scale
+    both = _button_color(image, x, y, _green) and _button_color(image, x + 278 * scale, y, _red)
+    return Button("Accept", x, y) if both else None
 
 
 def scenery(image):

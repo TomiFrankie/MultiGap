@@ -161,6 +161,54 @@ fn effective_cpu_control(
     control_for_priority(priority)
 }
 
+// ── Steal An Anime Pack: slower in the dungeon ──────────────────────────────
+
+/// Where the game sends a party that starts a dungeon (also in teamRunner.ts).
+const ANIME_PACK_DUNGEON_PLACE_ID: i64 = 132_820_917_432_119;
+/// Account field: about how many FPS it gets in the dungeon. Empty = 1.
+const DUNGEON_FPS_FIELD: &str = "DungeonFps";
+/// The dungeon loads at full speed first.
+const DUNGEON_LOADING_MS: i64 = 30_000;
+
+/// Cores that give about that many FPS, measured on a real client in the
+/// dungeon (30 FPS without a limit). The dungeon runs on Roblox's server and
+/// goes on meanwhile. `None` = full speed.
+fn dungeon_cores(field: Option<&str>) -> Option<f64> {
+    match field.unwrap_or_default().trim().to_ascii_lowercase().as_str() {
+        "full" => None,
+        "20" => Some(0.52),
+        "10" => Some(0.4),
+        _ => Some(0.18),
+    }
+}
+
+/// The client's control while it is in the dungeon; a tighter limit of its own stays.
+fn dungeon_control(field: Option<&str>, usual: CpuControl, logical_threads: u32) -> CpuControl {
+    match (dungeon_cores(field).and_then(|cores| cpu_rate_for_cores(cores, logical_threads)), usual) {
+        (Some(rate), CpuControl::Cap(own)) => CpuControl::Cap(rate.min(own)),
+        (Some(rate), _) => CpuControl::Cap(rate),
+        (None, usual) => usual,
+    }
+}
+
+/// Since when each client is in the dungeon.
+#[derive(Default)]
+struct DungeonStays(HashMap<u32, i64>);
+
+impl DungeonStays {
+    /// `fighting`: the clients in the dungeon now. Answers those that had time to load it.
+    fn settled(&mut self, fighting: &HashSet<u32>, now_ms: i64) -> HashSet<u32> {
+        self.0.retain(|pid, _| fighting.contains(pid));
+        for pid in fighting {
+            self.0.entry(*pid).or_insert(now_ms);
+        }
+        self.0.iter().filter(|(_, since)| now_ms.saturating_sub(**since) >= DUNGEON_LOADING_MS).map(|(pid, _)| *pid).collect()
+    }
+}
+
+#[cfg(target_os = "windows")]
+static DUNGEON_STAYS: LazyLock<Mutex<DungeonStays>> = LazyLock::new(|| Mutex::new(DungeonStays::default()));
+
 // ── modo de eficiência, núcleos e "só no fundo" ─────────────────────────────
 
 /// Em que núcleos o cliente roda.
@@ -980,6 +1028,14 @@ fn cpu_control_pass(app: &tauri::AppHandle) -> Vec<CpuNotice> {
         .filter(|process| !process.adopted)
         .map(|process| (process.user_id, process.pid))
         .collect();
+    let fighting: HashSet<u32> = launched
+        .iter()
+        .filter(|(user_id, pid)| {
+            joined_server_of(client_health_of(*user_id, *pid).as_ref()).is_some_and(|server| server.place_id == ANIME_PACK_DUNGEON_PLACE_ID)
+        })
+        .map(|(_, pid)| *pid)
+        .collect();
+    let slowed = DUNGEON_STAYS.lock().map(|mut stays| stays.settled(&fighting, now_ms())).unwrap_or_default();
     let default_raw = settings.get_string("Optimization", "CpuPriority");
     let default_cap_raw = settings.get_string("Optimization", CPU_DEFAULT_CAP_KEY);
     let defaults = CpuOptionFields {
@@ -988,7 +1044,7 @@ fn cpu_control_pass(app: &tauri::AppHandle) -> Vec<CpuNotice> {
         background_only: Some(settings.get_string("Optimization", CPU_BACKGROUND_ONLY_FIELD)),
     };
     let threads = logical_threads();
-    type AccountCpuFields = (Option<String>, Option<String>, CpuOptionFields);
+    type AccountCpuFields = (Option<String>, Option<String>, CpuOptionFields, Option<String>);
     let fields: HashMap<i64, AccountCpuFields> = if launched.is_empty() {
         HashMap::new()
     } else {
@@ -1007,7 +1063,7 @@ fn cpu_control_pass(app: &tauri::AppHandle) -> Vec<CpuNotice> {
                 };
                 (
                     a.user_id,
-                    (f.get(CPU_PRIORITY_FIELD).cloned(), f.get(CPU_CAP_FIELD).cloned(), own),
+                    (f.get(CPU_PRIORITY_FIELD).cloned(), f.get(CPU_CAP_FIELD).cloned(), own, a.fields.get(DUNGEON_FPS_FIELD).cloned()),
                 )
             })
             .collect()
@@ -1015,11 +1071,12 @@ fn cpu_control_pass(app: &tauri::AppHandle) -> Vec<CpuNotice> {
     let clients: Vec<CpuClient> = launched
         .into_iter()
         .map(|(user_id, pid)| {
-            let (priority, cap, own) = fields.get(&user_id).cloned().unwrap_or_default();
+            let (priority, cap, own, dungeon_fps) = fields.get(&user_id).cloned().unwrap_or_default();
+            let usual = effective_cpu_control(priority.as_deref(), cap.as_deref(), &default_raw, &default_cap_raw, threads);
             CpuClient {
                 user_id,
                 pid,
-                desired: effective_cpu_control(priority.as_deref(), cap.as_deref(), &default_raw, &default_cap_raw, threads),
+                desired: if slowed.contains(&pid) { dungeon_control(dungeon_fps.as_deref(), usual, threads) } else { usual },
                 // O cliente em uso com "só no fundo": só a prioridade, sem teto.
                 lifted: effective_cpu_control(priority.as_deref(), None, &default_raw, "", threads),
                 options: effective_cpu_options(&own, &defaults),
@@ -1069,6 +1126,28 @@ mod cpu_control_tests {
 
     const START: i64 = 1_000_000;
     const AFTER_GRACE: i64 = START + CPU_STARTUP_GRACE_MS;
+
+    #[test]
+    fn an_account_in_the_dungeon_gets_about_one_fps_unless_it_has_its_own_choice() {
+        let of = |field| dungeon_control(field, CpuControl::Weight(1), 16);
+        assert_eq!(of(None), CpuControl::Cap(113));
+        assert_eq!(of(Some("garbage")), CpuControl::Cap(113));
+        assert_eq!(of(Some("10")), CpuControl::Cap(250));
+        assert_eq!(of(Some("20")), CpuControl::Cap(325));
+        assert_eq!(of(Some("full")), CpuControl::Weight(1), "full speed keeps the account's usual control");
+        assert_eq!(dungeon_control(Some("20"), CpuControl::Cap(200), 16), CpuControl::Cap(200), "never looser than its own limit");
+    }
+
+    #[test]
+    fn the_dungeon_loads_first_and_leaving_it_ends_the_limit() {
+        let mut stays = DungeonStays::default();
+        let inside = HashSet::from([7]);
+        assert!(stays.settled(&inside, START).is_empty());
+        assert!(stays.settled(&inside, START + DUNGEON_LOADING_MS - 1).is_empty());
+        assert_eq!(stays.settled(&inside, START + DUNGEON_LOADING_MS), inside);
+        assert!(stays.settled(&HashSet::new(), START + DUNGEON_LOADING_MS + 1).is_empty());
+        assert!(stays.settled(&inside, START + DUNGEON_LOADING_MS + 2).is_empty(), "a new dungeon loads again");
+    }
 
     // ── padrões por grupo: conta > grupo > global ──────────────────────────
 

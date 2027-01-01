@@ -52,6 +52,24 @@ describe("AnimePackPage", () => {
     expect(run.mock.calls[0][0].map((team) => team.userIds)).toEqual([[5]]);
   });
 
+  it("each account has its own FPS in the dungeon, 1 unless changed", () => {
+    const updateAccount = vi.fn().mockResolvedValue(undefined);
+    setStore({
+      accounts: [{ ...account(1, "A"), Fields: { Note: "x" } }, { ...account(2, "A"), Fields: { DungeonFps: "full", Note: "y" } }],
+      settings: { General: { EnableMultiRbx: "true" } },
+      updateAccount,
+    } as never);
+    render(<AnimePackPage active onLeave={() => {}} />);
+    const first = screen.getByRole("combobox", { name: "FPS of user1 in the dungeon" });
+    const second = screen.getByRole("combobox", { name: "FPS of user2 in the dungeon" });
+    expect(first).toHaveValue("1");
+    expect(second).toHaveValue("full");
+    fireEvent.change(first, { target: { value: "10" } });
+    expect(updateAccount.mock.calls[0][0]).toMatchObject({ UserID: 1, Fields: { DungeonFps: "10", Note: "x" } });
+    fireEvent.change(second, { target: { value: "1" } });
+    expect(updateAccount.mock.calls[1][0].Fields).toEqual({ Note: "y" });
+  });
+
   it("cannot start with Multi Roblox off", () => {
     open("false");
     expect(screen.getByRole("button", { name: "Join together" })).toBeDisabled();

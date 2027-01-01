@@ -7,6 +7,7 @@ import { useTr } from "../../i18n/text";
 import { useStore } from "../../store";
 import { orderGroupKeys, parseGroupName, parseGroupOrder, type Account } from "../../types";
 import { accountLabel } from "../../utils/accountName";
+import { DUNGEON_FPS_CHOICES, dungeonFpsOf, fieldsWithDungeonFps, type DungeonFps } from "../../utils/dungeonFps";
 import { launchErrorText } from "../../utils/robloxErrors";
 import { Button } from "../ui/Button";
 import { Toggle } from "../ui/Toggle";
@@ -33,6 +34,7 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
   const run = useSyncExternalStore(animePackRunner.subscribe, animePackRunner.getState);
   const [skipped, setSkipped] = useState(readSkipped);
   const [stopping, setStopping] = useState(false);
+  const [fpsError, setFpsError] = useState<string | null>(null);
 
   const { accounts, settings } = store;
   const groups = useMemo(() => {
@@ -78,6 +80,19 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
     setStopping(false);
   };
 
+  const fpsOf = (userId: number) => dungeonFpsOf(accounts.find((a) => a.UserID === userId)?.Fields);
+
+  const setFps = async (userId: number, fps: DungeonFps) => {
+    const account = accounts.find((a) => a.UserID === userId);
+    if (!account) return;
+    setFpsError(null);
+    try {
+      await store.updateAccount({ ...account, Fields: fieldsWithDungeonFps(account.Fields, fps) });
+    } catch (e) {
+      setFpsError(String(e));
+    }
+  };
+
   const nameOf = (userId: number) => accountLabel(accounts.find((a) => a.UserID === userId), store, userId);
 
   return (
@@ -121,6 +136,10 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
         <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
           {t("Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.")}
         </p>
+        <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
+          {t("In the dungeon each account slows down to the FPS chosen next to its name, to save CPU. The dungeon goes on by itself. Need to do something with an account? Give it more FPS: it changes in a few seconds. The numbers are approximate, and an account runs at full speed again when it leaves the dungeon or MultiGap closes.")}
+        </p>
+        {fpsError ? <p role="alert" className="text-[12px] text-[var(--status-invalid-ink)]">{fpsError}</p> : null}
         {groups.length === 0 ? <p className="text-[13px]">{t("Add accounts first.")}</p> : null}
         {groups.map((group) => {
           const on = !skipped.has(group.key);
@@ -136,7 +155,7 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
               {on ? (
                 <ul className="mt-2 flex flex-col gap-2">
                   {teamsOf(group).map((team, index) => (
-                    <TeamRow key={team.id} number={index + 1} team={team} progress={progressOf(team)} nameOf={nameOf} />
+                    <TeamRow key={team.id} number={index + 1} team={team} progress={progressOf(team)} nameOf={nameOf} fpsOf={fpsOf} onFps={(userId, fps) => void setFps(userId, fps)} />
                   ))}
                   {left.length > 0 ? (
                     <li className="text-[12px] text-[var(--panel-muted)]">
@@ -190,11 +209,15 @@ function TeamRow({
   team,
   progress,
   nameOf,
+  fpsOf,
+  onFps,
 }: {
   number: number;
   team: Team;
   progress: TeamProgress | undefined;
   nameOf: (userId: number) => string;
+  fpsOf: (userId: number) => DungeonFps;
+  onFps: (userId: number, fps: DungeonFps) => void;
 }) {
   const t = useTr();
   const text: Record<TeamStatus, string> = {
@@ -235,6 +258,18 @@ function TeamRow({
               {joined ? <Check size={13} aria-label={t("In game")} className="text-[var(--status-ingame-ink)]" /> : null}
               {busy ? <LoaderCircle size={13} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : null}
               {nameOf(userId)}
+              <select
+                aria-label={t("FPS of {{name}} in the dungeon", { name: nameOf(userId) })}
+                value={fpsOf(userId)}
+                onChange={(e) => onFps(userId, e.target.value as DungeonFps)}
+                className="ui-field ui-field-sm"
+              >
+                {DUNGEON_FPS_CHOICES.map((fps) => (
+                  <option key={fps} value={fps}>
+                    {fps === "full" ? t("Full speed") : t("About {{fps}} FPS", { fps })}
+                  </option>
+                ))}
+              </select>
             </li>
           );
         })}
