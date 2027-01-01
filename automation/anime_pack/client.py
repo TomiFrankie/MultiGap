@@ -253,6 +253,7 @@ class Client:
 
     def __init__(self, name, hwnd, reader):
         self.name, self.hwnd, self.reader = name, ctypes.c_void_p(hwnd), reader
+        self.names = [name]  # what the game may call it: also the display name
 
     # ── window ──────────────────────────────────────────────────────────────
     def size(self):

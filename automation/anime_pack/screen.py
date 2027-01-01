@@ -35,6 +35,11 @@ def is_row_of(seen, name):
     return any(same_name(seen, name + button) for button in ("Invite", "Sent", "Friend"))
 
 
+def readable(names):
+    """The names that the recognizer can read: letters of other alphabets and emoji leave nothing to compare."""
+    return [name for name in names if len(plain(name)) >= 2]
+
+
 def find(texts, *wanted):
     """The first text that is one of `wanted` (ignoring case and signs); small reading mistakes only if none is exact."""
     wanted = [plain(text) for text in wanted]
@@ -295,9 +300,9 @@ def find_trade_decline(texts):
     return None
 
 
-def find_invite_accept(texts, leader):
+def find_invite_accept(texts, leaders):
     """The Accept button of the dungeon invite from `leader`; never that of a trade or of anyone else."""
-    if find_trade_decline(texts) or not any(starts_with_name(text.text, leader) for text in texts):
+    if find_trade_decline(texts) or not any(starts_with_name(text.text, name) for text in texts for name in readable(leaders)):
         return None
     return find(texts, "Accept") if containing(texts, "with you") else None
 

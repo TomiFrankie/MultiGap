@@ -32,10 +32,14 @@ async fn enter_dungeon(user_ids: Vec<i64>) -> Result<(), String> {
     {
         let cancels = DUNGEON_CANCELS.load(std::sync::atomic::Ordering::SeqCst);
         let mut team = Vec::new();
+        // The game lists the players by their display names.
+        let mut shown = Vec::new();
         for user_id in user_ids {
-            team.push((user_id, api::roblox::get_user_info(None, user_id).await?.name));
+            let info = api::roblox::get_user_info(None, user_id).await?;
+            team.push((user_id, info.name));
+            shown.push(info.display_name);
         }
-        tokio::task::spawn_blocking(move || run_dungeon_script(&team, cancels)).await.map_err(|e| e.to_string())?
+        tokio::task::spawn_blocking(move || run_dungeon_script(&team, &shown, cancels)).await.map_err(|e| e.to_string())?
     }
     #[cfg(not(target_os = "windows"))]
     Err("unavailable".into())
@@ -192,7 +196,7 @@ fn dungeon_error(last_words: &str) -> String {
 const DUNGEON_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(8 * 60);
 
 #[cfg(target_os = "windows")]
-fn run_dungeon_script(team: &[(i64, String)], cancels: u64) -> Result<(), String> {
+fn run_dungeon_script(team: &[(i64, String)], shown: &[String], cancels: u64) -> Result<(), String> {
     use platform::windows;
     use std::io::{BufRead, Read};
     use std::os::windows::process::CommandExt;
@@ -223,6 +227,7 @@ fn run_dungeon_script(team: &[(i64, String)], cancels: u64) -> Result<(), String
         .arg(folder.join("dungeon.py"))
         .arg("--from-app")
         .args(["--windows", &handles.join(",")])
+        .args(["--display-names", &serde_json::to_string(shown).map_err(|e| e.to_string())?])
         .args(team.iter().map(|(_, name)| name))
         .env("PYTHONIOENCODING", "utf-8")
         .env_remove("PYTHONHOME")
@@ -354,5 +359,6 @@ mod dungeon_run_tests {
             assert!(!text.trim().is_empty(), "{name}");
         }
         assert!(DUNGEON_FILES[0].1.contains("--from-app") && DUNGEON_FILES[0].1.contains("--windows"));
+        assert!(DUNGEON_FILES[0].1.contains("--display-names"));
     }
 }

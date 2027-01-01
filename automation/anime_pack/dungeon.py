@@ -461,12 +461,13 @@ def lobby(texts):
     return next(filter(None, found), None)
 
 
-def in_party(client, texts, name):
+def in_party(client, texts, names):
     """Members are shown under their picture, on the left half of the lobby."""
     width, height = client.size()
+    names = screen.readable(names)
 
     def shown(texts):
-        return any(screen.same_name(t.text, name) and t.x < width * 0.47 and t.y > height * 0.54 for t in texts)
+        return any(any(screen.same_name(t.text, name) for name in names) and t.x < width * 0.47 and t.y > height * 0.54 for t in texts)
 
     # Enlarged if it is not there: the names are small.
     return shown(texts) or shown(client.texts(None, (0, int(height * 0.54), int(width * 0.47), int(height * 0.2)), 2))
@@ -480,7 +481,7 @@ def accept_invite(member, leader):
     def look_for_it(seconds):
         def look(texts, _image):
             trade = screen.find_trade_decline(texts)
-            return trade or screen.find_invite_accept(texts, leader.name) or screen.find(texts, "Continue")
+            return trade or screen.find_invite_accept(texts, leader.names) or screen.find(texts, "Continue")
 
         try:
             return wait_for(member, "the invite", look, seconds)
@@ -518,10 +519,11 @@ def read_invite_list(leader):
     return [t for t in texts if region[1] + 8 < t.y < region[1] + region[3] - 8]
 
 
-def find_invite_row(leader, name):
-    """The row of `name` in the invite list, scrolling through all of it if needed. `None` = not there."""
+def find_invite_row(leader, names):
+    """The row with one of `names` in the invite list, scrolling through all of it if needed. `None` = not there."""
+    names = screen.readable(names)
     def row_in(texts):
-        return next((t for t in texts if screen.is_row_of(t.text, name)), None)
+        return next((t for name in names for t in texts if screen.is_row_of(t.text, name)), None)
 
     def seen_in(texts):
         return sorted((screen.plain(t.text), round(t.y / 12)) for t in texts)
@@ -531,7 +533,7 @@ def find_invite_row(leader, name):
         return row
     width, height = leader.size()
     x, y = width * (INVITE_LIST[0] + INVITE_LIST[2]) / 2, height * (INVITE_LIST[1] + INVITE_LIST[3]) / 2
-    say("%s: %s is not in view, scrolling the list" % (leader.name, name))
+    say("%s: %s is not in view, scrolling the list" % (leader.name, " / ".join(names)))
     for notches in (5, -1):  # to the top, then down a little at a time
         before = None
         for _ in range(60):
@@ -552,9 +554,9 @@ def invite(leader, member, tries=4):
     for _ in range(tries):
         leader.front()
         texts = click_until(leader, "the party lobby", lambda t: screen.find(t, "Continue"), lambda t: lobby(t) and t)
-        if in_party(leader, texts, member.name):
+        if in_party(leader, texts, member.names):
             return
-        row = find_invite_row(leader, member.name)
+        row = find_invite_row(leader, member.names)
         if row is None:
             time.sleep(1)
             continue
@@ -571,7 +573,7 @@ def invite(leader, member, tries=4):
         keep_loadout(member)
         say("%s: ready" % member.name)
         return
-    raise Failed("%s did not get into the party: check that it is in the same server" % member.name)
+    raise Failed("%s did not get into the party: check that it is in the same server. In the list it is called %s" % (member.name, " or ".join(member.names)))
 
 
 def start(leader, members):
@@ -579,7 +581,7 @@ def start(leader, members):
     size = len(members) + 1
 
     def ready(texts, _image):
-        if screen.containing(texts, "PICKIN") or not all(in_party(leader, texts, m.name) for m in members):
+        if screen.containing(texts, "PICKIN") or not all(in_party(leader, texts, m.names) for m in members):
             return None
         wanted = screen.containing(texts, "Start %d3" % size if members else "Start Solo")
         if wanted or not members:
@@ -666,6 +668,7 @@ def main():
     parser.add_argument("--menu", choices=("dungeons", "raids"), default="dungeons")
     parser.add_argument("--monitor", type=int, default=1, help="where the windows go at the end, 1 = leftmost")
     parser.add_argument("--windows", help="window handles of the accounts, in the same order, with commas")
+    parser.add_argument("--display-names", help="what the game calls the accounts, in the same order, as a JSON list")
     parser.add_argument("--from-app", action="store_true", help="stop when the standard input closes")
     options = parser.parse_args()
     if options.from_app:
@@ -682,6 +685,9 @@ def main():
     reader = Reader()
     try:
         clients = [Client(name, windows[name], reader) for name in options.accounts]
+        for client, shown in zip(clients, json.loads(options.display_names or "[]")):
+            if shown and shown != client.name:
+                client.names = [shown, client.name]
         run(clients[0], clients[1:], options.menu, options.dungeon)
     except Interrupted as reason:
         sys.exit("Stopped: %s" % reason)
