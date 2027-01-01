@@ -72,11 +72,20 @@ pub fn pick_open_path(owner: isize) -> Option<std::path::PathBuf> {
 /// commands/mods.rs). O caminho nasce aqui, na caixa do sistema: a tela nunca
 /// manda caminho. `Ok(None)` = cancelou. Bloqueia: chame de `spawn_blocking`.
 pub fn pick_zip_file(owner: isize, title: &str) -> Result<Option<std::path::PathBuf>, String> {
+    pick_file_of(owner, title, "Mod packs (*.zip)\0*.zip\0\0")
+}
+
+/// A mesma caixa para o `python.exe` (commands/dungeon_run.rs).
+pub fn pick_python_exe(owner: isize, title: &str) -> Result<Option<std::path::PathBuf>, String> {
+    pick_file_of(owner, title, "python.exe\0python*.exe\0\0")
+}
+
+fn pick_file_of(owner: isize, title: &str, filter: &str) -> Result<Option<std::path::PathBuf>, String> {
     use windows_sys::Win32::UI::Controls::Dialogs::CommDlgExtendedError;
 
     let mut file = vec![0u16; 2048];
     let title: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
-    let filter: Vec<u16> = "Mod packs (*.zip)\0*.zip\0\0".encode_utf16().collect();
+    let filter: Vec<u16> = filter.encode_utf16().collect();
 
     // SAFETY: estrutura zerada, com ponteiros para buffers que vivem até o fim
     // da chamada (`file`, `title`, `filter`).

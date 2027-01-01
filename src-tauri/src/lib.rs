@@ -1242,6 +1242,7 @@ pub fn run() {
             // commands/dungeon_run.rs
             enter_dungeon,
             cancel_dungeon_run,
+            choose_python,
             // data/accounts/commands.rs
             data::accounts::add_account,
             data::accounts::apply_password_import,

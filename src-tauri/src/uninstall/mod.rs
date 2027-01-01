@@ -195,6 +195,7 @@ pub const LEGACY_ACCOUNT_FILES: &[&str] = &["AccountData.json", "AccountData.key
 /// todo ``get_runtime_data_dir()` seguido de `.join` com um nome literal` do código está aqui
 /// (`every_file_the_app_writes_in_the_data_folder_is_known`).
 pub const OTHER_DATA_NAMES: &[&str] = &[
+    "python-path.txt",
     "license.dat",
     "RAMVersions.json",
     "RAMDiscordStats.json.tmp",

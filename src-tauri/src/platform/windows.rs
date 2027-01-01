@@ -95,6 +95,7 @@ include!("windows/window_checkup.rs");
 include!("windows/clipboard.rs");
 // Caixa do Windows de salvar/abrir .txt (as notas).
 include!("windows/file_dialog.rs");
+include!("windows/find_python.rs");
 // Mods: clientes do Roblox abertos de uma pasta de versão (só lê).
 include!("windows/folder_processes.rs");
 include!("windows/power.rs");

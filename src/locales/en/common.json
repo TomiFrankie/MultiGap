@@ -5898,7 +5898,6 @@
   "Going into the dungeon": "Going into the dungeon",
   "In the dungeon": "In the dungeon",
   "Did not get into the dungeon": "Did not get into the dungeon",
-  "Python was not found. Install Python 3.8 or newer from python.org and try again.": "Python was not found. Install Python 3.8 or newer from python.org and try again.",
   "Stopped because another window came to the front.": "Stopped because another window came to the front.",
   "The Roblox window of an account was not found.": "The Roblox window of an account was not found.",
   "It took too long.": "It took too long.",
@@ -5909,5 +5908,10 @@
   "Keep the one you have and set a custom size on {{drive}} (initial and maximum): System › About › Advanced system settings › Performance › Advanced › Virtual memory, then restart Windows. It only costs disk space.": "Keep the one you have and set a custom size on {{drive}} (initial and maximum): System › About › Advanced system settings › Performance › Advanced › Virtual memory, then restart Windows. It only costs disk space.",
   "The limit is the page file: Windows can't set aside memory for more windows.": "The limit is the page file: Windows can't set aside memory for more windows.",
   "See In Windows below.": "See In Windows below.",
-  "That many windows also need more video memory than this graphics card has, so they may run slower: open them a few at a time.": "That many windows also need more video memory than this graphics card has, so they may run slower: open them a few at a time."
+  "That many windows also need more video memory than this graphics card has, so they may run slower: open them a few at a time.": "That many windows also need more video memory than this graphics card has, so they may run slower: open them a few at a time.",
+  "Python {{version}} is ready. Press Enter dungeon again.": "Python {{version}} is ready. Press Enter dungeon again.",
+  "That file is not a working Python 3.8 or newer. Choose another one.": "That file is not a working Python 3.8 or newer. Choose another one.",
+  "MultiGap did not find Python 3.8 or newer. Install it from python.org and press Enter dungeon again. If you already have it, show MultiGap where python.exe is.": "MultiGap did not find Python 3.8 or newer. Install it from python.org and press Enter dungeon again. If you already have it, show MultiGap where python.exe is.",
+  "Choose python.exe": "Choose python.exe",
+  "Python was not found.": "Python was not found."
 }

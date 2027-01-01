@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { Check, LoaderCircle, Play, Square, Swords } from "lucide-react";
 import { animePackRunner, tauriTeamDeps } from "../../animePack/teamDeps";
 import { buildTeams, type Team, type RunGoal, type TeamProgress, type TeamStatus } from "../../animePack/teamRunner";
@@ -45,6 +46,8 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
       accounts: members.get(key) ?? [],
     }));
   }, [accounts, settings?.General?.GroupOrder]);
+
+  const pythonMissing = !run.running && run.teams.some((row) => row.error === "pythonMissing");
 
   if (!active) return null;
 
@@ -111,6 +114,7 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
             </Button>
           </div>
         ) : null}
+        {pythonMissing ? <PythonMissing /> : null}
         <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
           {t("Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.")}
         </p>
@@ -151,6 +155,36 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
   );
 }
 
+/** Shown after a run that found no Python: how to get one, or where it is. */
+function PythonMissing() {
+  const t = useTr();
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const choose = async () => {
+    setBusy(true);
+    try {
+      const version = await invoke<string | null>("choose_python");
+      if (version) setMessage(t("Python {{version}} is ready. Press Enter dungeon again.", { version }));
+    } catch (e) {
+      setMessage(e === "pythonNotWorking" ? t("That file is not a working Python 3.8 or newer. Choose another one.") : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border theme-border p-3 text-[13px]">
+      <span className="min-w-0 flex-1 basis-[320px]">
+        {message ?? t("MultiGap did not find Python 3.8 or newer. Install it from python.org and press Enter dungeon again. If you already have it, show MultiGap where python.exe is.")}
+      </span>
+      <Button size="sm" disabled={busy} onClick={() => void choose()}>
+        {t("Choose python.exe")}
+      </Button>
+    </div>
+  );
+}
+
 function TeamRow({
   number,
   team,
@@ -176,7 +210,7 @@ function TeamRow({
     stopped: t("Stopped"),
   };
   const dungeonErrors: Record<string, string> = {
-    pythonMissing: t("Python was not found. Install Python 3.8 or newer from python.org and try again."),
+    pythonMissing: t("Python was not found."),
     focusLost: t("Stopped because another window came to the front."),
     noWindow: t("The Roblox window of an account was not found."),
     timedOut: t("It took too long."),

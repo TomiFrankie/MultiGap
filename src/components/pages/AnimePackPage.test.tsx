@@ -8,6 +8,7 @@ vi.mock("@tauri-apps/api/core", async () => (await import("../../test-utils/taur
 import { AnimePackPage } from "./AnimePackPage";
 import { animePackRunner } from "../../animePack/teamDeps";
 import { setStore } from "../../test-utils/renderWithStore";
+import { setInvokeHandler } from "../../test-utils/tauriMocks";
 
 const account = (UserID: number, Group: string, Valid = true) => ({ UserID, Username: `user${UserID}`, Alias: "", Group, Valid, HasCookie: true });
 const open = (multi = "true") => {
@@ -55,5 +56,24 @@ describe("AnimePackPage", () => {
     open("false");
     expect(screen.getByRole("button", { name: "Join together" })).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("Multi Roblox is off");
+  });
+
+  it("without Python, the person can point at python.exe", async () => {
+    const answers: unknown[] = ["pythonNotWorking", "3.12"];
+    setInvokeHandler((command) => {
+      if (command !== "choose_python") return undefined;
+      const answer = answers.shift();
+      if (answer === "pythonNotWorking") throw answer;
+      return answer;
+    });
+    const team = { id: "A-0", key: "A", userIds: [1, 2, 3] };
+    const state = { running: false, teams: [{ team, status: "dungeonFailed", attempt: 1, joined: [], error: "pythonMissing" }] };
+    vi.spyOn(animePackRunner, "getState").mockReturnValue(state as never);
+    open();
+    expect(screen.getByRole("alert")).toHaveTextContent("did not find Python 3.8");
+    fireEvent.click(screen.getByRole("button", { name: "Choose python.exe" }));
+    expect(await screen.findByText(/not a working Python/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Choose python.exe" }));
+    expect(await screen.findByText("Python 3.12 is ready. Press Enter dungeon again.")).toBeInTheDocument();
   });
 });
