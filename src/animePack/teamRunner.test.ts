@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TeamRunner, buildTeams, pickAnchor, type OpenClient, type QueueEntry, type Team, type TeamDeps } from "./teamRunner";
+import { TeamRunner, buildTeams, pickAnchor, type OpenClient, type QueueEntry, type Room, type Team, type TeamDeps } from "./teamRunner";
 
 /** A fake Roblox: time only moves when the runner sleeps. */
 function fakeGame(options: {
@@ -12,6 +12,7 @@ function fakeGame(options: {
   /** Rejects with what it returns; `null` = the team got in. */
   onDungeon?: (userIds: number[]) => string | null;
   fighting?: number[];
+  room?: (jobId: string, seats: number) => Room;
   /** What a change of server in the open window answers; it works unless this says otherwise. */
   onSwitch?: (userId: number, nth: number) => "clicked" | "interrupted" | "failed" | "lost";
 }) {
@@ -38,6 +39,7 @@ function fakeGame(options: {
       asked.push([...avoid]);
       return free.shift() ?? null;
     },
+    room: async (jobId, seats) => options.room?.(jobId, seats) ?? "unknown",
     launch: async (userIds, jobId, follow) => {
       launches.push({ userIds, jobId, follow });
       for (const userId of userIds) {
@@ -101,7 +103,7 @@ describe("TeamRunner, dungeon", () => {
   const statuses = (runner: TeamRunner) => runner.getState().teams.map((row) => row.status);
   const start = { 1: "a", 2: "a", 3: "b", 4: "b" };
 
-  it("gathers every team, then takes them in one by one, and only when asked", async () => {
+  it("takes the teams in one by one, and only when asked", async () => {
     const game = fakeGame({ start });
     const runner = new TeamRunner();
     await runner.run([team(1, 2), team(3, 4)], game.deps);
@@ -120,7 +122,33 @@ describe("TeamRunner, dungeon", () => {
     const taken = failing("focusLost");
     await runner.run([team(1, 2), team(3, 4)], taken.deps, "dungeon");
     expect(taken.dungeons).toEqual([[1, 2]]);
-    expect(statuses(runner)).toEqual(["dungeonFailed", "together"]);
+    expect(statuses(runner)).toEqual(["dungeonFailed", "stopped"]);
+  });
+
+  it("the next team opens only after the one before is in the dungeon, in another server", async () => {
+    const steps: string[] = [];
+    const game = fakeGame({ free: ["s1", "s2"], onDungeon: (ids) => (steps.push(`in ${ids} at ${game.now()}`), ids.forEach((id) => game.open.set(id, null)), null) });
+    const launch = game.deps.launch;
+    game.deps.launch = async (ids, ...rest) => (steps.push(`open ${ids} at ${game.now()}`), launch(ids, ...rest));
+    await new TeamRunner().run([team(1, 2), team(3, 4)], game.deps, "dungeon");
+    expect(steps).toEqual(["open 1,2 at 0", "in 1,2 at 0", "open 3,4 at 3000", "in 3,4 at 3000"]);
+    expect(game.asked[1]).toContain("s1");
+    // No wait after the last team.
+    expect(game.now()).toBe(3_000);
+  });
+
+  it("an account waiting in the server of the team before is not the meeting point", async () => {
+    const game = fakeGame({ start: { 1: "a", 2: "a", 3: "a", 4: "b" } });
+    await new TeamRunner().run([team(1, 2), team(3, 4)], game.deps, "dungeon");
+    expect(game.switched).toEqual([[3, 4]]);
+  });
+
+  it("Stop between two teams leaves the next team alone", async () => {
+    const runner = new TeamRunner();
+    const game = fakeGame({ start, onSleep: () => void runner.stop(game.deps) });
+    await runner.run([team(1, 2), team(3, 4)], game.deps, "dungeon");
+    expect(game.dungeons).toEqual([[1, 2]]);
+    expect(statuses(runner)).toEqual(["dungeon", "stopped"]);
   });
 
   it("leaves a team that is already fighting alone", async () => {
@@ -211,6 +239,33 @@ describe("TeamRunner", () => {
     expect(game.switched).toEqual([[3, 1], [2, 1], [3, 1]]);
     expect([1, 2, 3].map((id) => game.open.get(id))).toEqual(["s2", "s2", "s2"]);
     expect(game.asked[game.asked.length - 1]).toContain("full");
+  });
+
+  it("two teammates in a full server: moves the whole team to one with room instead of waiting for a seat", async () => {
+    const game = fakeGame({
+      free: ["roomy"],
+      start: { 1: "full", 2: "full", 3: "other" },
+      room: () => "unlisted",
+      onSwitch: (_id, nth) => (nth === 1 ? "lost" : "clicked"),
+    });
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect([1, 2, 3].map((id) => game.open.get(id))).toEqual(["roomy", "roomy", "roomy"]);
+    // One try for the last seat, and no second one in the full server.
+    expect(game.switched).toEqual([[3, 1], [2, 1], [3, 1]]);
+    expect(game.launches).toEqual([{ userIds: [1], jobId: "roomy", follow: null }]);
+    expect(game.now()).toBeLessThan(60_000);
+  });
+
+  it("does not even try a server without seats for the rest, but stays in one that has them", async () => {
+    const start = { 1: "a", 2: "b", 3: "c" };
+    const full = fakeGame({ free: ["roomy"], start, room: (_job, seats) => (seats > 1 ? "unlisted" : "room") });
+    await new TeamRunner().run([team(1, 2, 3)], full.deps);
+    expect(full.launches).toEqual([{ userIds: [1], jobId: "roomy", follow: null }]);
+    expect(full.open.get(3)).toBe("roomy");
+    const room = fakeGame({ start, room: (job) => (job === "b" ? "room" : "full") });
+    await new TeamRunner().run([team(1, 2, 3)], room.deps);
+    expect(room.launches).toEqual([]);
+    expect(room.switched).toEqual([[1, 2], [3, 2]]);
   });
 
   it("with no server list, one account goes first and the others join it", async () => {

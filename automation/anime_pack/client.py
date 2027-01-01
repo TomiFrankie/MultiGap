@@ -181,6 +181,20 @@ def arrange_windows(monitor=1, width=336, height=279):
     return placed
 
 
+def minimized_windows():
+    """Handles of the open accounts whose window is minimized."""
+    return [hwnd for hwnd in roblox_windows().values() if user32.IsIconic(ctypes.c_void_p(hwnd))]
+
+
+def minimize_windows(hwnds):
+    """Minimizes the windows without bringing another one forward. Returns how many are minimized."""
+    windows = [ctypes.c_void_p(hwnd) for hwnd in dict.fromkeys(hwnds)]
+    for hwnd in windows:
+        user32.ShowWindow(hwnd, 7)
+    time.sleep(0.3)
+    return sum(1 for hwnd in windows if user32.IsIconic(hwnd))
+
+
 class Image:
     """BGRA pixels, top to bottom."""
 

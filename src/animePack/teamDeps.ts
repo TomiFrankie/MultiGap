@@ -15,6 +15,27 @@ interface ListedServer {
   maxPlayers: number;
 }
 
+/** The emptiest servers of the game, kept for a moment: Roblox refuses lists asked for too often. */
+const LIST_AGE_MS = 8_000;
+let listed: { at: number; servers: Promise<ListedServer[]> } | null = null;
+
+function emptiestServers(): Promise<ListedServer[]> {
+  if (!listed || Date.now() - listed.at > LIST_AGE_MS) {
+    const servers = invoke<ListedServer[]>("list_servers_ranked", {
+      placeId: ANIME_PACK_PLACE_ID,
+      userId: null,
+      preference: "emptiest",
+      accounts: 1,
+    });
+    const entry = { at: Date.now(), servers };
+    listed = entry;
+    servers.catch(() => {
+      if (listed === entry) listed = null;
+    });
+  }
+  return listed.servers;
+}
+
 /** Draws among the best few, so two tries in a row do not race for the same server. */
 const DRAW_FROM = 10;
 
@@ -32,14 +53,18 @@ export const tauriTeamDeps: TeamDeps = {
     return (await invoke<LaunchQueuePayload>("get_launch_queue")).entries;
   },
   async findServer(seats, avoid) {
-    const servers = await invoke<ListedServer[]>("list_servers_ranked", {
-      placeId: ANIME_PACK_PLACE_ID,
-      userId: null,
-      preference: "bestfit",
-      accounts: seats,
-    });
-    const free = servers.filter((s) => s.playing + seats <= s.maxPlayers && !avoid.has(s.id)).slice(0, DRAW_FROM);
+    const fits = (await emptiestServers()).filter((s) => s.playing + seats <= s.maxPlayers && !avoid.has(s.id));
+    // A seat to spare, if possible: someone else may come in before the whole team is there.
+    const roomy = fits.filter((s) => s.playing + seats < s.maxPlayers);
+    const free = (roomy.length ? roomy : fits).slice(0, DRAW_FROM);
     return free.length ? free[Math.floor(Math.random() * free.length)].id : null;
+  },
+  async room(jobId, seats) {
+    const servers = await emptiestServers();
+    if (servers.length === 0) return "unknown";
+    const server = servers.find((s) => s.id === jobId);
+    if (!server) return "unlisted";
+    return server.playing + seats <= server.maxPlayers ? "room" : "full";
   },
   async launch(userIds, jobId, followUserId) {
     await invoke("launch_multiple", {

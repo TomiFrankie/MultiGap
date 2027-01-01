@@ -134,7 +134,7 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
           {t("Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.")}
         </p>
         <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
-          {t("Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.")}
+          {t("Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged and the team's are minimized. With more teams, the next one starts in another server when the one before is in the dungeon. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.")}
         </p>
         <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
           {t("To save CPU, each account runs at about 10 FPS while it is in the dungeon. Choose more next to its name, or on the Session page: it changes in a few seconds. If an account loses the connection, give it full speed. The numbers are approximate, and an account runs at full speed again when it leaves the dungeon or MultiGap closes.")}

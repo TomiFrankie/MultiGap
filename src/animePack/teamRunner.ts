@@ -1,7 +1,8 @@
 /**
  * Steal An Anime Pack: puts each team of up to three accounts in the same
  * server and keeps trying until every team is together (or Stop). With the goal
- * "dungeon" each team then goes into the dungeon, one after the other.
+ * "dungeon" the teams take turns: one joins a server and goes into the dungeon,
+ * and only then the next one starts, in another server.
  *
  * No React and no Tauri here: the page gives the runner its `TeamDeps`, and the
  * tests give it a fake game. Where an account is comes from Roblox's own log
@@ -30,6 +31,8 @@ const FAILED_GRACE_MS = 15_000;
 const TRIES_PER_SERVER = 2;
 const RETRY_STEP_MS = 15_000;
 const RETRY_MAX_MS = 60_000;
+/** After a team went in, before the next one starts. */
+const NEXT_TEAM_WAIT_MS = 3_000;
 
 export interface Team {
   id: string;
@@ -53,11 +56,18 @@ export interface QueueEntry {
   updatedAtMs: number;
 }
 
+/**
+ * Whether a server has the seats asked for. "unlisted" = not among the emptiest
+ * servers, so full or nearly; "unknown" = the list could not be read.
+ */
+export type Room = "room" | "full" | "unlisted" | "unknown";
+
 export interface TeamDeps {
   clients(): Promise<OpenClient[]>;
   queue(): Promise<QueueEntry[]>;
   /** A server with `seats` free, not in `avoid`. `null` = none found. */
   findServer(seats: number, avoid: ReadonlySet<string>): Promise<string | null>;
+  room(jobId: string, seats: number): Promise<Room>;
   /** An empty `jobId` lets Roblox pick. With `followUserId` the accounts join that player. */
   launch(userIds: number[], jobId: string, followUserId: number | null): Promise<void>;
   close(userId: number): Promise<void>;
@@ -120,6 +130,8 @@ export function pickAnchor(
 interface TeamMemory {
   avoid: Set<string>;
   failures: Map<string, number>;
+  /** Servers this run picked for the team: they had room for everyone. */
+  chosen: Set<string>;
   misses: number;
   interrupted: number;
   /** Accounts whose open window could not change server in this run. */
@@ -177,29 +189,34 @@ export class TeamRunner {
       teams: chosen.map((team) => ({ team, status: "waiting", attempt: 0, joined: [], error: null })),
     });
     const teams = goal === "dungeon" ? await this.leaveOutFighting(chosen, deps) : chosen;
-    const memory = new Map<string, TeamMemory>(
-      teams.map((team) => [team.id, { avoid: new Set(), failures: new Map(), misses: 0, interrupted: 0, reopen: new Set(), nextTryAt: 0 }])
-    );
     try {
-      while (!this.stopping) {
-        let tried = false;
-        for (const team of teams) {
-          if (this.stopping) break;
-          const own = memory.get(team.id)!;
-          if (this.progress(team.id).status === "together" || own.nextTryAt > deps.now()) continue;
-          tried = true;
-          await this.tryTeam(team, own, deps);
-        }
-        if (this.stopping) break;
-        if (teams.every((team) => this.progress(team.id).status === "together") && (await this.stillTogether(teams, deps))) break;
-        if (!tried) await deps.sleep(1_000);
-      }
       if (goal === "dungeon") await this.enterDungeons(teams, deps);
+      else await this.gather(teams, deps);
     } finally {
       this.publish({
         running: false,
         teams: this.state.teams.map((row) => (FINISHED.has(row.status) ? row : { ...row, status: "stopped" })),
       });
+    }
+  }
+
+  /** Tries until all of `teams` are together, each in one server, or `stop`. Servers in `used` are not chosen. */
+  private async gather(teams: Team[], deps: TeamDeps, used: ReadonlySet<string> = NO_SERVERS): Promise<void> {
+    const memory = new Map<string, TeamMemory>(
+      teams.map((team) => [team.id, { avoid: new Set(used), failures: new Map(), chosen: new Set(), misses: 0, interrupted: 0, reopen: new Set(), nextTryAt: 0 }])
+    );
+    while (!this.stopping) {
+      let tried = false;
+      for (const team of teams) {
+        if (this.stopping) return;
+        const own = memory.get(team.id)!;
+        if (this.progress(team.id).status === "together" || own.nextTryAt > deps.now()) continue;
+        tried = true;
+        await this.tryTeam(team, own, deps);
+      }
+      if (this.stopping) return;
+      if (teams.every((team) => this.progress(team.id).status === "together") && (await this.stillTogether(teams, deps))) return;
+      if (!tried) await deps.sleep(1_000);
     }
   }
 
@@ -214,14 +231,23 @@ export class TeamRunner {
     });
   }
 
-  /** One at a time: there is one mouse. A team that fails does not hold back the next. */
+  /**
+   * One team at a time, from joining a server to fighting: fewer accounts run at
+   * full speed at once, and there is one mouse. A team that does not get into the
+   * dungeon does not hold back the next.
+   */
   private async enterDungeons(teams: Team[], deps: TeamDeps): Promise<void> {
-    for (const team of teams) {
+    const used = new Set<string>();
+    for (const [index, team] of teams.entries()) {
+      await this.gather([team], deps, used);
       if (this.stopping) return;
+      const servers = serversOf(await deps.clients().catch((): OpenClient[] => []));
+      for (const id of team.userIds) if (servers.has(id)) used.add(servers.get(id)!);
       this.update(team.id, { status: "entering", error: null });
       try {
         await deps.enterDungeon(team.userIds);
         this.update(team.id, { status: "dungeon" });
+        if (index < teams.length - 1) await this.pause(NEXT_TEAM_WAIT_MS, deps);
       } catch (e) {
         if (this.stopping) return;
         this.update(team.id, { status: "dungeonFailed", error: String(e) });
@@ -229,6 +255,11 @@ export class TeamRunner {
         if (e === "focusLost" || e === "pythonMissing" || e === "unavailable") return;
       }
     }
+  }
+
+  private async pause(ms: number, deps: TeamDeps): Promise<void> {
+    const end = deps.now() + ms;
+    while (!this.stopping && deps.now() < end) await deps.sleep(1_000);
   }
 
   /** An early team may have lost an account while the later ones were joining. */
@@ -270,7 +301,8 @@ export class TeamRunner {
     if (this.settle(team, open)) return null;
 
     this.update(team.id, { attempt: this.progress(team.id).attempt + 1, error: null });
-    const anchor = pickAnchor(userIds, serversOf(open), own.avoid);
+    const anchor = await this.pickAnchorWithRoom(team, open, own, deps);
+    if (this.stopping) return null;
     let jobId = anchor?.jobId ?? "";
     let movers = userIds.filter((id) => !anchor?.joined.includes(id));
     // By server ID first; when that fails, by following the friend already there.
@@ -284,12 +316,14 @@ export class TeamRunner {
       const isOpen = (id: number) => open.some((client) => client.userId === id);
       if (!jobId || userIds.some(isOpen)) movers = [userIds.find((id) => !isOpen(id)) ?? userIds[0]];
       if (this.stopping) return null;
+      if (jobId) own.chosen.add(jobId);
     }
 
     this.update(team.id, { status: "joining", joined: anchor?.joined ?? [] });
     if (anchor) {
       const moved = await this.changeServers(team, movers, anchor, open, own, deps);
       if (this.stopping || moved === "interrupted") return null;
+      if (moved === "full") return this.attempt(team, own, deps);
       movers = movers.filter((id) => !moved.includes(id));
       if (movers.length === 0) {
         this.settle(team, await deps.clients());
@@ -312,20 +346,48 @@ export class TeamRunner {
       if (landed) {
         own.avoid.delete(landed);
         own.failures.delete(landed);
+        own.chosen.add(landed);
         return this.attempt(team, own, deps);
       }
     }
     if (!jobId) return error;
     if (!error) {
-      const failures = (own.failures.get(jobId) ?? 0) + 1;
-      own.failures.set(jobId, failures);
+      const failures = this.countFailure(jobId, own);
       const empty = !userIds.some((id) => servers.get(id) === jobId);
-      if (empty || failures >= TRIES_PER_SERVER) own.avoid.add(jobId);
+      if (empty || failures >= TRIES_PER_SERVER || (await this.looksFull(jobId, 1, own, deps))) own.avoid.add(jobId);
     }
     return error;
   }
 
-  /** Changes the server of the open windows, one at a time. Returns who got there. */
+  private countFailure(jobId: string, own: TeamMemory): number {
+    const failures = (own.failures.get(jobId) ?? 0) + 1;
+    own.failures.set(jobId, failures);
+    return failures;
+  }
+
+  /**
+   * After an account did not get in. A server this run picked is given up only when the list says it is full: with the team
+   * inside it is no longer among the emptiest ones.
+   */
+  private async looksFull(jobId: string, seats: number, own: TeamMemory, deps: TeamDeps): Promise<boolean> {
+    const room = await deps.room(jobId, seats).catch((): Room => "unknown");
+    return room === "full" || (room === "unlisted" && !own.chosen.has(jobId));
+  }
+
+  /** Where the team already is, if the others can fit there. Servers hold few players, so most are full. */
+  private async pickAnchorWithRoom(team: Team, open: OpenClient[], own: TeamMemory, deps: TeamDeps) {
+    for (;;) {
+      const anchor = pickAnchor(team.userIds, serversOf(open), own.avoid);
+      if (!anchor || this.stopping || own.chosen.has(anchor.jobId)) return anchor;
+      const missing = team.userIds.length - anchor.joined.length;
+      // One seat may be free in a server that is not listed: worth one try.
+      const room = await deps.room(anchor.jobId, missing).catch((): Room => "unknown");
+      if (room !== "full" && !(room === "unlisted" && missing > 1)) return anchor;
+      own.avoid.add(anchor.jobId);
+    }
+  }
+
+  /** Changes the server of the open windows, one at a time. Returns who got there; "full" = the team needs another server. */
   private async changeServers(
     team: Team,
     movers: number[],
@@ -333,7 +395,7 @@ export class TeamRunner {
     open: OpenClient[],
     own: TeamMemory,
     deps: TeamDeps
-  ): Promise<number[] | "interrupted"> {
+  ): Promise<number[] | "interrupted" | "full"> {
     const moved: number[] = [];
     for (const userId of movers) {
       if (own.reopen.has(userId) || !open.some((client) => client.userId === userId)) continue;
@@ -347,7 +409,16 @@ export class TeamRunner {
         own.reopen.add(userId);
         continue;
       }
-      if (await this.waitForSwitch(team, userId, anchor.jobId, deps)) moved.push(userId);
+      if (await this.waitForSwitch(team, userId, anchor.jobId, deps)) {
+        moved.push(userId);
+        continue;
+      }
+      if (this.stopping) return moved;
+      this.countFailure(anchor.jobId, own);
+      if (await this.looksFull(anchor.jobId, 1, own, deps)) {
+        own.avoid.add(anchor.jobId);
+        return "full";
+      }
     }
     return moved;
   }

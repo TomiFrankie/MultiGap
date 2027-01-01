@@ -20,7 +20,7 @@ import threading
 import time
 from pathlib import Path
 
-from client import STOP, Client, Interrupted, Reader, arrange_windows, roblox_windows
+from client import STOP, Client, Interrupted, Reader, arrange_windows, minimize_windows, minimized_windows, roblox_windows
 import screen
 
 TURN_SPEED = 105.0  # degrees per second of the arrow keys
@@ -149,6 +149,37 @@ def turn(client, degrees):
         time.sleep(0.12)
 
 
+def turn_and_look(client, degrees):
+    """A turn that is repeated when the view stayed the same: a game that is still loading misses the key."""
+    for attempt in range(4):
+        before = screen.scenery(client.shot())
+        turn(client, degrees)
+        end = time.monotonic() + 2  # a slow PC draws the turn late
+        while time.monotonic() < end:
+            time.sleep(0.2)
+            if not screen.same_scenery(before, screen.scenery(client.shot())):
+                return
+        if attempt < 3:
+            say("%s: the camera did not turn, trying again" % client.name)
+            time.sleep(1.5)
+
+
+def wait_until_loaded(client, seconds=20):
+    """Until the game's buttons show and the view stands still. Goes on after `seconds`: something may always move."""
+    end = time.monotonic() + seconds
+    before, still = None, 0
+    while time.monotonic() < end:
+        texts, image = read_game(client)
+        now = screen.scenery(image)
+        ready = screen.hud_visible(texts, image)
+        still = still + 1 if ready and before and screen.same_scenery(before, now) else 0
+        if still >= 2:
+            return
+        before = now
+        time.sleep(0.4)
+    say("%s: the view did not stand still, going on" % client.name)
+
+
 def load_bases():
     return json.loads(BASES_FILE.read_text(encoding="utf-8")) if BASES_FILE.exists() else {}
 
@@ -161,6 +192,7 @@ def reset_character(client):
     time.sleep(0.6)
     client.press("enter")
     time.sleep(6)
+    wait_until_loaded(client)
 
 
 def leave_base(client):
@@ -170,7 +202,7 @@ def leave_base(client):
     and its treadmill on the right. So: a right turn toward the shops, a few
     steps into the open lane, and a left turn; then nothing is in the way.
     """
-    turn(client, 90)
+    turn_and_look(client, 90)
     time.sleep(0.3)
     image = client.shot()
     region = (int(image.width * 0.15), 0, int(image.width * 0.78), int(image.height * 0.4))
@@ -185,14 +217,14 @@ def leave_base(client):
         turn(client, -extra)
     client.hold("w", STEPS_OUT)
     for _ in range(3):
-        turn(client, -90)
+        turn_and_look(client, -90)
         time.sleep(0.2)
         image = client.shot()
         pictures.append(image)
         if not screen.treadmill_ahead(client.texts(image), image):
             break
         say("%s: the treadmill is still ahead, stepping out further" % client.name)
-        turn(client, 90)
+        turn_and_look(client, 90)
         client.hold("w", STEPS_OUT / 2)
     return seen, base, pictures
 
@@ -713,7 +745,10 @@ def main():
         sys.exit("Failed: %s%s" % (reason, save_problem(reason)))
     finally:
         reader.close()
+    # Teams that went in earlier are minimized already: arranging brings them back.
+    away = minimized_windows() + [windows[name] for name in options.accounts]
     say("arranged %d of %d windows" % (arrange_windows(options.monitor), len(roblox_windows())))
+    say("minimized %d windows" % minimize_windows(away))
 
 
 if __name__ == "__main__":

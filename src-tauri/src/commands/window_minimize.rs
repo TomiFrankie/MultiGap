@@ -56,6 +56,27 @@ fn minimize_all_except(keep_user_ids: Vec<i64>) -> Result<MinimizeExceptResult, 
     }
 }
 
+/// Minimizes the open windows of these accounts, without bringing another one
+/// forward. Answers how many are minimized.
+#[tauri::command]
+fn minimize_clients(user_ids: Vec<i64>) -> Result<u32, String> {
+    #[cfg(target_os = "windows")]
+    {
+        let minimized = user_ids
+            .into_iter()
+            .filter_map(|user_id| platform::windows::tracker().get_pid(user_id))
+            .filter_map(platform::windows::find_main_window)
+            .filter(|hwnd| platform::windows::window_is_minimized(*hwnd) || platform::windows::minimize_window_quietly(*hwnd))
+            .count();
+        Ok(minimized as u32)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = user_ids;
+        Err("Minimizing windows is only supported on Windows.".to_string())
+    }
+}
+
 #[cfg(test)]
 mod window_minimize_tests {
     use super::*;

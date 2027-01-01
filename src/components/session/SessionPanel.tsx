@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { GROUP_DEFAULTS_KEY, memoryDefaultFor, reconnectDefaultFor } from "../../utils/groupDefaults";
 import { groupLabel } from "../../types";
 import {
@@ -10,6 +11,7 @@ import {
   Globe,
   Hourglass,
   Loader2,
+  Minimize2,
   Pause,
   Play,
   PowerOff,
@@ -787,6 +789,15 @@ export function SessionPanel({
     return <RunningState session={session} health={health} reconnecting={reconnectingIds.has(userId)} />;
   }
 
+  async function handleMinimize(userIds: number[]) {
+    setError(null);
+    try {
+      await invoke("minimize_clients", { userIds });
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
   // Barras de CPU e RAM das linhas: contra a conta mais pesada da lista (a
   // RAM, contra o limite quando há teto de memória), como o relatório da barra.
   const maxCpu = Math.max(0, ...runningIds.map((id) => store.clientUsage?.get(id)?.cpuPercent ?? 0));
@@ -1398,6 +1409,17 @@ export function SessionPanel({
                 />
               )}
               {cpuControl && memoryBulkIds.length > 0 && <CpuBulkChip userIds={memoryBulkIds} />}
+              {isWindows && (
+                <button
+                  type="button"
+                  onClick={() => void handleMinimize(selected)}
+                  title={t("Minimizes the Roblox windows of these accounts. The games keep running.")}
+                  className="sidebar-btn-sm !px-2 h-6 !py-0 ms-1 flex items-center gap-1"
+                >
+                  <Minimize2 size={12} strokeWidth={1.5} aria-hidden="true" />
+                  {t("Minimize")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleOpenAfkMode}

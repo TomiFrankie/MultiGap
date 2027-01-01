@@ -1234,6 +1234,7 @@ pub fn run() {
             account_window_shrunk,
             // commands/window_minimize.rs
             minimize_all_except,
+            minimize_clients,
             // commands/window_snapshot.rs
             window_snapshot,
             // commands/server_switch.rs

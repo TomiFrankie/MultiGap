@@ -167,7 +167,7 @@ const B17_FREE_COMMANDS: &[&str] = &[
     "next_account", "start_botting_mode", "stop_botting_mode", "get_botting_mode_status",
     "add_botting_accounts", "set_botting_player_accounts", "botting_account_action",
     "switch_server_in_window", "cancel_server_switch", "enter_dungeon", "cancel_dungeon_run", "choose_python", "cmd_kill_roblox", "focus_roblox_window", "list_display_monitors", "arrange_windows_grid",
-    "plan_window_grid", "run_window_checkup", "set_account_window_placement", "undo_window_arrange", "window_arrange_undo_available", "bring_all_windows_to_front", "set_account_window_shrunk", "account_window_shrunk", "minimize_all_except", "window_snapshot", "take_cli_command",
+    "plan_window_grid", "run_window_checkup", "set_account_window_placement", "undo_window_arrange", "window_arrange_undo_available", "bring_all_windows_to_front", "set_account_window_shrunk", "account_window_shrunk", "minimize_all_except", "minimize_clients", "window_snapshot", "take_cli_command",
     "cmd_kill_all_roblox", "get_running_instances", "get_unidentified_clients",
     "identify_external_client", "focus_client_window", "cmd_enable_multi_roblox",
     "cmd_disable_multi_roblox", "cmd_get_roblox_path", "cmd_apply_fps_unlock",

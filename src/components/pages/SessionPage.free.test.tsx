@@ -15,7 +15,7 @@ vi.mock("../../upgrade/edition", () => ({ IS_PRO_BUILD: false }));
 import { SessionPage } from "./SessionPage";
 import { makeAccount, makePlatformCapabilities, renderWithStore } from "../../test-utils/renderWithStore";
 import { resetPromptMocks } from "../../test-utils/promptMocks";
-import { resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
+import { invokeMock, resetTauriMocks, setInvokeMap } from "../../test-utils/tauriMocks";
 
 // Quem já tinha limites gravados na época do PRO: voltam a valer como estavam.
 const ACCOUNTS = [
@@ -80,6 +80,14 @@ describe("Session page in the free build — CPU control (free since 05/12/2026)
     await userEvent.click(screen.getByRole("checkbox", { name: "Select alpha" }));
     const bar = await screen.findByTestId("session-bulk-bar");
     expect(within(bar).getByRole("button", { name: /CPU for/ })).toBeInTheDocument();
+  });
+
+  it("minimizes the selected accounts from the selection bar", async () => {
+    renderFree();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select alpha" }));
+    const bar = await screen.findByTestId("session-bulk-bar");
+    await userEvent.click(within(bar).getByRole("button", { name: "Minimize" }));
+    expect(invokeMock).toHaveBeenCalledWith("minimize_clients", { userIds: [10] });
   });
 });
 
