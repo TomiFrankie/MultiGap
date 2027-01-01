@@ -33,6 +33,14 @@ describe("AnimePackPage", () => {
     expect(screen.getByText("Left out until you sign in again: user6")).toBeInTheDocument();
   });
 
+  it("the dungeon button runs the same teams with the dungeon as the goal", () => {
+    const run = vi.spyOn(animePackRunner, "run").mockResolvedValue();
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Enter dungeon" }));
+    expect(run.mock.calls[0][0].map((team) => team.userIds)).toEqual([[1, 2, 3], [4], [5]]);
+    expect(run.mock.calls[0][2]).toBe("dungeon");
+  });
+
   it("a group that is turned off stays out, also after reopening", () => {
     const run = vi.spyOn(animePackRunner, "run").mockResolvedValue();
     open();

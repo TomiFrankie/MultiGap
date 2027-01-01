@@ -1,6 +1,7 @@
 /**
  * Steal An Anime Pack: puts each team of up to three accounts in the same
- * server and keeps trying until every team is together (or Stop).
+ * server and keeps trying until every team is together (or Stop). With the goal
+ * "dungeon" each team then goes into the dungeon, one after the other.
  *
  * No React and no Tauri here: the page gives the runner its `TeamDeps`, and the
  * tests give it a fake game. Where an account is comes from Roblox's own log
@@ -8,6 +9,8 @@
  */
 
 export const ANIME_PACK_PLACE_ID = 133151378618377;
+/** Where the game sends a party that starts a dungeon. */
+export const ANIME_PACK_DUNGEON_PLACE_ID = 132820917432119;
 export const TEAM_SIZE = 3;
 
 /** How long an opened client may take to enter the game. */
@@ -38,6 +41,7 @@ export interface OpenClient {
   userId: number;
   jobId: string | null;
   challenge: boolean;
+  inDungeon?: boolean;
 }
 
 export interface QueueEntry {
@@ -60,12 +64,15 @@ export interface TeamDeps {
    * "clicked" = it asked to join; "interrupted" = the person used the PC meanwhile.
    */
   switchServer(userId: number, friendUserId: number): Promise<"clicked" | "interrupted" | "failed">;
+  /** Takes a team that is together into the dungeon, the first account leading. Rejects with the reason. */
+  enterDungeon(userIds: number[]): Promise<void>;
   cancel(userId: number): Promise<void>;
   now(): number;
   sleep(ms: number): Promise<void>;
 }
 
-export type TeamStatus = "waiting" | "finding" | "joining" | "challenge" | "retrying" | "together" | "stopped";
+export type TeamStatus = "waiting" | "finding" | "joining" | "challenge" | "retrying" | "together" | "entering" | "dungeon" | "dungeonFailed" | "stopped";
+export type RunGoal = "together" | "dungeon";
 
 export interface TeamProgress {
   team: Team;
@@ -119,6 +126,8 @@ interface TeamMemory {
 }
 
 const NO_SERVERS: ReadonlySet<string> = new Set();
+/** What a team keeps showing when the run is over. */
+const FINISHED: ReadonlySet<TeamStatus> = new Set(["together", "dungeon", "dungeonFailed"]);
 
 export class TeamRunner {
   private state: RunState = { running: false, teams: [] };
@@ -157,14 +166,15 @@ export class TeamRunner {
     }
   }
 
-  /** Runs until every team is together or `stop`. A second call while running does nothing. */
-  async run(teams: Team[], deps: TeamDeps): Promise<void> {
-    if (this.state.running || teams.length === 0) return;
+  /** Runs until every team reached the goal or `stop`. A second call while running does nothing. */
+  async run(chosen: Team[], deps: TeamDeps, goal: RunGoal = "together"): Promise<void> {
+    if (this.state.running || chosen.length === 0) return;
     this.stopping = false;
     this.publish({
       running: true,
-      teams: teams.map((team) => ({ team, status: "waiting", attempt: 0, joined: [], error: null })),
+      teams: chosen.map((team) => ({ team, status: "waiting", attempt: 0, joined: [], error: null })),
     });
+    const teams = goal === "dungeon" ? await this.leaveOutFighting(chosen, deps) : chosen;
     const memory = new Map<string, TeamMemory>(
       teams.map((team) => [team.id, { avoid: new Set(), failures: new Map(), misses: 0, interrupted: 0, reopen: new Set(), nextTryAt: 0 }])
     );
@@ -179,19 +189,48 @@ export class TeamRunner {
           await this.tryTeam(team, own, deps);
         }
         if (this.stopping) break;
-        if (this.state.teams.every((row) => row.status === "together") && (await this.stillTogether(deps))) break;
+        if (teams.every((team) => this.progress(team.id).status === "together") && (await this.stillTogether(teams, deps))) break;
         if (!tried) await deps.sleep(1_000);
       }
+      if (goal === "dungeon") await this.enterDungeons(teams, deps);
     } finally {
       this.publish({
         running: false,
-        teams: this.state.teams.map((row) => (row.status === "together" ? row : { ...row, status: "stopped" })),
+        teams: this.state.teams.map((row) => (FINISHED.has(row.status) ? row : { ...row, status: "stopped" })),
       });
     }
   }
 
+  /** A team that is already fighting stays where it is: gathering it again would end its run. */
+  private async leaveOutFighting(teams: Team[], deps: TeamDeps): Promise<Team[]> {
+    const open = await deps.clients().catch((): OpenClient[] => []);
+    const fighting = new Set(open.filter((client) => client.inDungeon).map((client) => client.userId));
+    return teams.filter((team) => {
+      if (!team.userIds.every((id) => fighting.has(id))) return true;
+      this.update(team.id, { status: "dungeon", joined: team.userIds });
+      return false;
+    });
+  }
+
+  /** One at a time: there is one mouse. A team that fails does not hold back the next. */
+  private async enterDungeons(teams: Team[], deps: TeamDeps): Promise<void> {
+    for (const team of teams) {
+      if (this.stopping) return;
+      this.update(team.id, { status: "entering", error: null });
+      try {
+        await deps.enterDungeon(team.userIds);
+        this.update(team.id, { status: "dungeon" });
+      } catch (e) {
+        if (this.stopping) return;
+        this.update(team.id, { status: "dungeonFailed", error: String(e) });
+        // The person took the mouse, or no team can go in: the others would end the same way.
+        if (e === "focusLost" || e === "pythonMissing" || e === "unavailable") return;
+      }
+    }
+  }
+
   /** An early team may have lost an account while the later ones were joining. */
-  private async stillTogether(deps: TeamDeps): Promise<boolean> {
+  private async stillTogether(teams: Team[], deps: TeamDeps): Promise<boolean> {
     let servers: Map<number, string>;
     try {
       servers = serversOf(await deps.clients());
@@ -199,7 +238,7 @@ export class TeamRunner {
       return true;
     }
     let all = true;
-    for (const { team } of this.state.teams) {
+    for (const team of teams) {
       const joined = pickAnchor(team.userIds, servers, NO_SERVERS)?.joined ?? [];
       if (joined.length === team.userIds.length) continue;
       all = false;

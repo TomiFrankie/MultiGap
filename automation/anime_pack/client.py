@@ -12,6 +12,7 @@ import os
 import struct
 import subprocess
 import tempfile
+import threading
 import time
 import zlib
 from ctypes import wintypes as w
@@ -49,6 +50,14 @@ KEYS = {"escape": 0x01, "1": 0x02, "2": 0x03, "3": 0x04, "w": 0x11, "e": 0x12, "
 
 class Interrupted(Exception):
     """The person took over the PC, or the window closed."""
+
+
+STOP = threading.Event()  # set by whoever started the script; the next look or input ends it
+
+
+def _check_stop():
+    if STOP.is_set():
+        raise Interrupted("asked to stop")
 
 
 class _Mouse(ctypes.Structure):
@@ -247,6 +256,7 @@ class Client:
         return user32.GetForegroundWindow() == self.hwnd.value
 
     def check(self):
+        _check_stop()
         if not user32.IsWindow(self.hwnd):
             raise Interrupted("%s closed" % self.name)
         if not self.is_front():
@@ -257,6 +267,7 @@ class Client:
     def front(self, maximize=True):
         """Brings the window forward, maximized (not full screen)."""
         for _ in range(6):
+            _check_stop()
             # A key no keyboard has: Windows lets the last program that sent input change the front window.
             event = _Input(type=1)
             event.event.key = _Key(0x87, 0, 2, 0, 0)
@@ -273,6 +284,7 @@ class Client:
 
     # ── seeing ──────────────────────────────────────────────────────────────
     def shot(self):
+        _check_stop()
         width, height = self.size()
         screen = user32.GetDC(None)
         memory = gdi32.CreateCompatibleDC(screen)

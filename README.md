@@ -17,7 +17,7 @@ To update later, click the arrow icon in MultiGap's title bar, or use **Settings
 - Its own name, app ID, installer code, data folder (`%LOCALAPPDATA%\MultiGap`) and startup entry, so it installs next to MultiAlt.
 - Updates come from this repository only: it never checks for, downloads or installs MultiAlt's updates.
 - The MultiAlt PRO pages, locked options, Discord links and news banner are removed.
-- A Steal An Anime Pack tab: one button puts your accounts in the game in teams of up to 3, each team in one server.
+- A Steal An Anime Pack tab: one button puts your accounts in the game in teams of up to 3, each team in one server. A second button also takes each team into a dungeon (needs Python 3.8 or newer).
 
 ## Build on Windows
 

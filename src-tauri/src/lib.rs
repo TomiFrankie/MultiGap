@@ -118,6 +118,7 @@ include!("commands/window_minimize.rs");
 // Foto da janela de uma conta (pré-visualização do AFK clicks e do editor de gravações).
 include!("commands/window_snapshot.rs");
 include!("commands/server_switch.rs");
+include!("commands/dungeon_run.rs");
 // Conferir as sessões de todas as contas sozinho, de tempos em tempos (as duas builds, ligado por padrão).
 include!("commands/session_watch.rs");
 // Avatares grátis: catálogo, avatares salvos e o lote (as duas builds desde 03/12/2026).
@@ -1238,6 +1239,9 @@ pub fn run() {
             // commands/server_switch.rs
             switch_server_in_window,
             cancel_server_switch,
+            // commands/dungeon_run.rs
+            enter_dungeon,
+            cancel_dungeon_run,
             // data/accounts/commands.rs
             data::accounts::add_account,
             data::accounts::apply_password_import,

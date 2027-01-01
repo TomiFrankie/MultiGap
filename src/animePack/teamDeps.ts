@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { LaunchQueuePayload } from "../types";
-import { ANIME_PACK_PLACE_ID, TeamRunner, type TeamDeps } from "./teamRunner";
+import { ANIME_PACK_DUNGEON_PLACE_ID, ANIME_PACK_PLACE_ID, TeamRunner, type TeamDeps } from "./teamRunner";
 
 /** The part of a `get_running_instances` row read here (snake_case, as the backend sends it). */
 interface RunningRow {
@@ -25,6 +25,7 @@ export const tauriTeamDeps: TeamDeps = {
       userId: row.user_id,
       jobId: row.joined?.place_id === ANIME_PACK_PLACE_ID ? row.joined.job_id : null,
       challenge: row.health?.challenge === true,
+      inDungeon: row.joined?.place_id === ANIME_PACK_DUNGEON_PLACE_ID,
     }));
   },
   async queue() {
@@ -62,7 +63,11 @@ export const tauriTeamDeps: TeamDeps = {
       return e === "focusLost" || e === "cancelled" ? "interrupted" : "failed";
     }
   },
+  async enterDungeon(userIds) {
+    await invoke("enter_dungeon", { userIds });
+  },
   async cancel(userId) {
+    await invoke("cancel_dungeon_run").catch(() => {});
     await invoke("cancel_server_switch").catch(() => {});
     await invoke("cancel_account_launch", { userId });
   },

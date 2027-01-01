@@ -14,11 +14,13 @@ It never buys anything: it clicks only the buttons named in this file.
 import argparse
 import difflib
 import json
+import os
 import sys
+import threading
 import time
 from pathlib import Path
 
-from client import Client, Interrupted, Reader, arrange_windows, roblox_windows
+from client import STOP, Client, Interrupted, Reader, arrange_windows, roblox_windows
 import screen
 
 TURN_SPEED = 105.0  # degrees per second of the arrow keys
@@ -494,16 +496,34 @@ def enter_together(leader, members, menu, dungeon):
     wait_for_dungeon(leader)
 
 
+def stop_with_the_app():
+    """MultiGap keeps our input open for as long as it wants us to go on."""
+    def wait():
+        # Not sys.stdin: a thread still waiting in it can crash Python when the script ends.
+        while os.read(0, 1024):
+            pass
+        STOP.set()
+
+    threading.Thread(target=wait, daemon=True).start()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Takes one team into a dungeon of Steal An Anime Pack.")
     parser.add_argument("accounts", nargs="+", metavar="ACCOUNT", help="the leader first, then up to two members")
     parser.add_argument("--dungeon", default="Ghoul's Playground")
     parser.add_argument("--menu", choices=("dungeons", "raids"), default="dungeons")
     parser.add_argument("--monitor", type=int, default=1, help="where the windows go at the end, 1 = leftmost")
+    parser.add_argument("--windows", help="window handles of the accounts, in the same order, with commas")
+    parser.add_argument("--from-app", action="store_true", help="stop when the standard input closes")
     options = parser.parse_args()
+    if options.from_app:
+        stop_with_the_app()
     if len(options.accounts) > 3:
         parser.error("a team has at most 3 accounts")
-    windows = roblox_windows()
+    if options.windows:
+        windows = dict(zip(options.accounts, map(int, options.windows.split(","))))
+    else:
+        windows = roblox_windows()
     missing = [name for name in options.accounts if name not in windows]
     if missing:
         sys.exit("Not open: %s" % ", ".join(missing))

@@ -9,6 +9,9 @@ function fakeGame(options: {
   start?: Record<number, string>;
   failWith?: (userId: number, nth: number) => string | null;
   onSleep?: (now: number) => void;
+  /** Rejects with what it returns; `null` = the team got in. */
+  onDungeon?: (userIds: number[]) => string | null;
+  fighting?: number[];
   /** What a change of server in the open window answers; it works unless this says otherwise. */
   onSwitch?: (userId: number, nth: number) => "clicked" | "interrupted" | "failed" | "lost";
 }) {
@@ -19,11 +22,17 @@ function fakeGame(options: {
   const closed: number[] = [];
   const switched: [number, number][] = [];
   const cancelled: number[] = [];
+  const dungeons: number[][] = [];
   const asked: string[][] = [];
   const nth = new Map<number, number>();
   const free = [...(options.free ?? [])];
   const deps: TeamDeps = {
-    clients: async () => [...open].map(([userId, jobId]): OpenClient => ({ userId, jobId, challenge: false })),
+    clients: async () => [...open].map(([userId, jobId]): OpenClient => ({
+      userId,
+      jobId,
+      challenge: false,
+      inDungeon: options.fighting?.includes(userId) ?? false,
+    })),
     queue: async () => [...queue.values()],
     findServer: async (_seats, avoid) => {
       asked.push([...avoid]);
@@ -49,6 +58,11 @@ function fakeGame(options: {
       if (answer === "clicked") open.set(userId, open.get(friendUserId) ?? null);
       return answer === "lost" ? "clicked" : answer;
     },
+    enterDungeon: async (userIds) => {
+      dungeons.push(userIds);
+      const error = options.onDungeon?.(userIds) ?? null;
+      if (error) throw error;
+    },
     cancel: async (userId) => void cancelled.push(userId),
     now: () => now,
     sleep: async (ms) => {
@@ -57,7 +71,7 @@ function fakeGame(options: {
       options.onSleep?.(now);
     },
   };
-  return { deps, launches, closed, switched, cancelled, asked, open, now: () => now };
+  return { deps, launches, closed, switched, cancelled, dungeons, asked, open, now: () => now };
 }
 
 const team = (...userIds: number[]): Team => ({ id: userIds.join("-"), group: "G", userIds });
@@ -80,6 +94,41 @@ describe("pickAnchor", () => {
     expect(pickAnchor([1, 2, 3], servers, new Set())).toEqual({ jobId: "y", memberId: 2, joined: [2, 3] });
     expect(pickAnchor([1, 2, 3], servers, new Set(["y"]))?.jobId).toBe("x");
     expect(pickAnchor([1], new Map(), new Set())).toBeNull();
+  });
+});
+
+describe("TeamRunner, dungeon", () => {
+  const statuses = (runner: TeamRunner) => runner.getState().teams.map((row) => row.status);
+  const start = { 1: "a", 2: "a", 3: "b", 4: "b" };
+
+  it("gathers every team, then takes them in one by one, and only when asked", async () => {
+    const game = fakeGame({ start });
+    const runner = new TeamRunner();
+    await runner.run([team(1, 2), team(3, 4)], game.deps);
+    expect(game.dungeons).toEqual([]);
+    await runner.run([team(1, 2), team(3, 4)], game.deps, "dungeon");
+    expect(game.dungeons).toEqual([[1, 2], [3, 4]]);
+    expect(statuses(runner)).toEqual(["dungeon", "dungeon"]);
+  });
+
+  it("a team that fails does not hold back the next, but the person taking the mouse ends the run", async () => {
+    const failing = (error: string) => fakeGame({ start, onDungeon: (ids) => (ids[0] === 1 ? error : null) });
+    const runner = new TeamRunner();
+    await runner.run([team(1, 2), team(3, 4)], failing("no party").deps, "dungeon");
+    expect(statuses(runner)).toEqual(["dungeonFailed", "dungeon"]);
+    expect(runner.getState().teams[0].error).toBe("no party");
+    const taken = failing("focusLost");
+    await runner.run([team(1, 2), team(3, 4)], taken.deps, "dungeon");
+    expect(taken.dungeons).toEqual([[1, 2]]);
+    expect(statuses(runner)).toEqual(["dungeonFailed", "together"]);
+  });
+
+  it("leaves a team that is already fighting alone", async () => {
+    const game = fakeGame({ start, fighting: [1, 2] });
+    const runner = new TeamRunner();
+    await runner.run([team(1, 2), team(3, 4)], game.deps, "dungeon");
+    expect(game.dungeons).toEqual([[3, 4]]);
+    expect(statuses(runner)).toEqual(["dungeon", "dungeon"]);
   });
 });
 

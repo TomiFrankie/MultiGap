@@ -220,6 +220,8 @@ pub const OTHER_DATA_NAMES: &[&str] = &[
     "problem-reports",
     // Modpacks da pessoa (commands/mods.rs, 06/12/2026).
     "Mods",
+    // The dungeon script of Steal An Anime Pack (commands/dungeon_run.rs).
+    "animePack",
     SETTINGS_RESTORE_JOURNAL,
     SETTINGS_RESTORE_BACKUP,
 ];

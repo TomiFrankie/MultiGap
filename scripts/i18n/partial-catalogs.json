@@ -214,7 +214,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -526,7 +535,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "minutes",
@@ -816,7 +834,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -1069,7 +1096,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -1330,7 +1366,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -1630,7 +1675,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -1885,7 +1939,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -2137,7 +2200,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -2394,7 +2466,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -2658,7 +2739,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -2969,7 +3059,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Alert",
@@ -3243,7 +3342,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -3501,7 +3609,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -3764,7 +3881,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -4021,7 +4147,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "RAM",
@@ -4287,7 +4422,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Auto clicker",
@@ -4890,7 +5034,16 @@
    "Not together yet. Trying again soon.",
    "Together in one server",
    "Team {{number}}",
-   "Attempt {{count}}"
+   "Attempt {{count}}",
+   "Enter dungeon",
+   "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.",
+   "Going into the dungeon",
+   "In the dungeon",
+   "Did not get into the dungeon",
+   "Python was not found. Install Python 3.8 or newer from python.org and try again.",
+   "Stopped because another window came to the front.",
+   "The Roblox window of an account was not found.",
+   "It took too long."
   ],
   "identicalToEnglish": [
    "Fluid Warp",

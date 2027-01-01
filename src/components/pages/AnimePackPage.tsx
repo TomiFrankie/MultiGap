@@ -1,7 +1,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { Check, LoaderCircle, Play, Square } from "lucide-react";
+import { Check, LoaderCircle, Play, Square, Swords } from "lucide-react";
 import { animePackRunner, tauriTeamDeps } from "../../animePack/teamDeps";
-import { buildTeams, type Team, type TeamProgress, type TeamStatus } from "../../animePack/teamRunner";
+import { buildTeams, type Team, type RunGoal, type TeamProgress, type TeamStatus } from "../../animePack/teamRunner";
 import { useTr } from "../../i18n/text";
 import { useStore } from "../../store";
 import { orderGroupKeys, parseGroupName, parseGroupOrder, type Account } from "../../types";
@@ -25,7 +25,7 @@ function readSkipped(): Set<string> {
 
 const canPlay = (account: Account) => account.Valid && account.HasCookie;
 
-/** The "Steal An Anime Pack" tab: one button that puts every team in its own server, together. */
+/** The "Steal An Anime Pack" tab: puts every team in its own server, together, and takes it into the dungeon. */
 export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: () => void }) {
   const t = useTr();
   const store = useStore();
@@ -67,6 +67,8 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
     }
   };
 
+  const start = (goal: RunGoal) => void animePackRunner.run(chosen, tauriTeamDeps, goal);
+
   const stop = async () => {
     setStopping(true);
     await animePackRunner.stop(tauriTeamDeps);
@@ -87,14 +89,16 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
             {t("Stop")}
           </Button>
         ) : (
-          <Button
-            variant="brand"
-            disabled={multiRobloxOff || chosen.length === 0}
-            onClick={() => void animePackRunner.run(chosen, tauriTeamDeps)}
-          >
-            <Play size={14} aria-hidden="true" />
-            {t("Join together")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" disabled={multiRobloxOff || chosen.length === 0} onClick={() => start("together")}>
+              <Play size={14} aria-hidden="true" />
+              {t("Join together")}
+            </Button>
+            <Button variant="brand" disabled={multiRobloxOff || chosen.length === 0} onClick={() => start("dungeon")}>
+              <Swords size={14} aria-hidden="true" />
+              {t("Enter dungeon")}
+            </Button>
+          </div>
         )
       }
     >
@@ -109,6 +113,9 @@ export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: (
         ) : null}
         <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
           {t("Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else changes server in its open window: MultiGap uses your mouse and keyboard for a few seconds. If that does not work, the account is closed and opened again.")}
+        </p>
+        <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
+          {t("Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.")}
         </p>
         {groups.length === 0 ? <p className="text-[13px]">{t("Add accounts first.")}</p> : null}
         {groups.map((group) => {
@@ -163,7 +170,16 @@ function TeamRow({
     challenge: t("Confirm that you are human in the Roblox window"),
     retrying: t("Not together yet. Trying again soon."),
     together: t("Together in one server"),
+    entering: t("Going into the dungeon"),
+    dungeon: t("In the dungeon"),
+    dungeonFailed: t("Did not get into the dungeon"),
     stopped: t("Stopped"),
+  };
+  const dungeonErrors: Record<string, string> = {
+    pythonMissing: t("Python was not found. Install Python 3.8 or newer from python.org and try again."),
+    focusLost: t("Stopped because another window came to the front."),
+    noWindow: t("The Roblox window of an account was not found."),
+    timedOut: t("It took too long."),
   };
   return (
     <li className="rounded-md bg-[color-mix(in_srgb,var(--panel-fg)_4%,transparent)] px-3 py-2 text-[13px]">
@@ -189,7 +205,7 @@ function TeamRow({
           );
         })}
       </ul>
-      {progress?.error ? <p className="mt-1 break-words text-[12px] text-[var(--status-invalid-ink)]">{launchErrorText(progress.error, t)}</p> : null}
+      {progress?.error ? <p className="mt-1 break-words text-[12px] text-[var(--status-invalid-ink)]">{dungeonErrors[progress.error] ?? launchErrorText(progress.error, t)}</p> : null}
     </li>
   );
 }

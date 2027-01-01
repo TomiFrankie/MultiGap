@@ -5898,5 +5898,14 @@
   "Not together yet. Trying again soon.": "Ainda não estão juntas. Nova tentativa em breve.",
   "Together in one server": "Juntas em um servidor",
   "Team {{number}}": "Time {{number}}",
-  "Attempt {{count}}": "Tentativa {{count}}"
+  "Attempt {{count}}": "Tentativa {{count}}",
+  "Enter dungeon": "Entrar na masmorra",
+  "Enter dungeon also takes each team into Ghoul's Playground: the first account leads and invites the others, then the windows are arranged. It uses your mouse and keyboard for a few minutes; click any other window to stop it. Needs Python 3.8 or newer.": "Entrar na masmorra também leva cada equipe para Ghoul's Playground: a primeira conta lidera e convida as outras, e depois as janelas são organizadas. Usa seu mouse e teclado por alguns minutos; clique em qualquer outra janela para parar. Precisa do Python 3.8 ou mais novo.",
+  "Going into the dungeon": "Entrando na masmorra",
+  "In the dungeon": "Na masmorra",
+  "Did not get into the dungeon": "Não entrou na masmorra",
+  "Python was not found. Install Python 3.8 or newer from python.org and try again.": "O Python não foi encontrado. Instale o Python 3.8 ou mais novo pelo python.org e tente de novo.",
+  "Stopped because another window came to the front.": "Parou porque outra janela veio para a frente.",
+  "The Roblox window of an account was not found.": "A janela do Roblox de uma conta não foi encontrada.",
+  "It took too long.": "Demorou demais."
 }
