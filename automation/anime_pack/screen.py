@@ -35,6 +35,12 @@ def is_row_of(seen, name):
     return any(same_name(seen, name + button) for button in ("Invite", "Sent", "Friend"))
 
 
+def names_include(seen, name):
+    """`name` is in the text as whole words: names that stand close together are read as one line."""
+    words = [word for word in re.split(r"[^\w]+", seen) if word]
+    return any(same_name("".join(words[first:last]), name) for first in range(len(words)) for last in range(first + 1, len(words) + 1))
+
+
 def readable(names):
     """The names that the recognizer can read: letters of other alphabets and emoji leave nothing to compare."""
     return [name for name in names if len(plain(name)) >= 2]

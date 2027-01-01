@@ -163,7 +163,7 @@ def reset_character(client):
 
 
 def leave_base(client):
-    """Out of the base and facing the portal. Returns (landmarks, name of the base or `None`).
+    """Out of the base and facing the portal. Returns (landmarks, name of the base or `None`, pictures after the turns).
 
     Every base is built the same: an account appears with its pen on the left
     and its treadmill on the right. So: a right turn toward the shops, a few
@@ -175,6 +175,7 @@ def leave_base(client):
     region = (int(image.width * 0.15), 0, int(image.width * 0.78), int(image.height * 0.4))
     seen = screen.landmarks(client.texts(image, region, 2) + client.texts(image, region, 3))
     base = screen.recognize_base(seen, load_bases(), image.width)
+    pictures = [image]
     say("%s: %s, signs %s" % (client.name, "base %s" % base if base else "a base not seen before", seen))
     # The signs also tell how far the turn really went: at a low frame rate a key is held a little longer or shorter.
     extra = screen.turned_too_far(seen, load_bases()[base]["landmarks"], image) if base else 0.0
@@ -186,18 +187,19 @@ def leave_base(client):
         turn(client, -90)
         time.sleep(0.2)
         image = client.shot()
+        pictures.append(image)
         if not screen.treadmill_ahead(client.texts(image), image):
             break
         say("%s: the treadmill is still ahead, stepping out further" % client.name)
         turn(client, 90)
         client.hold("w", STEPS_OUT / 2)
-    return seen, base
+    return seen, base, pictures
 
 
 def go_to_portal(client):
     """From the base where the account appeared to the portal's menu."""
     reset_character(client)
-    seen, base = leave_base(client)
+    seen, base, pictures = leave_base(client)
     heading = load_bases()[base]["heading"] if base else USUAL_HEADING
     started = time.monotonic()
     result = walk_to_portal(client, None, heading, 15)
@@ -206,6 +208,7 @@ def go_to_portal(client):
         say("%s: %.1f seconds from the base" % (client.name, seconds))
         return seen, base, seconds
     say("%s: the saved way did not work (%s), searching" % (client.name, result))
+    save_route(pictures)
     run_to_portal(client)
     return seen, base, None
 
@@ -467,7 +470,7 @@ def in_party(client, texts, names):
     names = screen.readable(names)
 
     def shown(texts):
-        return any(any(screen.same_name(t.text, name) for name in names) and t.x < width * 0.47 and t.y > height * 0.54 for t in texts)
+        return any(any(screen.names_include(t.text, name) for name in names) and t.x < width * 0.47 and t.y > height * 0.54 for t in texts)
 
     # Enlarged if it is not there: the names are small.
     return shown(texts) or shown(client.texts(None, (0, int(height * 0.54), int(width * 0.47), int(height * 0.2)), 2))
@@ -581,10 +584,11 @@ def start(leader, members):
     size = len(members) + 1
 
     def ready(texts, _image):
-        if screen.containing(texts, "PICKIN") or not all(in_party(leader, texts, m.names) for m in members):
+        if screen.containing(texts, "PICKIN"):
             return None
+        # The button itself counts who is in: "Start (3/3)".
         wanted = screen.containing(texts, "Start %d3" % size if members else "Start Solo")
-        if wanted or not members:
+        if wanted or not all(in_party(leader, texts, m.names) for m in members):
             return wanted
         # Everyone is in: the count on the button may be misread.
         return next((t for t in texts if screen.plain(t.text).startswith("start") and "solo" not in screen.plain(t.text) and t.x > leader.size()[0] / 2), None)
@@ -633,6 +637,15 @@ def enter_together(leader, members, menu, dungeon):
         invite(leader, member)
     start(leader, members)
     wait_for_dungeon(leader)
+
+
+def save_route(pictures):
+    """What the account saw after each turn out of the base, to find out why the saved way missed the portal."""
+    for number, image in enumerate(pictures, 1):
+        try:
+            image.save(Path(__file__).with_name("last-route-%d.png" % number))
+        except OSError:
+            return
 
 
 def save_problem(reason):
