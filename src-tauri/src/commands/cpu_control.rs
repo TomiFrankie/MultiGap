@@ -165,20 +165,21 @@ fn effective_cpu_control(
 
 /// Where the game sends a party that starts a dungeon (also in teamRunner.ts).
 const ANIME_PACK_DUNGEON_PLACE_ID: i64 = 132_820_917_432_119;
-/// Account field: about how many FPS it gets in the dungeon. Empty = 1.
+/// Account field: about how many FPS it gets in the dungeon. Empty = 10.
 const DUNGEON_FPS_FIELD: &str = "DungeonFps";
 /// The dungeon loads at full speed first.
 const DUNGEON_LOADING_MS: i64 = 30_000;
 
 /// Cores that give about that many FPS, measured on a real client in the
 /// dungeon (30 FPS without a limit). The dungeon runs on Roblox's server and
-/// goes on meanwhile. `None` = full speed.
+/// goes on meanwhile. `None` = full speed. Nothing near 1 FPS: Roblox stops the
+/// game's scripts when one runs too long, and accounts at 0.18 cores lost the
+/// connection after 15 minutes (1/1/2027).
 fn dungeon_cores(field: Option<&str>) -> Option<f64> {
     match field.unwrap_or_default().trim().to_ascii_lowercase().as_str() {
         "full" => None,
         "20" => Some(0.52),
-        "10" => Some(0.4),
-        _ => Some(0.18),
+        _ => Some(0.4),
     }
 }
 
@@ -1128,10 +1129,10 @@ mod cpu_control_tests {
     const AFTER_GRACE: i64 = START + CPU_STARTUP_GRACE_MS;
 
     #[test]
-    fn an_account_in_the_dungeon_gets_about_one_fps_unless_it_has_its_own_choice() {
+    fn an_account_in_the_dungeon_gets_about_ten_fps_unless_it_has_its_own_choice() {
         let of = |field| dungeon_control(field, CpuControl::Weight(1), 16);
-        assert_eq!(of(None), CpuControl::Cap(113));
-        assert_eq!(of(Some("garbage")), CpuControl::Cap(113));
+        assert_eq!(of(None), CpuControl::Cap(250));
+        assert_eq!(of(Some("1")), CpuControl::Cap(250), "1 FPS lost the connection");
         assert_eq!(of(Some("10")), CpuControl::Cap(250));
         assert_eq!(of(Some("20")), CpuControl::Cap(325));
         assert_eq!(of(Some("full")), CpuControl::Weight(1), "full speed keeps the account's usual control");

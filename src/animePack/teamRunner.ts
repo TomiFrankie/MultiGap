@@ -11,6 +11,8 @@
 export const ANIME_PACK_PLACE_ID = 133151378618377;
 /** Where the game sends a party that starts a dungeon. */
 export const ANIME_PACK_DUNGEON_PLACE_ID = 132820917432119;
+/** In the game itself or in its dungeon. */
+export const isAnimePackPlace = (placeId: number | undefined) => placeId === ANIME_PACK_PLACE_ID || placeId === ANIME_PACK_DUNGEON_PLACE_ID;
 export const TEAM_SIZE = 3;
 
 /** How long an opened client may take to enter the game. */

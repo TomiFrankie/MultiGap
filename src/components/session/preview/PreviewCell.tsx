@@ -16,6 +16,7 @@ import { usageText } from "../../accounts/AccountUsage";
 import { AccountAvatar } from "../../accounts/AccountAvatar";
 import { Tooltip } from "../../ui/Tooltip";
 import { RowActionsMenu } from "../RowActionsMenu";
+import { DungeonFpsChip } from "../DungeonFpsChip";
 import { OptimizationsBadge } from "../OptimizationsBadge";
 import type { Account, CurrentSession } from "../../../types";
 import type { PreviewCellState } from "./useSessionPreview";
@@ -155,7 +156,8 @@ export function PreviewCell({
             {name}
           </span>
           {game && <span className="sp-game truncate">{game}</span>}
-          <span className="ms-auto inline-flex shrink-0 items-center">
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1">
+            <DungeonFpsChip userId={userId} name={name} placeId={session?.placeId} />
             <RowActionsMenu
               name={name}
               closeArmed={armed}

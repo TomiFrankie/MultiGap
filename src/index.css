@@ -19235,7 +19235,7 @@ button.sx-count:disabled .sx-count-num {
   display: grid;
   grid-template-columns:
     1.5rem minmax(10rem, 1fr) 9.5rem minmax(5rem, 1fr) 4.75rem 8rem
-    11rem 5rem 1.75rem;
+    11rem 7.5rem 1.75rem;
   grid-template-areas: "sel who state where time cpu ram chips menu";
   align-items: center;
   column-gap: 14px;
@@ -19468,6 +19468,10 @@ button.sx-count:disabled .sx-count-num {
   justify-content: center;
   padding-inline: 0;
 }
+.sx-c-chips > button[data-testid="dungeon-fps-chip"] {
+  width: auto;
+  padding-inline: 5px;
+}
 .sx-c-chips > button[aria-haspopup="menu"]:not([data-tone="warn"]) {
   border-color: transparent;
   background: color-mix(in srgb, var(--ink) 5%, transparent);
@@ -19494,7 +19498,7 @@ button.sx-count:disabled .sx-count-num {
   .sx-row {
     grid-template-columns:
       1.5rem minmax(7rem, 1fr) 8.25rem minmax(0, 0.7fr) 3.75rem 6.5rem
-      9.75rem 4.75rem 1.75rem;
+      9.75rem 7.25rem 1.75rem;
     column-gap: 8px;
   }
   /* Na janela padrão (1100 px) cada pixel conta: barras mais curtas e a

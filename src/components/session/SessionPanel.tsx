@@ -35,6 +35,7 @@ import { TruncatedName } from "./TruncatedName";
 import { MemoryBulkChip, MemoryChip, type MemoryLimitValue } from "./MemoryLimitControl";
 // Controle de CPU: grátis nas duas builds desde 05/12/2026.
 import { CpuBulkChip, CpuChip } from "./CpuControl";
+import { DungeonFpsChip } from "./DungeonFpsChip";
 import { MEMORY_LIMIT_SETTING, fieldsWithMemoryLimit, memoryLimitChoice } from "../../utils/memoryLimit";
 import {
   autoReconnectLabel,
@@ -906,6 +907,7 @@ export function SessionPanel({
               <span className="sr-only">{t("No Anti-AFK")}</span>
             </span>
           )}
+          {cpuControl && <DungeonFpsChip userId={userId} name={name} placeId={session?.placeId} />}
           {showCpu && <CpuChip userId={userId} name={name} cpu={store.clientCpu?.get(userId)} compact />}
           {choice && (
             <ReconnectChip

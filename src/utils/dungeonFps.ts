@@ -4,9 +4,9 @@
  * Roblox reads its own FPS limit only when it starts, so MultiGap limits the CPU.
  */
 export const DUNGEON_FPS_FIELD = "DungeonFps";
-export const DUNGEON_FPS_CHOICES = ["1", "10", "20", "full"] as const;
+export const DUNGEON_FPS_CHOICES = ["full", "20", "10"] as const;
 export type DungeonFps = (typeof DUNGEON_FPS_CHOICES)[number];
-const USUAL: DungeonFps = "1";
+const USUAL: DungeonFps = "10";
 
 export function dungeonFpsOf(fields: Record<string, string> | undefined): DungeonFps {
   const saved = fields?.[DUNGEON_FPS_FIELD]?.trim().toLowerCase();
