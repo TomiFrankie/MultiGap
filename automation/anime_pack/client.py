@@ -352,6 +352,31 @@ class Client:
         time.sleep(0.06)
         _mouse(4)
 
+    def glide_click(self, x, y):
+        """A click for buttons that miss a plain one: the cursor travels onto the button, as a hand would move it.
+
+        The game notices the cursor only when it moves. Coming from outside each
+        time makes the button see it arrive, also when it was already on top.
+        """
+        self.check()
+        point = w.POINT(int(x), int(y))
+        user32.ClientToScreen(self.hwnd, ctypes.byref(point))
+        if user32.GetAncestor(user32.WindowFromPoint(point), 2) != self.hwnd.value:
+            raise Interrupted("another window covers %s" % self.name)
+        for away in range(150, -1, -15):
+            self.check()
+            user32.SetCursorPos(point.x - away, point.y - away // 2)
+            # SetCursorPos alone is not always seen by the game; a real movement is.
+            _mouse(1, 1, 0)
+            time.sleep(0.02)
+            _mouse(1, -1, 0)
+            time.sleep(0.02)
+        time.sleep(0.15)
+        self.check()
+        _mouse(2)
+        time.sleep(0.1)
+        _mouse(4)
+
     def scroll(self, x, y, notches):
         """Turns the mouse wheel over (x, y); negative = down."""
         self.check()

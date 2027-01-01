@@ -25,6 +25,8 @@ import screen
 
 TURN_SPEED = 105.0  # degrees per second of the arrow keys
 INVITE_X = 1545 / 1920  # column of the Invite buttons
+# The list of players to invite, as parts of the window: about four rows show at a time.
+INVITE_LIST = (0.62, 0.33, 0.855, 0.695)
 STARTED = time.monotonic()
 
 # The learned bases: where the signs are after turning toward the shops, which
@@ -404,21 +406,75 @@ def accept_invite(member, leader):
 
     A trade request in the way is declined.
     """
-    for _ in range(5):
+    def look_for_it(seconds):
         def look(texts, _image):
             trade = screen.find_trade_decline(texts)
             return trade or screen.find_invite_accept(texts, leader.name) or screen.find(texts, "Continue")
 
         try:
-            accept = wait_for(member, "the invite", look, 6)
+            return wait_for(member, "the invite", look, seconds)
         except Failed:
+            return None
+
+    accept = look_for_it(6)
+    for attempt in range(1, 6):
+        # Where it is once it stopped sliding in.
+        for _ in range(8):
+            if accept is None or screen.plain(accept.text) == "continue":
+                break
+            time.sleep(0.15)
+            before, accept = accept, look_for_it(2)
+            if accept and accept.text == before.text and abs(accept.x - before.x) < 4 and abs(accept.y - before.y) < 4:
+                break
+        if accept is None:
             return False
         if screen.plain(accept.text) == "continue":
             return True
-        time.sleep(0.3)
-        member.click(accept.x, accept.y)
+        say("%s: clicking %s (%d)" % (member.name, accept.text, attempt))
+        # Another part of the button each time.
+        member.glide_click(accept.x + (0, 20, -20, 30, -30)[attempt - 1], accept.y)
         time.sleep(0.8)
-    return False
+        accept = look_for_it(6)
+    return accept is not None and screen.plain(accept.text) == "continue"
+
+
+def read_invite_list(leader):
+    image = leader.shot()
+    left, top, right, bottom = INVITE_LIST
+    region = (int(image.width * left), int(image.height * top), int(image.width * (right - left)), int(image.height * (bottom - top)))
+    # The larger reading too: small names are misread now and then.
+    texts = leader.texts(image, region, 1) + leader.texts(image, region, 2)
+    return [t for t in texts if region[1] + 8 < t.y < region[1] + region[3] - 8]
+
+
+def find_invite_row(leader, name):
+    """The row of `name` in the invite list, scrolling through all of it if needed. `None` = not there."""
+    def row_in(texts):
+        return next((t for t in texts if screen.is_row_of(t.text, name)), None)
+
+    def seen_in(texts):
+        return sorted((screen.plain(t.text), round(t.y / 12)) for t in texts)
+
+    row = row_in(read_invite_list(leader))
+    if row:
+        return row
+    width, height = leader.size()
+    x, y = width * (INVITE_LIST[0] + INVITE_LIST[2]) / 2, height * (INVITE_LIST[1] + INVITE_LIST[3]) / 2
+    say("%s: %s is not in view, scrolling the list" % (leader.name, name))
+    for notches in (5, -1):  # to the top, then down a little at a time
+        before = None
+        for _ in range(60):
+            texts = read_invite_list(leader)
+            if row_in(texts):
+                # Read again once the list stands still: the click goes where the row is now.
+                time.sleep(0.3)
+                return row_in(read_invite_list(leader)) or row_in(texts)
+            if seen_in(texts) == before:
+                break  # the end of the list
+            before = seen_in(texts)
+            leader.scroll(x, y, notches)
+            time.sleep(0.5)
+    return None
 
 
 def invite(leader, member, tries=4):
@@ -427,7 +483,7 @@ def invite(leader, member, tries=4):
         texts = wait_for(leader, "the party lobby", lambda t, _: screen.containing(t, "Invite Friends") and t, 10)
         if in_party(texts, member.name):
             return
-        row = next((t for t in texts if screen.starts_with_name(t.text, member.name) and t.x > 1000), None)
+        row = find_invite_row(leader, member.name)
         if row is None:
             time.sleep(1)
             continue
@@ -445,7 +501,7 @@ def invite(leader, member, tries=4):
         wait_for(member, "the lobby", lambda t, _: screen.containing(t, "Waiting for the leader"), 10)
         say("%s: ready" % member.name)
         return
-    raise Failed("%s did not get into the party" % member.name)
+    raise Failed("%s did not get into the party: check that it is in the same server" % member.name)
 
 
 def start(leader, members):

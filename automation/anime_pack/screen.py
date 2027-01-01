@@ -26,6 +26,14 @@ def starts_with_name(seen, name):
     return plain(seen).translate(LOOK_ALIKES).startswith(plain(name).translate(LOOK_ALIKES))
 
 
+def is_row_of(seen, name):
+    """A row of the invite list: the name, alone or with its button ("Ann Invite"); never "Ann2" for "Ann"."""
+    words = re.split(r"[^\w]+", seen)
+    if any(same_name("".join(words[:count]), name) for count in range(1, len(words) + 1)):
+        return True
+    return any(same_name(seen, name + button) for button in ("Invite", "Sent", "Friend"))
+
+
 def find(texts, *wanted):
     """The first text that is exactly one of `wanted` (ignoring case and signs)."""
     wanted = [plain(text) for text in wanted]
