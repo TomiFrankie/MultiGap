@@ -5885,5 +5885,18 @@
   "Check {{count}} more account(s)": "Verificar mais {{count}} conta(s)",
   "One join check per account, at most 5 per click.": "Uma verificação de entrada por conta, no máximo 5 por clique.",
   "Left for the next click: click Refresh cookies again": "Ficou para o próximo clique: clique em Atualizar cookies de novo",
-  "{{count}} account(s) were left for the next click (at most {{max}} per click).": "{{count}} conta(s) ficaram para o próximo clique (no máximo {{max}} por clique)."
+  "{{count}} account(s) were left for the next click (at most {{max}} per click).": "{{count}} conta(s) ficaram para o próximo clique (no máximo {{max}} por clique).",
+  "Steal An Anime Pack": "Steal An Anime Pack",
+  "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.": "Coloca cada time de até 3 contas no mesmo servidor e continua tentando até ficarem juntas.",
+  "Join together": "Entrar juntas",
+  "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.": "O Multi Roblox está desligado. Ligue em Configurações para abrir várias contas ao mesmo tempo.",
+  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.": "Cada grupo da sua lista de contas é um time. Um grupo com mais de 3 contas é dividido em times de 3. Uma conta que está em outro lugar é fechada e levada para o time dela.",
+  "Add accounts first.": "Adicione contas primeiro.",
+  "Left out until you sign in again: {{names}}": "De fora até você entrar de novo: {{names}}",
+  "Looking for a server with room": "Procurando um servidor com vaga",
+  "Confirm that you are human in the Roblox window": "Confirme que você é humano na janela do Roblox",
+  "Not together yet. Trying again soon.": "Ainda não estão juntas. Nova tentativa em breve.",
+  "Together in one server": "Juntas em um servidor",
+  "Team {{number}}": "Time {{number}}",
+  "Attempt {{count}}": "Tentativa {{count}}"
 }

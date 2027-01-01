@@ -35,6 +35,8 @@ function placeholders(text: string): string[] {
  * ("Volume", "Console") não é a mesma que coincide em espanhol.
  */
 const IDENTICAL_BY_DESIGN_PT = new Set<string>([
+  // The name of a game.
+  "Steal An Anime Pack",
   // Sessão com preview (06/12/2026): leitura de uso e nomes de recurso.
   "CPU {{cpu}}",
   "RAM {{ram}}",
@@ -238,6 +240,8 @@ const IDENTICAL_BY_DESIGN_PT = new Set<string>([
 
 /** Mesma regra para o espanhol: marcas, fontes, jargão e exemplos de formato. */
 const IDENTICAL_BY_DESIGN_ES = new Set<string>([
+  // The name of a game.
+  "Steal An Anime Pack",
   "Audio",
   // Sessão com preview (06/12/2026): leitura de uso e nomes de recurso.
   "CPU {{cpu}}",

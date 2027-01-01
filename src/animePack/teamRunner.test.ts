@@ -1,0 +1,150 @@
+import { describe, expect, it } from "vitest";
+import { TeamRunner, buildTeams, pickAnchor, type OpenClient, type QueueEntry, type Team, type TeamDeps } from "./teamRunner";
+
+/** A fake Roblox: time only moves when the runner sleeps. */
+function fakeGame(options: {
+  free?: (string | null)[];
+  /** Where a launch really lands: the asked server unless this says otherwise. `null` = never enters. */
+  land?: (userId: number, jobId: string, follow: number | null, nth: number) => string | null;
+  start?: Record<number, string>;
+  failWith?: (userId: number, nth: number) => string | null;
+  onSleep?: (now: number) => void;
+}) {
+  let now = 0;
+  const open = new Map<number, string | null>(Object.entries(options.start ?? {}).map(([id, job]) => [Number(id), job]));
+  const queue = new Map<number, QueueEntry>();
+  const launches: { userIds: number[]; jobId: string; follow: number | null }[] = [];
+  const closed: number[] = [];
+  const cancelled: number[] = [];
+  const asked: string[][] = [];
+  const nth = new Map<number, number>();
+  const free = [...(options.free ?? [])];
+  const deps: TeamDeps = {
+    clients: async () => [...open].map(([userId, jobId]): OpenClient => ({ userId, jobId, challenge: false })),
+    queue: async () => [...queue.values()],
+    findServer: async (_seats, avoid) => {
+      asked.push([...avoid]);
+      return free.shift() ?? null;
+    },
+    launch: async (userIds, jobId, follow) => {
+      launches.push({ userIds, jobId, follow });
+      for (const userId of userIds) {
+        const count = (nth.get(userId) ?? 0) + 1;
+        nth.set(userId, count);
+        const error = options.failWith?.(userId, count) ?? null;
+        queue.set(userId, { userId, state: error ? "failed" : "done", error, updatedAtMs: now });
+        if (!error) open.set(userId, options.land ? options.land(userId, jobId, follow, count) : jobId || "roblox-pick");
+      }
+    },
+    close: async (userId) => {
+      closed.push(userId);
+      open.delete(userId);
+    },
+    cancel: async (userId) => void cancelled.push(userId),
+    now: () => now,
+    sleep: async (ms) => {
+      now += ms;
+      if (now > 3_600_000) throw new Error("ran for an hour");
+      options.onSleep?.(now);
+    },
+  };
+  return { deps, launches, closed, cancelled, asked, open, now: () => now };
+}
+
+const team = (...userIds: number[]): Team => ({ id: userIds.join("-"), group: "G", userIds });
+
+describe("buildTeams", () => {
+  it("splits each group in threes, and only the last team of a group is smaller", () => {
+    const teams = buildTeams([
+      { key: "A", userIds: [1, 2, 3, 4, 5] },
+      { key: "B", userIds: [6] },
+      { key: "C", userIds: [] },
+    ]);
+    expect(teams.map((t) => [t.group, t.userIds])).toEqual([["A", [1, 2, 3]], ["A", [4, 5]], ["B", [6]]]);
+    expect(new Set(teams.map((t) => t.id)).size).toBe(3);
+  });
+});
+
+describe("pickAnchor", () => {
+  it("takes the server with most of the team and skips the ones given up on", () => {
+    const servers = new Map([[1, "x"], [2, "y"], [3, "y"]]);
+    expect(pickAnchor([1, 2, 3], servers, new Set())).toEqual({ jobId: "y", memberId: 2, joined: [2, 3] });
+    expect(pickAnchor([1, 2, 3], servers, new Set(["y"]))?.jobId).toBe("x");
+    expect(pickAnchor([1], new Map(), new Set())).toBeNull();
+  });
+});
+
+describe("TeamRunner", () => {
+  it("sends the whole team to one server with room", async () => {
+    const game = fakeGame({ free: ["s1"] });
+    const runner = new TeamRunner();
+    await runner.run([team(1, 2, 3)], game.deps);
+    expect(game.launches).toEqual([{ userIds: [1, 2, 3], jobId: "s1", follow: null }]);
+    expect(runner.getState()).toMatchObject({ running: false, teams: [{ status: "together", joined: [1, 2, 3] }] });
+  });
+
+  it("does not touch a team that is already together", async () => {
+    const game = fakeGame({ start: { 1: "s", 2: "s", 3: "s" } });
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect(game.launches).toEqual([]);
+    expect(game.closed).toEqual([]);
+  });
+
+  it("moves only the account that landed elsewhere, following a friend on the second try", async () => {
+    const game = fakeGame({
+      free: ["s1"],
+      land: (id, job, follow, nth) => (id === 3 && nth === 1 ? "other" : follow ? "s1" : job),
+    });
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect(game.launches[1]).toEqual({ userIds: [3], jobId: "s1", follow: 1 });
+    expect(game.closed).toEqual([3]);
+  });
+
+  it("leaves a full server after two tries and takes everyone to another", async () => {
+    const game = fakeGame({ free: ["full", "s2"], land: (id, job) => (id === 3 && job !== "s2" ? null : job) });
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect(game.launches[game.launches.length - 1]).toEqual({ userIds: [1, 2, 3], jobId: "s2", follow: null });
+    expect(game.asked[game.asked.length - 1]).toContain("full");
+  });
+
+  it("with no server list, one account goes first and the others join it", async () => {
+    const game = fakeGame({});
+    await new TeamRunner().run([team(1, 2, 3)], game.deps);
+    expect(game.launches).toEqual([
+      { userIds: [1], jobId: "", follow: null },
+      { userIds: [2, 3], jobId: "roblox-pick", follow: null },
+    ]);
+  });
+
+  it("shows why an account did not open, waits, and tries again", async () => {
+    const seen: (string | null)[] = [];
+    const game = fakeGame({ free: ["s1"], failWith: (id, nth) => (id === 2 && nth === 1 ? "no ticket" : null) });
+    const runner = new TeamRunner();
+    runner.subscribe(() => seen.push(runner.getState().teams[0].error));
+    await runner.run([team(1, 2)], game.deps);
+    expect(seen).toContain("no ticket");
+    expect(runner.getState().teams[0]).toMatchObject({ status: "together", error: null });
+    expect(game.launches[1]).toMatchObject({ userIds: [2], jobId: "s1" });
+  });
+
+  it("one stuck team does not hold the others, and each team gets its own server", async () => {
+    const game = fakeGame({
+      free: ["a", "b", "c", "d", "e"],
+      land: (id, job, _follow, nth) => (id === 1 && nth < 3 ? null : job),
+    });
+    const runner = new TeamRunner();
+    await runner.run([team(1, 2), team(3, 4)], game.deps);
+    expect(runner.getState().teams.map((t) => t.status)).toEqual(["together", "together"]);
+    expect(game.launches[1].userIds).toEqual([3, 4]);
+    expect(game.open.get(1)).not.toBe(game.open.get(3));
+  });
+
+  it("Stop ends the tries, empties the queue and closes nothing", async () => {
+    const runner = new TeamRunner();
+    const game = fakeGame({ free: ["s1"], land: () => null, onSleep: (now) => void (now > 10_000 && runner.stop(game.deps)) });
+    await runner.run([team(1, 2, 3)], game.deps);
+    expect(runner.getState()).toMatchObject({ running: false, teams: [{ status: "stopped" }] });
+    expect(game.cancelled).toEqual(expect.arrayContaining([1, 2, 3]));
+    expect(game.closed).toEqual([]);
+  });
+});

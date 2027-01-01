@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   LayoutGrid,
+  Boxes,
   Bug,
   CircleHelp,
   Gamepad2,
@@ -80,6 +81,8 @@ interface NavItemDef {
   label: string;
   icon: LucideIcon;
   tour?: string;
+  /** A long name: a little smaller, so the open sidebar does not cut it. */
+  long?: boolean;
 }
 
 /** Uma seção da barra: um título curto (some na barra recolhida) e as páginas dela. */
@@ -131,6 +134,7 @@ export const navSections = (): NavSectionDef[] => [
     items: [
       // AFK Mode (e o Auto Rejoin dentro dele) é automação: saiu de Play (dono, 07/12/2026).
       { page: "afk", label: "AFK Mode", icon: Keyboard, tour: "nav-afk" },
+      { page: "animePack", label: "Steal An Anime Pack", icon: Boxes, long: true },
       { page: "scripts", label: "Scripts", icon: TerminalSquare },
       // A API HTTP local: setup guiado e depois as opções (dono, 01/12/2026). Na edição única desde a 3.3.0.
       ...(ENABLE_WEBSERVER ? [{ page: "webserver" as const, label: "Web Server", icon: Server }] : []),
@@ -310,7 +314,7 @@ export function NavSidebar() {
           aria-hidden="true"
           className={`shrink-0 ${active ? "text-[var(--panel-fg)]" : NAV_ICON_IDLE}`}
         />
-        <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
+        <span className={collapsed ? "sr-only" : item.long ? "truncate text-[13px] tracking-tight" : "truncate"}>{label}</span>
         {extra.spoken ? <span className="sr-only">{`, ${extra.spoken}`}</span> : null}
         {extra.visual}
       </button>

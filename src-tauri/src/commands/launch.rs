@@ -3757,6 +3757,25 @@ pub struct RunningInstance {
     /// duas builds, também o cliente do site). `None` na leitura que falhou
     /// (o processo fechou) e fora do Windows.
     usage: Option<ProcessUsage>,
+    /// The server the client is in right now, from its log. Absent while it is
+    /// not in a game.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    joined: Option<JoinedServer>,
+}
+
+/// Which game and server a client is in (`get_running_instances`).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct JoinedServer {
+    place_id: i64,
+    job_id: String,
+}
+
+/// The server of a client that is in a game with its own account.
+#[cfg(any(windows, test))]
+fn joined_server_of(health: Option<&ClientHealthView>) -> Option<JoinedServer> {
+    let health = health.filter(|h| h.in_game && h.wrong_account_user_id.is_none())?;
+    let destination = health.destination.as_ref()?;
+    Some(JoinedServer { place_id: destination.place_id, job_id: destination.job_id.clone()? })
 }
 
 /// Os clientes rastreados que continuam abertos, sem ordem garantida.
@@ -3773,8 +3792,10 @@ fn get_running_instances() -> Result<Vec<RunningInstance>, String> {
         let mut usages = process_usages(&open.iter().map(|p| p.pid).collect::<Vec<_>>());
         let rows = open
             .into_iter()
-            .map(|p| RunningInstance {
-                health: client_health_of(p.user_id, p.pid),
+            .map(|p| (client_health_of(p.user_id, p.pid), p))
+            .map(|(health, p)| RunningInstance {
+                joined: joined_server_of(health.as_ref()),
+                health,
                 memory: client_memory_of(p.user_id),
                 cpu: client_cpu_of(p.user_id),
                 usage: usages.remove(&p.pid),
@@ -3800,6 +3821,7 @@ fn get_running_instances() -> Result<Vec<RunningInstance>, String> {
                 memory: None,
                 cpu: None,
                 usage: None,
+                joined: None,
             })
             .collect();
         Ok(rows)
@@ -5804,6 +5826,28 @@ mod launch_command_tests {
     }
 
     #[test]
+    fn the_joined_server_is_only_the_one_the_right_account_is_in_now() {
+        let view = ClientHealthView {
+            pid: 1,
+            log_found: true,
+            drop: None,
+            window_title: None,
+            not_responding: false,
+            in_game: true,
+            wrong_account_user_id: None,
+            server: None,
+            challenge: false,
+            destination: Some(JoinedDestination { place_id: 5, job_id: Some("job".into()), ..JoinedDestination::default() }),
+            exited: false,
+        };
+        assert_eq!(joined_server_of(Some(&view)), Some(JoinedServer { place_id: 5, job_id: "job".into() }));
+        assert_eq!(joined_server_of(Some(&ClientHealthView { in_game: false, ..view.clone() })), None, "left the game");
+        assert_eq!(joined_server_of(Some(&ClientHealthView { wrong_account_user_id: Some(9), ..view.clone() })), None);
+        assert_eq!(joined_server_of(Some(&ClientHealthView { destination: None, ..view })), None);
+        assert_eq!(joined_server_of(None), None);
+    }
+
+    #[test]
     fn running_instance_serializes_the_fields_the_ui_reads() {
         let json = serde_json::to_value(RunningInstance {
             pid: 42,
@@ -5848,9 +5892,11 @@ mod launch_command_tests {
                 lifted: false,
             }),
             usage: Some(ProcessUsage { cpu_percent: Some(12.5), ram_mb: 900, uptime_secs: 60 }),
+            joined: Some(JoinedServer { place_id: 1, job_id: "job".into() }),
         })
         .unwrap();
         assert_eq!(json["pid"], 42);
+        assert_eq!(json["joined"], serde_json::json!({ "place_id": 1, "job_id": "job" }));
         // Medidor de processos (process_usage.rs), em camelCase como a UI lê.
         assert_eq!(json["usage"]["cpuPercent"], 12.5);
         assert_eq!(json["usage"]["ramMb"], 900);

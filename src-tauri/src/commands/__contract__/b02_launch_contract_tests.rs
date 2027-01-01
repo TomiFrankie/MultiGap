@@ -114,6 +114,7 @@ fn b02_payloads_keep_the_names_the_screen_reads() {
         memory: None,
         cpu: None,
         usage: None,
+        joined: None,
     };
     assert_eq!(
         serde_json::to_value(row).unwrap(),

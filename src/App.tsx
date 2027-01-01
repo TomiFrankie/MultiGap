@@ -28,6 +28,7 @@ import { ModalWindowControls } from "./components/layout/ModalWindowControls";
 import { StatusBar } from "./components/layout/StatusBar";
 import { Toolbar } from "./components/layout/Toolbar";
 import { NavSidebar } from "./components/layout/NavSidebar";
+import { AnimePackPage } from "./components/pages/AnimePackPage";
 import { BottomActionBar } from "./components/layout/BottomActionBar";
 import { FirstRunWalkthrough } from "./components/layout/FirstRunWalkthrough";
 import { PasswordScreen } from "./components/layout/PasswordScreen";
@@ -308,6 +309,7 @@ function AppShell() {
             <WindowManagementPage {...pageProps("windows")} />
             <AfkPage {...pageProps("afk")} />
             <AvatarsPage {...pageProps("avatars")} />
+            <AnimePackPage {...pageProps("animePack")} />
             <ScriptsPage {...pageProps("scripts")} />
             <NotesPage {...pageProps("notes")} />
             <ThemePage {...pageProps("theme")} />

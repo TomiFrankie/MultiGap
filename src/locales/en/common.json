@@ -5885,5 +5885,18 @@
   "Check {{count}} more account(s)": "Check {{count}} more account(s)",
   "One join check per account, at most 5 per click.": "One join check per account, at most 5 per click.",
   "Left for the next click: click Refresh cookies again": "Left for the next click: click Refresh cookies again",
-  "{{count}} account(s) were left for the next click (at most {{max}} per click).": "{{count}} account(s) were left for the next click (at most {{max}} per click)."
+  "{{count}} account(s) were left for the next click (at most {{max}} per click).": "{{count}} account(s) were left for the next click (at most {{max}} per click).",
+  "Steal An Anime Pack": "Steal An Anime Pack",
+  "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.": "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.",
+  "Join together": "Join together",
+  "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.": "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.",
+  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.": "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.",
+  "Add accounts first.": "Add accounts first.",
+  "Left out until you sign in again: {{names}}": "Left out until you sign in again: {{names}}",
+  "Looking for a server with room": "Looking for a server with room",
+  "Confirm that you are human in the Roblox window": "Confirm that you are human in the Roblox window",
+  "Not together yet. Trying again soon.": "Not together yet. Trying again soon.",
+  "Together in one server": "Together in one server",
+  "Team {{number}}": "Team {{number}}",
+  "Attempt {{count}}": "Attempt {{count}}"
 }

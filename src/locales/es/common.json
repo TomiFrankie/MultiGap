@@ -5885,5 +5885,18 @@
   "Check {{count}} more account(s)": "Revisar {{count}} cuenta(s) más",
   "One join check per account, at most 5 per click.": "Una verificación de entrada por cuenta, como máximo 5 por clic.",
   "Left for the next click: click Refresh cookies again": "Quedó para el próximo clic: haz clic en Actualizar cookies otra vez",
-  "{{count}} account(s) were left for the next click (at most {{max}} per click).": "{{count}} cuenta(s) quedaron para el próximo clic (como máximo {{max}} por clic)."
+  "{{count}} account(s) were left for the next click (at most {{max}} per click).": "{{count}} cuenta(s) quedaron para el próximo clic (como máximo {{max}} por clic).",
+  "Steal An Anime Pack": "Steal An Anime Pack",
+  "Puts each team of up to 3 accounts in the same server and keeps trying until they are together.": "Pone cada equipo de hasta 3 cuentas en el mismo servidor y sigue intentando hasta que estén juntas.",
+  "Join together": "Entrar juntas",
+  "Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.": "Multi Roblox está desactivado. Actívalo en Ajustes para abrir varias cuentas a la vez.",
+  "Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.": "Cada grupo de tu lista de cuentas es un equipo. Un grupo con más de 3 cuentas se divide en equipos de 3. Una cuenta que está en otro lugar se cierra y se lleva a su equipo.",
+  "Add accounts first.": "Primero añade cuentas.",
+  "Left out until you sign in again: {{names}}": "Fuera hasta que vuelvas a iniciar sesión: {{names}}",
+  "Looking for a server with room": "Buscando un servidor con sitio",
+  "Confirm that you are human in the Roblox window": "Confirma que eres humano en la ventana de Roblox",
+  "Not together yet. Trying again soon.": "Aún no están juntas. Se intentará de nuevo pronto.",
+  "Together in one server": "Juntas en un servidor",
+  "Team {{number}}": "Equipo {{number}}",
+  "Attempt {{count}}": "Intento {{count}}"
 }

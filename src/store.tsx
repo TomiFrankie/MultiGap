@@ -90,6 +90,8 @@ export type AppPage =
   | "afk"
   | "avatars"
   | "scripts"
+  /** Steal An Anime Pack: teams of up to three accounts in the same server (src/animePack). */
+  | "animePack"
   /** Bloco de notas com abas e PIN de tela (docs/features/notes.md). */
   | "notes"
   | "theme"

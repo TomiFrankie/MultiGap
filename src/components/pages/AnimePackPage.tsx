@@ -1,0 +1,195 @@
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { Check, LoaderCircle, Play, Square } from "lucide-react";
+import { animePackRunner, tauriTeamDeps } from "../../animePack/teamDeps";
+import { buildTeams, type Team, type TeamProgress, type TeamStatus } from "../../animePack/teamRunner";
+import { useTr } from "../../i18n/text";
+import { useStore } from "../../store";
+import { orderGroupKeys, parseGroupName, parseGroupOrder, type Account } from "../../types";
+import { accountLabel } from "../../utils/accountName";
+import { launchErrorText } from "../../utils/robloxErrors";
+import { Button } from "../ui/Button";
+import { Toggle } from "../ui/Toggle";
+import { PageShell } from "./PageShell";
+
+/** Groups the person turned off, on this PC. A new group starts turned on. */
+export const SKIPPED_GROUPS_KEY = "multigap.animePack.skippedGroups";
+
+function readSkipped(): Set<string> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(SKIPPED_GROUPS_KEY) ?? "[]");
+    return new Set(Array.isArray(saved) ? saved.filter((key) => typeof key === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+const canPlay = (account: Account) => account.Valid && account.HasCookie;
+
+/** The "Steal An Anime Pack" tab: one button that puts every team in its own server, together. */
+export function AnimePackPage({ active, onLeave }: { active: boolean; onLeave: () => void }) {
+  const t = useTr();
+  const store = useStore();
+  const run = useSyncExternalStore(animePackRunner.subscribe, animePackRunner.getState);
+  const [skipped, setSkipped] = useState(readSkipped);
+  const [stopping, setStopping] = useState(false);
+
+  const { accounts, settings } = store;
+  const groups = useMemo(() => {
+    const members = new Map<string, Account[]>();
+    for (const account of accounts) {
+      const key = account.Group || "Default";
+      members.set(key, [...(members.get(key) ?? []), account]);
+    }
+    return orderGroupKeys(members.keys(), parseGroupOrder(settings?.General?.GroupOrder)).map((key) => ({
+      key,
+      accounts: members.get(key) ?? [],
+    }));
+  }, [accounts, settings?.General?.GroupOrder]);
+
+  if (!active) return null;
+
+  const multiRobloxOff = settings?.General?.EnableMultiRbx !== "true";
+  const teamsOf = (group: (typeof groups)[number]) =>
+    buildTeams([{ key: group.key, userIds: group.accounts.filter(canPlay).map((a) => a.UserID) }]);
+  const chosen = groups.filter((group) => !skipped.has(group.key)).flatMap(teamsOf);
+  const progressOf = (team: Team) =>
+    run.teams.find((row) => row.team.id === team.id && row.team.userIds.join() === team.userIds.join());
+
+  const toggleGroup = (key: string, on: boolean) => {
+    const next = new Set(skipped);
+    if (on) next.delete(key);
+    else next.add(key);
+    setSkipped(next);
+    try {
+      localStorage.setItem(SKIPPED_GROUPS_KEY, JSON.stringify([...next]));
+    } catch {
+      // Storage blocked: the choice lasts until the app closes.
+    }
+  };
+
+  const stop = async () => {
+    setStopping(true);
+    await animePackRunner.stop(tauriTeamDeps);
+    setStopping(false);
+  };
+
+  const nameOf = (userId: number) => accountLabel(accounts.find((a) => a.UserID === userId), store, userId);
+
+  return (
+    <PageShell
+      title={t("Steal An Anime Pack")}
+      description={t("Puts each team of up to 3 accounts in the same server and keeps trying until they are together.")}
+      onLeave={onLeave}
+      actions={
+        run.running ? (
+          <Button variant="danger" disabled={stopping} onClick={() => void stop()}>
+            <Square size={14} aria-hidden="true" />
+            {t("Stop")}
+          </Button>
+        ) : (
+          <Button
+            variant="brand"
+            disabled={multiRobloxOff || chosen.length === 0}
+            onClick={() => void animePackRunner.run(chosen, tauriTeamDeps)}
+          >
+            <Play size={14} aria-hidden="true" />
+            {t("Join together")}
+          </Button>
+        )
+      }
+    >
+      <div className="flex max-w-[760px] flex-col gap-4">
+        {multiRobloxOff ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border theme-border p-3 text-[13px]">
+            <span>{t("Multi Roblox is off. Turn it on in Settings so several accounts can be open at once.")}</span>
+            <Button size="sm" onClick={() => store.setActivePage("settings")}>
+              {t("Open Settings")}
+            </Button>
+          </div>
+        ) : null}
+        <p className="text-[12.5px] leading-relaxed text-[var(--panel-muted)]">
+          {t("Each group in your account list is a team. A group with more than 3 accounts is split into teams of 3. An account that is somewhere else is closed and moved to its team.")}
+        </p>
+        {groups.length === 0 ? <p className="text-[13px]">{t("Add accounts first.")}</p> : null}
+        {groups.map((group) => {
+          const on = !skipped.has(group.key);
+          const left = group.accounts.filter((account) => !canPlay(account));
+          return (
+            <section key={group.key} data-group={group.key} className="rounded-lg border theme-border p-3">
+              <Toggle
+                checked={on}
+                disabled={run.running}
+                onChange={(value) => toggleGroup(group.key, value)}
+                label={group.key === "Default" ? t("Default") : parseGroupName(group.key).displayName}
+              />
+              {on ? (
+                <ul className="mt-2 flex flex-col gap-2">
+                  {teamsOf(group).map((team, index) => (
+                    <TeamRow key={team.id} number={index + 1} team={team} progress={progressOf(team)} nameOf={nameOf} />
+                  ))}
+                  {left.length > 0 ? (
+                    <li className="text-[12px] text-[var(--panel-muted)]">
+                      {t("Left out until you sign in again: {{names}}", {
+                        names: left.map((account) => nameOf(account.UserID)).join(", "),
+                      })}
+                    </li>
+                  ) : null}
+                </ul>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
+    </PageShell>
+  );
+}
+
+function TeamRow({
+  number,
+  team,
+  progress,
+  nameOf,
+}: {
+  number: number;
+  team: Team;
+  progress: TeamProgress | undefined;
+  nameOf: (userId: number) => string;
+}) {
+  const t = useTr();
+  const text: Record<TeamStatus, string> = {
+    waiting: t("Waiting"),
+    finding: t("Looking for a server with room"),
+    joining: t("Joining"),
+    challenge: t("Confirm that you are human in the Roblox window"),
+    retrying: t("Not together yet. Trying again soon."),
+    together: t("Together in one server"),
+    stopped: t("Stopped"),
+  };
+  return (
+    <li className="rounded-md bg-[color-mix(in_srgb,var(--panel-fg)_4%,transparent)] px-3 py-2 text-[13px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span className="font-semibold">{t("Team {{number}}", { number })}</span>
+        {progress ? (
+          <span role="status" className="text-[12px] text-[var(--panel-muted)]">
+            {text[progress.status]}
+            {progress.attempt > 1 ? ` · ${t("Attempt {{count}}", { count: progress.attempt })}` : ""}
+          </span>
+        ) : null}
+      </div>
+      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+        {team.userIds.map((userId) => {
+          const joined = progress?.joined.includes(userId) ?? false;
+          const busy = progress !== undefined && !joined && progress.status !== "stopped" && progress.status !== "waiting";
+          return (
+            <li key={userId} data-joined={joined} className="flex items-center gap-1.5">
+              {joined ? <Check size={13} aria-label={t("In game")} className="text-[var(--status-ingame-ink)]" /> : null}
+              {busy ? <LoaderCircle size={13} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : null}
+              {nameOf(userId)}
+            </li>
+          );
+        })}
+      </ul>
+      {progress?.error ? <p className="mt-1 break-words text-[12px] text-[var(--status-invalid-ink)]">{launchErrorText(progress.error, t)}</p> : null}
+    </li>
+  );
+}

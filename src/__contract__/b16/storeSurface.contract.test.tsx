@@ -580,6 +580,7 @@ describe("B16 — assinaturas (conferidas pelo tsc)", () => {
       | "afk"
       | "avatars"
       | "scripts"
+      | "animePack"
       | "notes"
       | "theme"
       | "mods"
