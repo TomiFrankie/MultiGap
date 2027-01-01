@@ -879,6 +879,8 @@ pub struct ReconnectObservation {
     pub tracked_adopted: bool,
     /// Esse cliente está num jogo (log).
     pub tracked_in_game: bool,
+    /// Esse cliente recebeu o launch da conta há pouco e ainda pode estar entrando.
+    pub tracked_joining: bool,
     /// O cliente acompanhado terminou.
     pub watched_exited: bool,
     /// Foi o app que o fechou (Fechar, Watcher, a própria reconexão…).
@@ -1339,6 +1341,8 @@ impl ReconnectBook {
                             user_id,
                             reason: ReconnectStopReason::OpenedOutsideApp,
                         });
+                    } else if obs.tracked_joining {
+                        // Outra tentativa agora abriria um segundo cliente da conta.
                     } else if now_ms >= at_ms {
                         match entry.target.clone() {
                             Some(target) => {
@@ -2468,6 +2472,8 @@ pub(crate) fn reconnect_after_health_tick(app: &tauri::AppHandle, notices: &[Hea
                 tracked_adopted: tracked_now.is_some_and(|p| p.adopted),
                 // Janela travada não está jogando, mesmo com o log dizendo que entrou.
                 tracked_in_game: tracked_view.is_some_and(|v| v.in_game && !v.not_responding),
+                tracked_joining: tracked_now
+                    .is_some_and(|p| platform::windows::handed_over_recently(user_id, p.pid, now_ms)),
                 watched_exited,
                 watched_closed_by_app: watched.is_some_and(platform::windows::was_terminated_by_app),
                 watched_in_game: watched_view.is_some_and(|v| v.in_game && !v.not_responding),
@@ -3230,6 +3236,18 @@ mod auto_reconnect_tests {
             ..open(200)
         });
         assert_eq!(notices, vec![ReconnectNotice::BackByItself { user_id: 2 }]);
+    }
+
+    /// O launch passou para outro processo do Roblox: abrir mais um agora daria
+    /// dois clientes da mesma conta.
+    #[test]
+    fn a_client_that_took_over_the_launch_holds_the_next_attempt() {
+        let mut book = ReconnectBook::new();
+        book.on_drop(dropped(1, 100, lost()), T0);
+        let joining = ReconnectObservation { tracked_joining: true, ..open(200) };
+        assert!(book.tick(T0 + 60_000, |_, _| joining.clone()).0.is_empty());
+        let late = ReconnectObservation { tracked_joining: false, ..joining };
+        assert_eq!(book.tick(T0 + 95_000, |_, _| late.clone()).0.len(), 1, "it never joined: try again");
     }
 
     #[test]

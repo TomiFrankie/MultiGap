@@ -15,7 +15,14 @@
 //   menos o tempo decorrido) perto do horário de criação do processo, e só se
 //   não houver ambiguidade.
 //
-// Nada aqui fecha, mexe ou foca cliente: só lê o log e a lista de processos.
+// O Roblox também deixa processos de sobra: cada cliente fechado abre uma cópia
+// em segundo plano (`--launch-to-tray`), e um cliente que o app acabou de lançar
+// pode passar o launch para uma dessas cópias e sair. O log diz as duas coisas, e
+// traz o `browserTrackerId` que o app põe na URL (um por conta): é por ele que o
+// processo que recebeu o launch volta para a conta certa, antes de entrar no jogo.
+//
+// Nada aqui fecha, mexe ou foca cliente: só lê o log e a lista de processos. Quem
+// fecha os que sobram (`ExtraClient`) é `commands/external_clients.rs`.
 // Ver docs/features/external-clients.md.
 
 use std::collections::HashSet;
@@ -53,7 +60,18 @@ pub struct RobloxLogIdentity {
     pub user_id: Option<i64>,
     pub place_id: Option<i64>,
     pub job_id: Option<String>,
+    /// O `browserTrackerId` da URL que abriu o jogo.
+    pub tracker_id: Option<String>,
+    /// Cópia em segundo plano que ainda não recebeu nenhum jogo.
+    pub background: bool,
+    /// O cliente já se encerrou (o processo às vezes fica, sem janela).
+    pub finished: bool,
 }
+
+const LOG_TRAY_MODE: &str = "AppState/TrayMode";
+const LOG_TRAY_WOKE: &str = "User open main window";
+const LOG_SHUT_DOWN: &str = "[FLog::SingleSurfaceApp] shutDown:";
+const LOG_TRACKER_ID: &str = "suggestedBrowserTrackerId=";
 
 /// Lê `<ts>,<decorrido>,<thread hex>,...` do começo de uma linha.
 fn parse_log_line_prefix(line: &str) -> Option<(i64, f64, u32)> {
@@ -113,6 +131,15 @@ impl RobloxLogIdentity {
                 }
             }
             return;
+        }
+        if let Some(tracker_id) = digits_after(line, LOG_TRACKER_ID) {
+            self.tracker_id = Some(tracker_id.to_string());
+        } else if line.contains(LOG_TRAY_MODE) {
+            self.background = true;
+        } else if line.contains(LOG_TRAY_WOKE) {
+            self.background = false;
+        } else if line.contains(LOG_SHUT_DOWN) {
+            self.finished = true;
         }
         // O ticket do join (`doTeleport: joinScriptUrl ...ticket={"UserId"%3a75444209...`)
         // também traz a conta, às vezes antes do GameJoinLoadTime.
@@ -443,7 +470,27 @@ impl LogLocator {
 pub struct ExternalScanOutcome {
     /// (PID, conta) a registrar no tracker.
     pub adopt: Vec<(u32, i64)>,
+    /// Dos `adopt`, os que foram abertos por um launch do app.
+    pub own: HashSet<u32>,
     pub unidentified: Vec<UnidentifiedClient>,
+    pub extras: Vec<ExtraClient>,
+}
+
+/// Por que um processo está sobrando.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExtraReason {
+    /// Aberto por um launch do app para uma conta que já tem outro cliente.
+    Duplicate { user_id: i64 },
+    /// Encerrou e ficou na memória, ou é uma cópia em segundo plano a mais.
+    Leftover,
+}
+
+/// Um processo do Roblox que só gasta memória.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExtraClient {
+    pub pid: u32,
+    pub created_ms: i64,
+    pub reason: ExtraReason,
 }
 
 /// Guarda o que já se descobriu por PID e por log, para cada varredura só ler
@@ -453,11 +500,26 @@ pub struct ExternalClientScanner {
     pids: HashMap<u32, ExternalPidState>,
     logs: HashMap<PathBuf, ExternalLogState>,
     locator: LogLocator,
+    account_by_tracker: HashMap<String, i64>,
 }
 
 impl ExternalClientScanner {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// `browserTrackerId` → conta. Vazio = só o `userid` do jogo identifica.
+    /// Um id repetido em duas contas não diz de quem é: fica fora.
+    pub fn set_account_trackers(&mut self, accounts: &HashMap<i64, String>) {
+        let mut repeated = HashSet::new();
+        self.account_by_tracker.clear();
+        for (user_id, tracker_id) in accounts {
+            let id = tracker_id.trim();
+            if !id.is_empty() && self.account_by_tracker.insert(id.to_string(), *user_id).is_some() {
+                repeated.insert(id.to_string());
+            }
+        }
+        self.account_by_tracker.retain(|id, _| !repeated.contains(id));
     }
 
     /// `tracked`: conta → PID que o app acompanha (vivo ou não).
@@ -484,7 +546,10 @@ impl ExternalClientScanner {
             .copied()
             .filter(|pid| !tracked_pids.contains(pid))
             .collect();
+        // Do mais novo para o mais velho: de dois clientes da mesma conta, o
+        // Roblox derruba o que entrou primeiro.
         candidates.sort_unstable();
+        candidates.sort_by_key(|pid| std::cmp::Reverse(os.process_created_ms(*pid)));
 
         if candidates.is_empty() {
             self.logs.clear();
@@ -517,6 +582,7 @@ impl ExternalClientScanner {
         }
 
         let mut outcome = ExternalScanOutcome::default();
+        let mut background_seen = false;
         for pid in candidates {
             let Some(state) = self.pids.get(&pid).cloned() else {
                 continue;
@@ -525,15 +591,36 @@ impl ExternalClientScanner {
                 Some(path) => self.read_identity(os, path),
                 None => RobloxLogIdentity::default(),
             };
+            let extra = |reason| state.created_ms.map(|created_ms| ExtraClient { pid, created_ms, reason });
+            if identity.finished || identity.background {
+                // Sem conta e sem jogo: nada a identificar. A cópia em segundo
+                // plano mais nova fica (o Roblox conta com uma).
+                if identity.finished || background_seen {
+                    outcome.extras.extend(extra(ExtraReason::Leftover));
+                }
+                background_seen |= !identity.finished;
+                continue;
+            }
+            let launched_for = identity
+                .tracker_id
+                .as_ref()
+                .and_then(|id| self.account_by_tracker.get(id))
+                .copied();
+            let user_id = identity.user_id.or(launched_for);
+            let own = user_id.filter(|_| user_id == launched_for);
             match decide_external_client(
                 state.log.is_some(),
-                identity.user_id,
+                user_id,
                 saved_accounts,
                 &tracked_alive,
             ) {
                 ExternalDecision::Adopt(user_id) => {
                     // Dois clientes de fora da mesma conta: só o primeiro.
                     if outcome.adopt.iter().any(|(_, uid)| *uid == user_id) {
+                        if own.is_some() {
+                            outcome.extras.extend(extra(ExtraReason::Duplicate { user_id }));
+                            continue;
+                        }
                         outcome.unidentified.push(UnidentifiedClient {
                             pid,
                             reason: UnidentifiedReason::AccountBusy,
@@ -544,9 +631,16 @@ impl ExternalClientScanner {
                         });
                         continue;
                     }
+                    if own.is_some() {
+                        outcome.own.insert(pid);
+                    }
                     outcome.adopt.push((pid, user_id));
                 }
                 ExternalDecision::Unidentified(reason) => {
+                    if let (UnidentifiedReason::AccountBusy, Some(user_id)) = (reason, own) {
+                        outcome.extras.extend(extra(ExtraReason::Duplicate { user_id }));
+                        continue;
+                    }
                     let since = state.created_ms.unwrap_or(state.first_seen_ms).min(state.first_seen_ms);
                     if now - since < UNIDENTIFIED_GRACE_MS {
                         continue;
@@ -554,7 +648,7 @@ impl ExternalClientScanner {
                     outcome.unidentified.push(UnidentifiedClient {
                         pid,
                         reason,
-                        user_id: identity.user_id,
+                        user_id,
                         place_id: identity.place_id,
                         job_id: identity.job_id.clone(),
                         started_at_ms: state.created_ms,
@@ -741,6 +835,28 @@ pub enum OwnClaim {
     OpenedBeforeRestart,
     /// O instalador do Roblox o reabriu depois de um launch do app.
     ReopenedByInstaller,
+    /// O cliente lançado passou o launch para este processo e saiu.
+    HandedOver,
+}
+
+/// Quanto um cliente que recebeu o launch tem para entrar no jogo antes de a
+/// reconexão abrir outro.
+const HANDED_OVER_JOIN_MS: i64 = 90_000;
+
+/// Conta → (PID, quando) do cliente que recebeu o launch dela.
+static HANDED_OVER: LazyLock<Mutex<HashMap<i64, (u32, i64)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn note_handed_over(user_id: i64, pid: u32, now_ms: i64) {
+    if let Ok(mut map) = HANDED_OVER.lock() {
+        map.insert(user_id, (pid, now_ms));
+    }
+}
+
+/// O cliente `pid` recebeu o launch da conta há pouco: ainda pode estar entrando.
+pub fn handed_over_recently(user_id: i64, pid: u32, now_ms: i64) -> bool {
+    HANDED_OVER
+        .lock()
+        .is_ok_and(|map| map.get(&user_id).is_some_and(|(p, at)| *p == pid && now_ms - at < HANDED_OVER_JOIN_MS))
 }
 
 /// Até quanto depois do launch o cliente que o instalador reabre ainda é do app.
@@ -905,6 +1021,7 @@ pub struct ExternalScanResult {
     pub adopted: Vec<(u32, i64)>,
     /// (PID, conta, por quê, id com que o cliente passa a ser acompanhado).
     pub reclaimed: Vec<(u32, i64, OwnClaim, String)>,
+    pub extras: Vec<ExtraClient>,
 }
 
 pub fn scan_external_clients(saved_accounts: &HashMap<i64, String>) -> ExternalScanResult {
@@ -916,7 +1033,12 @@ pub fn scan_external_clients(saved_accounts: &HashMap<i64, String>) -> ExternalS
         .collect();
     let ids: HashSet<i64> = saved_accounts.keys().copied().collect();
     let outcome = match EXTERNAL_SCANNER.lock() {
-        Ok(mut scanner) => scanner.scan(&WindowsExternalClientOs, &tracked, &ids),
+        Ok(mut scanner) => {
+            // Com um launch ainda sem PID, o processo novo é dele: só depois.
+            let none = HashMap::new();
+            scanner.set_account_trackers(if launch_waiting_for_pid() { &none } else { saved_accounts });
+            scanner.scan(&WindowsExternalClientOs, &tracked, &ids)
+        }
         Err(_) => return ExternalScanResult::default(),
     };
     let all_tracked = tracker.get_all();
@@ -927,11 +1049,16 @@ pub fn scan_external_clients(saved_accounts: &HashMap<i64, String>) -> ExternalS
             h.clone()
         })
         .unwrap_or_default();
-    let mut result = ExternalScanResult::default();
+    let mut result = ExternalScanResult { extras: outcome.extras, ..Default::default() };
     for (pid, user_id) in &outcome.adopt {
         let bt = saved_accounts.get(user_id).cloned().unwrap_or_default();
-        match claim_as_own(*user_id, *pid, process_created_ms(*pid), &SAVED_OWNED_CLIENTS, &handoffs) {
+        let claim = claim_as_own(*user_id, *pid, process_created_ms(*pid), &SAVED_OWNED_CLIENTS, &handoffs)
+            .or_else(|| outcome.own.contains(pid).then_some(OwnClaim::HandedOver));
+        match claim {
             Some(claim) => {
+                if claim == OwnClaim::HandedOver {
+                    note_handed_over(*user_id, *pid, system_time_ms(SystemTime::now()));
+                }
                 let handoff_id = if claim == OwnClaim::ReopenedByInstaller {
                     if let Ok(mut handoffs) = INSTALLER_HANDOFFS.lock() {
                         handoffs.remove(user_id);
@@ -1566,6 +1693,117 @@ mod external_client_scan_tests {
         let taken = HashSet::from([PathBuf::from(format!("C:/logs/{name}"))]);
         let mut fresh = LogLocator::new();
         assert!(fresh.locate(&os, &procs, &taken, NOW).is_empty());
+    }
+
+    fn tray_line() -> &'static str {
+        "x,0.1,3454,6,Warning [FLog::RobloxStarterNetworkStarterModule] userAgent: Roblox/WinInetRobloxApp/0.751.0.7511608 (GlobalDist; RobloxDirectDownload) AppState/TrayMode\n"
+    }
+
+    /// As linhas de uma cópia em segundo plano que recebe o launch (log de 01/01/2027).
+    fn woken_lines(tracker_id: &str) -> String {
+        format!(
+            "x,7.8,b248,6,Info [FLog::Systray] User open main window and stay in tray mode for 7.645 seconds\n\
+             x,8.0,56a4,6,Warning [FLog::Warning] Set-Cookie: RBXEventTrackerV2 detected from https://apis.roblox.com/browser-tracker-api/device/initialize?suggestedBrowserTrackerId={tracker_id}\n"
+        )
+    }
+
+    /// Processos `(pid, criação, log)`, cada um com a thread `pid + 1`.
+    fn os_with(clients: &[(u32, i64, String)]) -> FakeOs {
+        let os = FakeOs {
+            created: clients.iter().map(|(pid, created, _)| (*pid, *created)).collect(),
+            ..Default::default()
+        };
+        *os.now.borrow_mut() = NOW;
+        for (pid, created, log) in clients {
+            os.pids.borrow_mut().push(*pid);
+            os.threads.borrow_mut().insert(pid + 1, *pid);
+            os.add_log(
+                &log_name_for(*created),
+                &format!("{}{log}", header_line_at(&format!("{:x}", pid + 1), created + 2_300)),
+            );
+        }
+        os
+    }
+
+    fn scanner_for(accounts: &[(i64, &str)]) -> ExternalClientScanner {
+        let mut scanner = ExternalClientScanner::new();
+        scanner.set_account_trackers(&accounts.iter().map(|(id, t)| (*id, t.to_string())).collect());
+        scanner
+    }
+
+    #[test]
+    fn a_background_copy_that_takes_over_a_launch_is_matched_before_it_joins() {
+        let os = os_with(&[(100, CREATED, tray_line().to_string())]);
+        let mut scanner = scanner_for(&[(10, "102325654728")]);
+        let saved = HashSet::from([10]);
+        assert_eq!(scanner.scan(&os, &HashMap::new(), &saved), ExternalScanOutcome::default(), "asleep: nobody's");
+
+        os.append(&log_name_for(CREATED), &woken_lines("102325654728"));
+        // A conta ainda aponta para o PID que saiu.
+        let outcome = scanner.scan(&os, &HashMap::from([(10, 999)]), &saved);
+        assert_eq!(outcome.adopt, vec![(100, 10)]);
+        assert!(outcome.own.contains(&100));
+        assert!(outcome.extras.is_empty() && outcome.unidentified.is_empty());
+    }
+
+    #[test]
+    fn a_second_client_of_a_launched_account_is_extra() {
+        let os = os_with(&[(100, CREATED, woken_lines("55"))]);
+        os.pids.borrow_mut().push(200);
+        let outcome = scanner_for(&[(10, "55")]).scan(&os, &HashMap::from([(10, 200)]), &HashSet::from([10]));
+        let extra = ExtraClient { pid: 100, created_ms: CREATED, reason: ExtraReason::Duplicate { user_id: 10 } };
+        assert_eq!(outcome.extras, vec![extra]);
+        assert!(outcome.adopt.is_empty() && outcome.unidentified.is_empty());
+    }
+
+    #[test]
+    fn a_client_the_person_opened_from_the_site_is_never_extra() {
+        // O id do navegador não é o da conta no app.
+        let os = os_with(&[(100, CREATED, format!("{}{}", woken_lines("77"), join_line(10)))]);
+        os.pids.borrow_mut().push(200);
+        let outcome = scanner_for(&[(10, "55")]).scan(&os, &HashMap::from([(10, 200)]), &HashSet::from([10]));
+        assert!(outcome.extras.is_empty());
+        assert_eq!(outcome.unidentified[0].reason, UnidentifiedReason::AccountBusy);
+    }
+
+    #[test]
+    fn of_two_untracked_clients_of_an_account_the_newest_stays() {
+        let os = os_with(&[(100, CREATED - 30_000, woken_lines("55")), (200, CREATED, woken_lines("55"))]);
+        let outcome = scanner_for(&[(10, "55")]).scan(&os, &HashMap::new(), &HashSet::from([10]));
+        assert_eq!(outcome.adopt, vec![(200, 10)]);
+        assert_eq!(outcome.extras.iter().map(|e| e.pid).collect::<Vec<_>>(), vec![100]);
+    }
+
+    #[test]
+    fn finished_processes_and_older_background_copies_are_leftovers() {
+        let finished = format!("{}x,185.5,9820,6 [FLog::SingleSurfaceApp] shutDown: (stage:LuaApp).\n", woken_lines("55"));
+        let os = os_with(&[
+            (100, CREATED - 90_000, finished),
+            (200, CREATED - 60_000, tray_line().to_string()),
+            (300, CREATED, tray_line().to_string()),
+        ]);
+        let outcome = scanner_for(&[(10, "55")]).scan(&os, &HashMap::new(), &HashSet::from([10]));
+        let mut pids: Vec<u32> = outcome.extras.iter().map(|e| e.pid).collect();
+        pids.sort_unstable();
+        assert_eq!(pids, vec![100, 200], "the newest background copy stays");
+        assert!(outcome.extras.iter().all(|e| e.reason == ExtraReason::Leftover));
+        assert!(outcome.adopt.is_empty() && outcome.unidentified.is_empty());
+    }
+
+    #[test]
+    fn a_tracker_id_saved_on_two_accounts_identifies_nobody() {
+        let os = os_with(&[(100, CREATED, woken_lines("55"))]);
+        let outcome = scanner_for(&[(10, "55"), (20, "55")]).scan(&os, &HashMap::new(), &HashSet::from([10, 20]));
+        assert!(outcome.adopt.is_empty());
+        assert_eq!(outcome.unidentified[0].reason, UnidentifiedReason::WaitingForGame);
+    }
+
+    #[test]
+    fn a_handed_over_client_gets_time_to_join() {
+        note_handed_over(920, 7, 1_000);
+        assert!(handed_over_recently(920, 7, 1_000 + HANDED_OVER_JOIN_MS - 1));
+        assert!(!handed_over_recently(920, 7, 1_000 + HANDED_OVER_JOIN_MS));
+        assert!(!handed_over_recently(920, 8, 1_000));
     }
 
     #[test]

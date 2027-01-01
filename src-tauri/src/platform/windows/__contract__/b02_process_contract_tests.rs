@@ -83,8 +83,9 @@ fn b02_only_known_paths_terminate_processes() {
     // checks the creation time on the same handle); `kill_process` is called
     // only by the tracker (one account), Close All, the legacy-manager button
     // and the installer guard (which closes the Roblox installer, not a
-    // client); `kill_process_created` only by `kill_process` and the
-    // stuck-process cleanup (a windowless, non-tray Player no account owns).
+    // client); `kill_process_created` only by `kill_process`, the
+    // stuck-process cleanup (a windowless, non-tray Player no account owns)
+    // and the check for extra players after a launch.
     let mut terminate = Vec::new();
     let mut kill = Vec::new();
     let mut kill_created = Vec::new();
@@ -110,6 +111,9 @@ fn b02_only_known_paths_terminate_processes() {
             // janela do jogo há 150 s+, fora do rastreador, que não é o da
             // bandeja (`--launch-to-tray`), conferido de novo na hora.
             ("commands/cleanup.rs".to_string(), "close_one_stuck_process".to_string()),
+            // Depois de cada launch: o segundo cliente que o app abriu para uma
+            // conta e os processos do Roblox que ficaram sem janela.
+            ("commands/external_clients.rs".to_string(), "close_extra_client".to_string()),
             ("platform/windows/process.rs".to_string(), "kill_process".to_string()),
         ]
     );

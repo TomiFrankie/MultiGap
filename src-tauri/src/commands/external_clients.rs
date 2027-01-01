@@ -2,9 +2,11 @@
 // os reconhece pelo log e os comandos da seção "Em jogo" para os que não deu
 // para reconhecer (mostrar a janela, identificar à mão).
 //
-// O reconhecimento em si mora em `platform/windows/external_clients.rs`. Nada
-// aqui fecha cliente: adotar só registra o PID no `ProcessTracker`, igual a um
-// launch do app. Ver docs/features/external-clients.md.
+// O reconhecimento em si mora em `platform/windows/external_clients.rs`. Adotar
+// só registra o PID no `ProcessTracker`, igual a um launch do app. Os processos
+// que sobram (um segundo cliente que o app abriu para a mesma conta, um cliente
+// encerrado que não saiu da memória, cópias em segundo plano a mais) são fechados
+// aqui, depois de cada launch. Um cliente aberto pelo site nunca é fechado. Ver docs/features/external-clients.md.
 
 /// Intervalo da varredura. Sem cliente de fora, cada passada custa só a lista
 /// de processos.
@@ -13,6 +15,46 @@ const EXTERNAL_CLIENT_SCAN_INTERVAL: std::time::Duration = std::time::Duration::
 
 /// De quanto em quanto tempo o "usado há" de uma conta em jogo é regravado.
 pub(crate) const IN_USE_MARK_EVERY: chrono::Duration = chrono::Duration::minutes(10);
+
+/// Um processo mais novo que isto ainda pode estar abrindo.
+const EXTRA_MIN_AGE_MS: i64 = 30_000;
+
+/// Dos que sobram nesta varredura, os que fechar: também sobravam na anterior
+/// (`before`) e não acabaram de abrir.
+#[cfg(target_os = "windows")]
+fn extras_to_close(
+    before: &[platform::windows::ExtraClient],
+    now: &[platform::windows::ExtraClient],
+    now_ms: i64,
+) -> Vec<platform::windows::ExtraClient> {
+    now.iter()
+        .filter(|extra| before.contains(extra) && now_ms - extra.created_ms >= EXTRA_MIN_AGE_MS)
+        .copied()
+        .collect()
+}
+
+/// Confere de novo na hora: nenhum launch em andamento e o processo segue sem
+/// dono. Um segundo cliente só sai com a janela do outro já aberta; os demais,
+/// só sem a janela do jogo.
+#[cfg(target_os = "windows")]
+fn still_extra(extra: &platform::windows::ExtraClient) -> bool {
+    use platform::windows as w;
+    if launch_queue_busy() || w::launch_waiting_for_pid() || w::tracker().get_tracked_pids().contains(&extra.pid) {
+        return false;
+    }
+    match extra.reason {
+        w::ExtraReason::Duplicate { user_id } => {
+            w::tracker().current_pid(user_id).is_some_and(|pid| pid != extra.pid && w::has_roblox_game_window(pid))
+        }
+        w::ExtraReason::Leftover => !w::has_roblox_game_window(extra.pid),
+    }
+}
+
+/// Fecha um processo que sobra. É um dos caminhos que o contrato b02 conhece.
+#[cfg(target_os = "windows")]
+fn close_extra_client(extra: &platform::windows::ExtraClient) -> bool {
+    still_extra(extra) && platform::windows::kill_process_created(extra.pid, Some(extra.created_ms)).is_ok()
+}
 
 /// Conta → browser tracker id salvo, que é o que o tracker guarda por conta.
 #[cfg(target_os = "windows")]
@@ -30,6 +72,7 @@ fn saved_account_trackers(accounts: &AccountStore) -> HashMap<i64, String> {
 #[cfg(target_os = "windows")]
 pub(crate) fn start_external_client_scanner(app: tauri::AppHandle) {
     tauri::async_runtime::spawn(async move {
+        let mut extras_before = Vec::new();
         loop {
             let handle = app.clone();
             let adopted = tokio::task::spawn_blocking(move || {
@@ -70,11 +113,16 @@ pub(crate) fn start_external_client_scanner(app: tauri::AppHandle) {
                         "Client reopened by the Roblox installer after MultiGap's launch: still handled by MultiGap (PID {{pid}})",
                         pid = pid
                     ),
+                    platform::windows::OwnClaim::HandedOver => log_msg!(
+                        "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+                        pid = pid
+                    ),
                 };
                 emit_launch_log(&app, user_id, "info", "external", line);
                 // O instalador abriu um processo novo: sem isto ele roda sem o
-                // teto de CPU e a prioridade que a conta tinha no launch.
-                if claim == platform::windows::OwnClaim::ReopenedByInstaller {
+                // teto de CPU e a prioridade que a conta tinha no launch. Idem para
+                // o processo que recebeu o launch.
+                if claim != platform::windows::OwnClaim::OpenedBeforeRestart {
                     // O cliente reaberto traz o id do launch que o instalador assumiu: a conta
                     // passa a guardá-lo (é por ele que o log do cliente é achado depois).
                     remember_browser_tracker_id(app.state::<AccountStore>().inner(), user_id, &tracker_id);
@@ -82,6 +130,23 @@ pub(crate) fn start_external_client_scanner(app: tauri::AppHandle) {
                     apply_profile_to_reclaimed_client(Some(&app), settings.inner(), user_id, pid).await;
                 }
             }
+            for extra in extras_to_close(&extras_before, &adopted.extras, now_unix_ms()) {
+                if !tokio::task::spawn_blocking(move || close_extra_client(&extra)).await.unwrap_or(false) {
+                    continue;
+                }
+                let (user_id, line) = match extra.reason {
+                    platform::windows::ExtraReason::Duplicate { user_id } => (
+                        Some(user_id),
+                        log_msg!("Closed an extra Roblox player of this account (PID {{pid}})", pid = extra.pid),
+                    ),
+                    platform::windows::ExtraReason::Leftover => (
+                        None,
+                        log_msg!("Closed a Roblox process left over in the background (PID {{pid}})", pid = extra.pid),
+                    ),
+                };
+                log_msg::record_launch_log(user_id, "info", "external", &line);
+            }
+            extras_before = adopted.extras;
             platform::windows::persist_owned_clients();
             tokio::time::sleep(EXTERNAL_CLIENT_SCAN_INTERVAL).await;
         }
@@ -213,6 +278,19 @@ mod external_client_command_tests {
 
     fn accounts() -> HashMap<i64, String> {
         HashMap::from([(10, "bt-10".to_string()), (20, "bt-20".to_string())])
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn an_extra_is_closed_only_when_seen_twice_and_not_just_opened() {
+        use platform::windows::{ExtraClient, ExtraReason};
+        let old = ExtraClient { pid: 1, created_ms: 0, reason: ExtraReason::Leftover };
+        let young = ExtraClient { pid: 2, created_ms: 80_000, reason: ExtraReason::Leftover };
+        assert!(extras_to_close(&[], &[old], 100_000).is_empty());
+        assert_eq!(extras_to_close(&[old, young], &[old, young], 100_000), vec![old]);
+        // O mesmo PID com outra criação é outro processo.
+        let reused = ExtraClient { created_ms: 5, ..old };
+        assert!(extras_to_close(&[old], &[reused], 100_000).is_empty());
     }
 
     #[test]

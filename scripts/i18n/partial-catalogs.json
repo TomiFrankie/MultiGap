@@ -544,7 +544,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "minutes",
@@ -843,7 +846,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -1105,7 +1111,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -1375,7 +1384,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -1684,7 +1696,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -1948,7 +1963,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -2209,7 +2227,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -2475,7 +2496,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -2748,7 +2772,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -3068,7 +3095,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Alert",
@@ -3351,7 +3381,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Fluid Warp",
@@ -3618,7 +3651,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -3890,7 +3926,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -4156,7 +4195,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "RAM",
@@ -4431,7 +4473,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Auto clicker",
@@ -5043,7 +5088,10 @@
    "Python was not found. Install Python 3.8 or newer from python.org and try again.",
    "Stopped because another window came to the front.",
    "The Roblox window of an account was not found.",
-   "It took too long."
+   "It took too long.",
+   "Roblox moved this launch to another of its processes: matched to the account (PID {{pid}})",
+   "Closed an extra Roblox player of this account (PID {{pid}})",
+   "Closed a Roblox process left over in the background (PID {{pid}})"
   ],
   "identicalToEnglish": [
    "Fluid Warp",
