@@ -230,6 +230,13 @@ def recognize_base(seen, bases, width=BASE_WIDTH):
     return best and best[1]
 
 
+def turned_too_far(seen, known, image):
+    """Degrees the turn toward the shops went past the saved one, from where the signs are; negative = not far enough."""
+    off = sorted(bearing(image, known[key] * image.width / BASE_WIDTH) - bearing(image, seen[key]) for key in seen if key in known)
+    middle = off[len(off) // 2] if off else 0.0
+    return middle if abs(middle) < 12 else 0.0
+
+
 # ── windows and buttons ─────────────────────────────────────────────────────
 def find_close(image):
     """The center of an open window's orange X button."""
@@ -296,9 +303,26 @@ def same_scenery(before, now):
     return alike > 0.97 * len(now)
 
 
-def slow_mode(image):
-    """True/False for the Slow Mode switch, `None` when it is not on screen."""
+def slow_mode(image, texts=()):
+    """(on, x, y) of the Slow Mode switch, `None` when it is not on screen."""
     scale = image.height / BASE_HEIGHT
+    on = _switch_at_usual_place(image, scale)
+    if on is not None:
+        return on, 85 * scale, 273 * scale
+    # Elsewhere on another screen: it is always left of its name, green or red.
+    label = next((text for text in texts if "slowmode" in plain(text.text) and text.x < image.width * 0.3), None)
+    if label is None:
+        return None
+    left = label.x - label.width / 2
+    row = range(max(0, int(left - 2.2 * label.width)), int(left), 2)
+    pixels = [(x, image.pixel(x, label.y + dy * label.height)) for x in row for dy in (-0.4, 0, 0.4)]
+    green = [x for x, (r, g, b) in pixels if g > 160 and r < 110 and b < 110]
+    red = [x for x, (r, g, b) in pixels if r > 160 and g < 110 and b < 110]
+    found = max(green, red, key=len)
+    return (found is green, sum(found) / len(found), label.y) if len(found) >= 8 else None
+
+
+def _switch_at_usual_place(image, scale):
     r, g, b = image.pixel(118 * scale, 273 * scale)
     if g > 180 and r < 90 and b < 90:
         return True

@@ -40,7 +40,11 @@ class Failed(Exception):
     """A step did not work; the message says which."""
 
 
+SAID = []
+
+
 def say(text):
+    SAID.append("[%5.1f] %s" % (time.monotonic() - STARTED, text))
     print("[%5.1f] %s" % (time.monotonic() - STARTED, text), flush=True)
 
 
@@ -59,12 +63,25 @@ def wait_for(client, what, look, seconds):
 
 
 # ── pop-ups ─────────────────────────────────────────────────────────────────
-def clear_popups(client, tries=12):
-    """Closes windows until the game's own buttons show. True = it had to click something."""
+def read_game(client):
+    """The window and its texts; the column of the game's buttons is read enlarged if nothing in it was understood."""
+    image = client.shot()
+    texts = client.texts(image)
+    if not screen.hud_visible(texts, image):
+        texts = texts + client.texts(image, (0, int(image.height * 0.2), int(image.width * 0.16), int(image.height * 0.5)), 2)
+    return texts, image
+
+
+def clear_popups(client, clicks=14, loading=75):
+    """Closes windows until the game's own buttons show. True = it had to click something.
+
+    A slow PC may still be loading: it gets `loading` seconds to show anything known.
+    """
     acted = False
-    for _ in range(tries):
-        image = client.shot()
-        texts = client.texts(image)
+    name = None
+    waiting_since = time.monotonic()
+    while clicks:
+        texts, image = read_game(client)
         cancel = screen.find(texts, "Cancel")
         decline = screen.find_trade_decline(texts)
         claim = screen.find_claim(texts, image)
@@ -82,16 +99,22 @@ def clear_popups(client, tries=12):
         else:
             # Still loading: the intro has a Skip button low in the middle.
             skip = screen.find(texts, "SKIP")
-            if not skip or abs(skip.x - image.width / 2) > 30 or skip.y < image.height * 0.8:
+            if not skip or abs(skip.x - image.width / 2) > image.width * 0.03 or skip.y < image.height * 0.8:
+                if time.monotonic() - waiting_since > loading:
+                    if image.blank():
+                        raise Failed("%s: the picture of the window is empty" % client.name)
+                    raise Failed("%s: the game's buttons (SHOP, INDEX) did not show. It is still loading, or a window is open that has to be closed by hand" % client.name)
                 time.sleep(1)
                 continue
             target, name = (skip.x, skip.y), "Skip"
         say("%s: clicking %s" % (client.name, name))
         client.click(*target)
         acted = True
+        clicks -= 1
         # After the intro, the Offline Cash window takes a moment to come up.
         time.sleep(2.5 if name == "Skip" else 0.9)
-    raise Failed("%s: something on the screen does not close" % client.name)
+        waiting_since = time.monotonic()
+    raise Failed("%s: a window does not close (clicked %s)" % (client.name, name))
 
 
 # ── running to the portal ───────────────────────────────────────────────────
@@ -129,6 +152,11 @@ def leave_base(client):
     seen = screen.landmarks(client.texts(image, region, 2) + client.texts(image, region, 3))
     base = screen.recognize_base(seen, load_bases(), image.width)
     say("%s: %s, signs %s" % (client.name, "base %s" % base if base else "a base not seen before", seen))
+    # The signs also tell how far the turn really went: at a low frame rate a key is held a little longer or shorter.
+    extra = screen.turned_too_far(seen, load_bases()[base]["landmarks"], image) if base else 0.0
+    if abs(extra) >= 4:  # less is the reading, not the turn
+        say("%s: the turn was off by %+.1f degrees" % (client.name, extra))
+        turn(client, -extra)
     client.hold("w", STEPS_OUT)
     for _ in range(3):
         turn(client, -90)
@@ -164,13 +192,23 @@ def portal_menu(texts):
 
 
 def set_slow_mode(client, on):
-    image = client.shot()
-    if screen.slow_mode(image) is (not on):
-        scale = image.height / screen.BASE_HEIGHT
-        client.click(85 * scale, 273 * scale)
-        time.sleep(0.4)
-        return True
-    return False
+    """Turns the Slow Mode switch and looks that it did turn. True = it was the other way before."""
+    changed = False
+    for _ in range(8):
+        texts, image = read_game(client)
+        switch = screen.slow_mode(image, texts)
+        if switch and switch[0] is on:
+            if changed:
+                say("%s: Slow Mode %s" % (client.name, "on" if on else "off"))
+            return changed
+        if switch:
+            client.glide_click(switch[1], switch[2])
+            changed = True
+        time.sleep(0.6)
+    if on:
+        # The way to the portal is measured in Slow Mode.
+        raise Failed("%s: could not turn Slow Mode on" % client.name)
+    return changed
 
 
 def in_the_way(texts, image):
@@ -342,7 +380,7 @@ def run_to_portal(client, seconds=150):
 
 
 # ── choosing the dungeon ────────────────────────────────────────────────────
-def row_button(texts, dungeon, label):
+def row_button(texts, dungeon, label, scale=1.0):
     """The button with `label` in the row of `dungeon`."""
     # The game writes "Dugeons", and the recognizer may misread the decorated titles.
     name = screen.plain(dungeon).replace("dungeon", "dugeon")
@@ -354,7 +392,7 @@ def row_button(texts, dungeon, label):
 
     for title in filter(is_title, texts):
         for text in texts:
-            if screen.plain(text.text) == label and text.x > title.x and 60 < text.y - title.y < 260:
+            if screen.plain(text.text) == label and text.x > title.x and 60 * scale < text.y - title.y < 260 * scale:
                 return text
     return None
 
@@ -365,8 +403,9 @@ def choose_dungeon(client, menu, dungeon):
     width, height = client.size()
     for _ in range(14):
         texts = client.texts()
-        view = row_button(texts, dungeon, "view")
-        if view or row_button(texts, dungeon, "enter"):
+        scale = height / screen.BASE_HEIGHT
+        view = row_button(texts, dungeon, "view", scale)
+        if view or row_button(texts, dungeon, "enter", scale):
             break
         client.scroll(width * 0.385, height * 0.51, -2)
         time.sleep(0.6)
@@ -396,9 +435,15 @@ def keep_loadout(client):
 # recognized by what is lower down.
 
 # ── the party ───────────────────────────────────────────────────────────────
-def in_party(texts, name):
+def in_party(client, texts, name):
     """Members are shown under their picture, on the left half of the lobby."""
-    return any(screen.same_name(t.text, name) and t.x < 900 and t.y > 550 for t in texts)
+    width, height = client.size()
+
+    def shown(texts):
+        return any(screen.same_name(t.text, name) and t.x < width * 0.47 and t.y > height * 0.54 for t in texts)
+
+    # Enlarged if it is not there: the names are small.
+    return shown(texts) or shown(client.texts(None, (0, int(height * 0.54), int(width * 0.47), int(height * 0.2)), 2))
 
 
 def accept_invite(member, leader):
@@ -481,7 +526,7 @@ def invite(leader, member, tries=4):
     for _ in range(tries):
         leader.front()
         texts = wait_for(leader, "the party lobby", lambda t, _: screen.containing(t, "Invite Friends") and t, 10)
-        if in_party(texts, member.name):
+        if in_party(leader, texts, member.name):
             return
         row = find_invite_row(leader, member.name)
         if row is None:
@@ -509,7 +554,7 @@ def start(leader, members):
     size = len(members) + 1
 
     def ready(texts, _image):
-        if screen.containing(texts, "PICKIN") or not all(in_party(texts, m.name) for m in members):
+        if screen.containing(texts, "PICKIN") or not all(in_party(leader, texts, m.name) for m in members):
             return None
         return screen.containing(texts, "Start %d3" % size) if members else screen.containing(texts, "Start Solo")
 
@@ -552,6 +597,21 @@ def enter_together(leader, members, menu, dungeon):
     wait_for_dungeon(leader)
 
 
+def save_problem(reason):
+    """Keeps the last picture and the steps next to this script, to look at or to send. Returns where."""
+    if Client.last is None:
+        return ""
+    client, image = Client.last
+    picture = Path(__file__).with_name("last-problem.png")
+    try:
+        image.save(picture)
+        size = "%s: %d x %d" % (client.name, image.width, image.height)
+        picture.with_suffix(".txt").write_text("\n".join(SAID + [size, str(reason)]), encoding="utf-8")
+    except OSError:
+        return ""
+    return ". Picture saved: %s" % str(picture).replace(os.environ.get("LOCALAPPDATA") or "\0", "%LOCALAPPDATA%")
+
+
 def stop_with_the_app():
     """MultiGap keeps our input open for as long as it wants us to go on."""
     def wait():
@@ -590,7 +650,7 @@ def main():
     except Interrupted as reason:
         sys.exit("Stopped: %s" % reason)
     except Failed as reason:
-        sys.exit("Failed: %s" % reason)
+        sys.exit("Failed: %s%s" % (reason, save_problem(reason)))
     finally:
         reader.close()
     say("arranged %d of %d windows" % (arrange_windows(options.monitor), len(roblox_windows())))

@@ -40,6 +40,7 @@ gdi32.CreateCompatibleDC.argtypes = [ctypes.c_void_p]
 gdi32.CreateCompatibleBitmap.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
 gdi32.SelectObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 gdi32.DeleteObject.argtypes = [ctypes.c_void_p]
+gdi32.BitBlt.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 4 + [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, w.DWORD]
 gdi32.DeleteDC.argtypes = [ctypes.c_void_p]
 gdi32.GetDIBits.argtypes = [ctypes.c_void_p, ctypes.c_void_p, w.UINT, w.UINT, ctypes.c_void_p, ctypes.c_void_p, w.UINT]
 
@@ -191,6 +192,11 @@ class Image:
         b, g, r = self.data[at: at + 3]
         return r, g, b
 
+    def blank(self):
+        """One flat color: the window gave no picture."""
+        spots = {self.pixel(self.width * x / 12, self.height * y / 12) for x in range(1, 12) for y in range(1, 12)}
+        return len(spots) < 3
+
     def save(self, path):
         data = bytearray(self.data)
         data[0::4], data[2::4] = self.data[2::4], self.data[0::4]
@@ -243,6 +249,8 @@ class Reader:
 
 
 class Client:
+    last = None  # (client, its latest picture), to show what went wrong
+
     def __init__(self, name, hwnd, reader):
         self.name, self.hwnd, self.reader = name, ctypes.c_void_p(hwnd), reader
 
@@ -284,14 +292,32 @@ class Client:
 
     # ── seeing ──────────────────────────────────────────────────────────────
     def shot(self):
+        """A picture of the window.
+
+        In front it is copied from the screen. Asking the window to draw itself
+        makes it flash white on some PCs and can answer with an empty picture.
+        """
         _check_stop()
+        image = self._copy(self.is_front())
+        for _ in range(3):
+            if not image.blank():
+                break
+            time.sleep(0.2)
+            image = self._copy(self.is_front())
+        Client.last = (self, image)
+        return image
+
+    def _copy(self, from_screen):
         width, height = self.size()
+        corner = w.POINT(0, 0)
+        user32.ClientToScreen(self.hwnd, ctypes.byref(corner))
         screen = user32.GetDC(None)
         memory = gdi32.CreateCompatibleDC(screen)
         bitmap = gdi32.CreateCompatibleBitmap(screen, width, height)
         old = gdi32.SelectObject(memory, bitmap)
         try:
-            user32.PrintWindow(self.hwnd, memory, 3)
+            if not from_screen or not gdi32.BitBlt(memory, 0, 0, width, height, screen, corner.x, corner.y, 0x00CC0020):
+                user32.PrintWindow(self.hwnd, memory, 3)
             gdi32.SelectObject(memory, old)
             header = ctypes.create_string_buffer(struct.pack("<IiiHHIIiiII", 40, width, -height, 1, 32, 0, 0, 0, 0, 0, 0), 64)
             data = ctypes.create_string_buffer(width * height * 4)
@@ -332,7 +358,7 @@ class Client:
             _key(key, True)
 
     def press(self, key):
-        self.hold(key, 0.07)
+        self.hold(key, 0.12)  # longer than one picture of a game that runs at 10 FPS
 
     def click(self, x, y):
         self.check()
@@ -346,10 +372,10 @@ class Client:
             _mouse(1, 1, 0)
             time.sleep(0.03)
         user32.SetCursorPos(point.x, point.y)
-        time.sleep(0.05)
+        time.sleep(0.1)
         self.check()
         _mouse(2)
-        time.sleep(0.06)
+        time.sleep(0.12)
         _mouse(4)
 
     def glide_click(self, x, y):
@@ -374,7 +400,7 @@ class Client:
         time.sleep(0.15)
         self.check()
         _mouse(2)
-        time.sleep(0.1)
+        time.sleep(0.12)
         _mouse(4)
 
     def scroll(self, x, y, notches):
