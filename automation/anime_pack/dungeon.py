@@ -62,6 +62,30 @@ def wait_for(client, what, look, seconds):
         time.sleep(0.25)
 
 
+def click_until(client, what, button, arrived, seconds=30):
+    """Clicks what `button(texts)` finds, again if need be, until `arrived(texts)`: a single click can be missed."""
+    end = time.monotonic() + seconds
+    clicks = 0
+    while True:
+        client.check()
+        texts = client.texts()
+        found = arrived(texts)
+        if found:
+            return found
+        if time.monotonic() > end:
+            raise Failed("%s: did not see %s (clicked %d times)" % (client.name, what, clicks))
+        target = button(texts)
+        if target:
+            clicks += 1
+            if clicks > 1:
+                say("%s: clicking %s again" % (client.name, target.text))
+            client.glide_click(target.x, target.y)
+            # Time to react, and more each time: a slow PC may only be late.
+            time.sleep(0.8 + 0.7 * min(clicks - 1, 4))
+        else:
+            time.sleep(0.25)
+
+
 # ── pop-ups ─────────────────────────────────────────────────────────────────
 def read_game(client):
     """The window and its texts; the column of the game's buttons is read enlarged if nothing in it was understood."""
@@ -411,30 +435,32 @@ def choose_dungeon(client, menu, dungeon):
         time.sleep(0.6)
     else:
         raise Failed('%s: "%s" is not in the list' % (client.name, dungeon))
-    if view:
-        client.click(view.x, view.y)
-        time.sleep(0.5)
 
-    def chosen(texts, _image):
-        enter = screen.find(texts, "Enter")  # only the chosen row has one
-        return enter if enter and (not view or abs(enter.y - view.y) < 40) else None
+    def enter(texts):
+        """Only the chosen row has an Enter."""
+        return row_button(texts, dungeon, "enter", scale) or next(
+            (t for t in texts if view and screen.plain(t.text) == "enter" and abs(t.y - view.y) < 40 * scale), None)
 
-    enter = wait_for(client, "Enter", chosen, 6)
-    client.click(enter.x, enter.y)
+    click_until(client, "Enter", lambda texts: row_button(texts, dungeon, "view", scale), enter, 20)
+    click_until(client, "Continue", enter, lambda texts: screen.find(texts, "Continue") or lobby(texts))
     say("%s: chose %s" % (client.name, dungeon))
 
 
 def keep_loadout(client):
-    """Continue on "Your Team", with the characters that are already there."""
-    button = wait_for(client, "Continue", lambda texts, _: screen.find(texts, "Continue"), 10)
-    client.click(button.x, button.y)
-    time.sleep(0.8)
+    """Continue on "Your Team", with the characters that are already there, until the lobby opens."""
+    click_until(client, "the party lobby", lambda texts: screen.find(texts, "Continue"), lobby)
 
 
 # Announcements cover the top third of the screen now and then, so the windows are
 # recognized by what is lower down.
 
 # ── the party ───────────────────────────────────────────────────────────────
+def lobby(texts):
+    """The party's window, from any of its titles: one may be covered or misread."""
+    found = (screen.containing(texts, title) for title in ("Invite Friends", "Invite Players", "Your Party", "Waiting for the leader"))
+    return next(filter(None, found), None)
+
+
 def in_party(client, texts, name):
     """Members are shown under their picture, on the left half of the lobby."""
     width, height = client.size()
@@ -525,7 +551,7 @@ def find_invite_row(leader, name):
 def invite(leader, member, tries=4):
     for _ in range(tries):
         leader.front()
-        texts = wait_for(leader, "the party lobby", lambda t, _: screen.containing(t, "Invite Friends") and t, 10)
+        texts = click_until(leader, "the party lobby", lambda t: screen.find(t, "Continue"), lambda t: lobby(t) and t)
         if in_party(leader, texts, member.name):
             return
         row = find_invite_row(leader, member.name)
@@ -534,7 +560,7 @@ def invite(leader, member, tries=4):
             continue
         if "sent" not in screen.plain(row.text):
             width, _ = leader.size()
-            leader.click(width * INVITE_X, row.y + 6)
+            leader.glide_click(width * INVITE_X, row.y + 6)
             say("%s: invited %s" % (leader.name, member.name))
             time.sleep(0.3)
         member.front()
@@ -543,7 +569,6 @@ def invite(leader, member, tries=4):
             continue
         say("%s: accepted" % member.name)
         keep_loadout(member)
-        wait_for(member, "the lobby", lambda t, _: screen.containing(t, "Waiting for the leader"), 10)
         say("%s: ready" % member.name)
         return
     raise Failed("%s did not get into the party: check that it is in the same server" % member.name)
@@ -556,10 +581,21 @@ def start(leader, members):
     def ready(texts, _image):
         if screen.containing(texts, "PICKIN") or not all(in_party(leader, texts, m.name) for m in members):
             return None
-        return screen.containing(texts, "Start %d3" % size) if members else screen.containing(texts, "Start Solo")
+        wanted = screen.containing(texts, "Start %d3" % size if members else "Start Solo")
+        if wanted or not members:
+            return wanted
+        # Everyone is in: the count on the button may be misread.
+        return next((t for t in texts if screen.plain(t.text).startswith("start") and "solo" not in screen.plain(t.text) and t.x > leader.size()[0] / 2), None)
 
-    button = wait_for(leader, "everyone ready", ready, 20)
-    leader.click(button.x, button.y)
+    button = wait_for(leader, "everyone ready", ready, 30)
+    for _ in range(3):
+        leader.glide_click(button.x, button.y)
+        time.sleep(4)
+        texts = leader.texts()
+        button = lobby(texts) and ready(texts, None)
+        if not button:
+            break
+        say("%s: clicking Start again" % leader.name)
     say("%s: started" % leader.name)
 
 

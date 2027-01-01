@@ -3,6 +3,7 @@
 Only looks at pictures and texts; nothing here presses anything. Positions are
 measured on a 1920 x 1017 window (maximized on a 1080p monitor) and scaled.
 """
+import difflib
 import math
 import re
 import unicodedata
@@ -35,13 +36,23 @@ def is_row_of(seen, name):
 
 
 def find(texts, *wanted):
-    """The first text that is exactly one of `wanted` (ignoring case and signs)."""
+    """The first text that is one of `wanted` (ignoring case and signs); small reading mistakes only if none is exact."""
     wanted = [plain(text) for text in wanted]
-    return next((text for text in texts if plain(text.text) in wanted), None)
+    exact = next((text for text in texts if plain(text.text) in wanted), None)
+    return exact or next((text for text in texts if any(_nearly(plain(text.text), word) for word in wanted)), None)
+
+
+def _nearly(seen, word):
+    """The same word with characters mixed up or, in a long one, a letter wrong. "Accepted" is not "Accept"."""
+    seen, word = seen.translate(LOOK_ALIKES), word.translate(LOOK_ALIKES)
+    return seen == word or len(word) >= 6 and difflib.SequenceMatcher(None, seen, word).ratio() >= 0.87
 
 
 def containing(texts, part):
-    return next((text for text in texts if plain(part) in plain(text.text)), None)
+    part = plain(part)
+    exact = next((text for text in texts if part in plain(text.text)), None)
+    # "Invite Friends" is read "tlnvite Friends" now and then.
+    return exact or next((text for text in texts if part.translate(LOOK_ALIKES) in plain(text.text).translate(LOOK_ALIKES)), None)
 
 
 # ── the portal ──────────────────────────────────────────────────────────────
