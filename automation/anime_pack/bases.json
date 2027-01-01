@@ -1,0 +1,7 @@
+{
+ "1": {"landmarks": {"likes": 472, "time": 919, "speed": 1190, "steals": 1460}, "heading": 5.0, "seconds": 16.6},
+ "2": {"landmarks": {"invite": 698, "aura": 936, "coaches": 1130, "likes": 1150, "money": 1260}, "heading": 5.0, "seconds": 13.2},
+ "3": {"landmarks": {"craft": 1288, "invite": 1325, "aura": 1480, "likes": 1561}, "heading": 10.5, "seconds": 10.4},
+ "4": {"landmarks": {"sell": 801, "craft": 1515, "invite": 1713}, "heading": 5.0, "seconds": 7.6},
+ "5": {"landmarks": {"merge": 910, "awaken": 1208, "sell": 1400}, "heading": 5.0, "seconds": 4.6}
+}
