@@ -285,10 +285,15 @@ def find_close(image):
 
 
 def find_claim(texts, image):
-    """The green Claim button of the Offline Cash window; never the purple 2x one, which costs Robux."""
+    """The green Claim button of the Offline Cash or Daily Rewards window; never the purple 2x one, which costs Robux."""
     button = find(texts, "CLAIM", "CLAIM!")
     if button:
         return button.x, button.y
+    if containing(texts, "DAILY REWARD"):
+        # Left and right of its word, which covers the middle.
+        x, y, unit = image.width / 2, image.height * 0.823, image.height / 1017
+        beside = [image.pixel(x + dx * unit, y + dy * unit) for dx in (-165, -150, -135, 125, 140, 155) for dy in (-15, 0, 15)]
+        return (x, y) if sum(map(_green, beside)) >= 15 else None
     # "Claimed … offline cash" stays on the screen for a while after the window is gone.
     if not (containing(texts, "You earned") or containing(texts, "Touch your chest")):
         return None

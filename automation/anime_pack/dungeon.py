@@ -105,6 +105,7 @@ def clear_popups(client, clicks=14, loading=75):
     acted = False
     name = None
     waiting_since = time.monotonic()
+    claims = 0
     while clicks:
         texts, image = read_game(client)
         cancel = screen.find(texts, "Cancel")
@@ -115,8 +116,9 @@ def clear_popups(client, clicks=14, loading=75):
             target, name = (cancel.x, cancel.y), "Cancel"
         elif decline:
             target, name = (decline.x, decline.y), "Decline (a trade)"
-        elif claim:
+        elif claim and not (close and claims >= 2):  # a window that stays open after its Claim is closed with its X
             target, name = claim, "Claim"
+            claims += 1
         elif close:
             target, name = close, "X"
         elif screen.hud_visible(texts, image):
@@ -172,6 +174,8 @@ def wait_until_loaded(client, seconds=20):
         texts, image = read_game(client)
         now = screen.scenery(image)
         ready = screen.hud_visible(texts, image)
+        if not ready:
+            clear_popups(client)
         still = still + 1 if ready and before and screen.same_scenery(before, now) else 0
         if still >= 2:
             return
@@ -264,6 +268,9 @@ def set_slow_mode(client, on):
         if switch:
             client.glide_click(switch[1], switch[2])
             changed = True
+        else:
+            # Daily Rewards can open late, over the switch.
+            clear_popups(client)
         time.sleep(0.6)
     if on:
         # The way to the portal is measured in Slow Mode.
